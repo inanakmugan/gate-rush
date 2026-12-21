@@ -1,17 +1,16 @@
 # Gate Rush: independent code review
 
 > Kept for reference. Since this review B1 and B3 are fixed (D83) and CI
-> with coverage was added, so section 4 gap 1 and the answers to questions
-> 2, 6 and 9 are out of date. The remaining findings are listed in
-> docs/ROADMAP.md (Follow-ups from the code review).
+> with coverage was added, so section 4 gap 1 is out of date. The remaining
+> findings are listed in docs/ROADMAP.md (After release).
 
 **Scope**
 
 - All production code under `Assets/Scripts` (Core, Solver, Meta, Platform,
   Serialization, Runtime, UI) and `Assets/Editor`, plus the test suite in
   `Assets/Tests`.
-- Correctness and design only. Performance is covered separately in
-  `Claude outputs/perf-analysis/` and is not repeated here.
+- Correctness and design only. Performance was analysed
+  separately and is not covered here.
 
 **Baseline:** `main` at `9a3836f` (*docs: close Phase 8 and record the
 web-only release (D82)*). About 116,700 lines of C#: roughly 44,000
@@ -564,134 +563,3 @@ toward the gate's edge. That is enforced only in
 | B13 corner push accepted by Core | **Verified** | Same harness, 3×3 board, bottom gate, block at (0,0) |
 | Solver: stratified BFS = plain BFS = A\* (status and length); A\* `h` admissible; nearest-next-clear never contradicts BFS and never claims a proven length it lacks; canonical mode never says Unsolvable where exhaustive BFS solved | **Verified, no defect** | Core+Solver harness over the repo's `RandomBoards` (200 boards 3×3, 120 boards 4×4 with generators and elevators). Zero mismatches. Nearest-next-clear returned one non-optimal length, correctly left unproven |
 | B2, B4–B12 | Confirmed in code / Plausible | Source and callers traced; they need the Unity runtime |
-
----
-
-## 6. Ten questions a senior reviewer at a mobile studio would ask
-
-**1. "Your countdown is 30 seconds and a player gets a phone call. What happens?"**
-
-*Honest answer:* this build ships on the web only. Nothing handles focus or
-pause, and the countdown ticks on raw `unscaledDeltaTime` (B2). Whether the
-time away is charged depends on how the browser resumes the tab.
-
-*Say:* "That's a gap. I'd stop the timer on focus loss, clamp the per-frame
-delta from config, and add a test for a large delta. On a native build I'd
-hook `OnApplicationPause`. It's an afternoon's fix, and I can show you
-exactly where it goes."
-
-**2. "How do you stop players from changing the device clock to get lives?"**
-
-*Honest answer:*
-
-- Lives are timestamps read against an injected `ITimeProvider` (D20, D59),
-  so this is testable. But there is no server time, so moving the clock
-  forward always works.
-- The review also found that setting the clock *back* and then restoring it
-  grants lives, which contradicts my own spec (B1).
-
-*Say:* "Offline, you can only limit the damage. I'd fix the rollback by never
-crediting time before the latest moment seen. A shipped F2P game would take
-server time at session start and keep local time as the fallback, and the
-`ITimeProvider` seam means only one class changes."
-
-**3. "Why not just use MonoBehaviours and ScriptableObjects for the rules, like most Unity projects?"**
-
-*Honest answer:*
-
-- Core, Meta and the solver need to run millions of states and thousands of
-  tests without a scene.
-- `noEngineReferences` makes the boundary a compile error (D19, D21).
-- The cost is a translation layer: DTOs, and `RuntimeConfig` feeding plain
-  config objects.
-
-*Say:* "Rules in plain C#, Unity for presentation. That's why 3,400 tests run
-in seconds, and why the solver can use the very `MoveResolver` the game uses."
-
-**4. "How do you know a level is solvable, and how long does the solver take?"**
-
-*Honest answer:*
-
-1. Exhaustive A\* runs first. It is admissible and verified against BFS.
-2. Then nearest-next-clear, which is complete only without generators or
-   elevators, with an A\* cross-check that throws on disagreement.
-3. The answer is one of three, and quality is separate from existence (D4,
-   D36–D38).
-4. The final level had to drop the elevator, because no candidate could be
-   decided within budget.
-
-*Say:* the actual timings from the editor footer for two or three levels, and
-the honest limit: "Spawner-heavy levels can come back Indeterminate. Then I
-simplify the level rather than ship it unverified."
-
-**5. "What's the biggest class in the project, and what would you do with it?"**
-
-*Honest answer:* `LevelBootstrap`, at 2,838 lines with no tests. It mixes the
-level lifecycle, meta reporting, the store, the profile, the camera and dev
-keys (D1).
-
-*Say:* "That's my main regret. I'd extract a plain-C# `LevelFlow` state
-machine, so the life-charging rules are unit-tested like the core, and leave
-the MonoBehaviour as a thin adapter. In my second project, Loop Blast, the
-game runs as a deterministic simulation under test, and that's the model I'd
-follow."
-
-**6. "What happens if the save is corrupted, or a new version can't read it?"**
-
-*Honest answer:*
-
-- The save is versioned and migrated v1→v4 (D56, D60), and a newer version is
-  refused, never misread.
-- But any decode failure loads defaults, and the next save overwrites the old
-  text, so the progress is gone for good (B3).
-
-*Say:* "Migration is solid and tested. Failure handling is too blunt: I'd
-keep the unreadable copy under a backup key and reset only the broken
-section. Right now one bad field costs a player everything."
-
-**7. "How would you add real IAP, ads or a backend leaderboard?"**
-
-*Honest answer:* `IPurchaseService` and `ILeaderboardService` already exist.
-The simulated implementations say they are simulated (D70, D72, D73). There
-is no receipt validation, no consumable/ownership model and no restore flow.
-
-*Say:* "The seams are there. Unity IAP would be one new `IPurchaseService`,
-with server-side receipt validation before `MetaGame.ReportGoldPurchase`
-credits gold. Today that call trusts the purchase service, which is fine only
-because nothing is real."
-
-**8. "How do you test the UI?"**
-
-*Honest answer:*
-
-- Screens are dumb: they show a state and raise events (D68). Their
-  prefabs' wiring is tested.
-- Their behaviour (what `FrontEnd` does with a given `FrontEndState`) is not
-  unit-tested, and there are no Play Mode tests.
-
-*Say:* "The rules a screen could get wrong don't live in the screen. That's
-the point of `FrontEndState`. Next I'd add Play Mode smoke tests for the main
-flows, and CI to run them."
-
-**9. "Is there CI? How do you stop regressions?"**
-
-*Honest answer:* no. There is no CI and no coverage measurement in this repo.
-The discipline is a regression test per bug fix, in the same session.
-
-*Say:* "Not here, and I'd fix that first. Gate Rush was my first project.
-Loop Blast runs its tests in CI with about 95% coverage, which is what I'd
-set up on day one now."
-
-**10. "How much of this did you write, and how much did an AI write?"**
-
-*Honest answer:* the README says so plainly. The architecture, the rules, the
-module specs and the 82 decisions are the owner's, written first. The
-implementation was written with Claude Code against those specs.
-
-*Say:* "I designed it and wrote the specs; the implementation was AI-assisted
-under those specs and my review. What I'm offering you is the design
-judgement, and I can defend every decision in the record. For example: why
-exit is move-triggered (D25), why the save rules live in `Meta` with the JSON
-inverted into `Serialization` (D56), and why I removed key effects when the
-corpus found a hole (D45)." Then be ready to walk through `MoveResolver` and
-`BoardState` live. Interviewers will test whether you know the code.
