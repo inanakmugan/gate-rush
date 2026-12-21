@@ -16,6 +16,11 @@ namespace GateRush.UI
     /// (<see cref="Add"/>). <see cref="Release"/> ends the hold and shows the
     /// wallet's value at once — after the last coin, and whenever a flight
     /// ends early — so the counter never stays on another value.</para>
+    /// <para>Before the first <see cref="Show"/> there is no wallet's value:
+    /// <see cref="Release"/> then only ends the hold, and neither shows nor
+    /// records a number. Recording one there would let the first real
+    /// <see cref="Show"/> of the same number look unchanged and never be
+    /// written, leaving the label on whatever it held before.</para>
     /// </remarks>
     public sealed class GoldCounter
     {
@@ -24,6 +29,7 @@ namespace GateRush.UI
         private int wallet;
         private int shown;
         private bool hasShown;
+        private bool hasWallet;
 
         /// <summary>A counter that shows a number through <paramref name="display"/> and pops through <paramref name="pop"/>.</summary>
         /// <exception cref="ArgumentNullException">An argument is null.</exception>
@@ -43,6 +49,7 @@ namespace GateRush.UI
         public void Show(int gold)
         {
             wallet = gold;
+            hasWallet = true;
             if (!IsHeld)
             {
                 Display(wallet);
@@ -68,10 +75,15 @@ namespace GateRush.UI
             pop();
         }
 
-        /// <summary>Ends the hold, if any, and shows the wallet's value at once.</summary>
+        /// <summary>Ends the hold, if any, and shows the wallet's value at once; before the first <see cref="Show"/>, only ends the hold.</summary>
         public void Release()
         {
             IsHeld = false;
+            if (!hasWallet)
+            {
+                return;
+            }
+
             Display(wallet);
         }
 

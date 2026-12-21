@@ -99,7 +99,9 @@ namespace GateRush.Runtime
     /// <para><b>Save (Module 29, D56).</b> Everything kept is one
     /// <see cref="SaveData"/>, loaded once at start through
     /// <see cref="SaveRepository"/> over <see cref="PlayerPrefsSaveStore"/>
-    /// and <see cref="JsonSaveCodec"/>. What the load could not read is
+    /// and <see cref="JsonSaveCodec"/>; in the editor, a save the editor
+    /// tools asked for (<see cref="DevSaveOverride"/>) is used instead, in
+    /// memory only. What the load could not read is
     /// logged as a warning and played at its default; a save carried over
     /// from the old keys is logged once. The whole save is saved when a
     /// level is newly completed and when the sound is toggled; a save that
@@ -363,6 +365,7 @@ namespace GateRush.Runtime
             // even a scene that draws nothing leaves the next plain Play a
             // plain Play, opening on Home.
             var hasOverride = DevLevelOverride.TryTake(out var overrideName);
+            var saveStore = DevSaveOverride.TakeStore();
 
             if (!HasEverythingAssigned())
             {
@@ -392,7 +395,7 @@ namespace GateRush.Runtime
 
             BuildCatalog();
             metaRules = metaConfig.ToRules();
-            saves = new SaveRepository(new PlayerPrefsSaveStore(), new JsonSaveCodec(), metaRules);
+            saves = new SaveRepository(saveStore, new JsonSaveCodec(), metaRules);
             LoadSave();
             clock = new SystemTimeProvider();
             metaGame = new MetaGame(save, metaRules, clock);
