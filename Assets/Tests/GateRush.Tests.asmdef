@@ -14,6 +14,7 @@
         "GateRush.Runtime",
         "GateRush.UI",
         "GateRush.UI.Editor",
+        "GateRush.Capture.Editor",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ],

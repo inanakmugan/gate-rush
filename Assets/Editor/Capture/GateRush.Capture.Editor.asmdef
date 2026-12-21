@@ -1,0 +1,25 @@
+{
+    "name": "GateRush.Capture.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GateRush.Core",
+        "GateRush.Meta",
+        "GateRush.Platform",
+        "GateRush.Serialization",
+        "GateRush.Runtime",
+        "GateRush.UI",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -45,6 +45,13 @@ namespace GateRush.Runtime
     /// </remarks>
     public sealed class IntroductionCard : MonoBehaviour
     {
+        /// <summary>
+        /// The name of the child <see cref="Initialize"/> builds under this
+        /// component's transform: the card's backdrop, panel and buttons all
+        /// sit under it, and nothing else of the canvas does.
+        /// </summary>
+        public const string RootName = "Introduction";
+
         private static readonly Vector2 TopMiddle = new Vector2(0.5f, 1f);
         private static readonly Vector2 TopRight = new Vector2(1f, 1f);
         private static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
@@ -96,6 +103,13 @@ namespace GateRush.Runtime
         public bool IsOpen { get; private set; }
 
         /// <summary>
+        /// True from a press that closes a card until its fade has ended and
+        /// the next card has opened or the last has closed. Read-only, for
+        /// tools that press the card and must know it moved on.
+        /// </summary>
+        public bool IsClosing => isClosing;
+
+        /// <summary>
         /// Raised when a press closes a card — on the close button or anywhere
         /// on the backdrop — as its fade starts (Module 25). A press while a
         /// card is already fading closes nothing and raises nothing.
@@ -136,7 +150,7 @@ namespace GateRush.Runtime
             var referencePixelsPerUnit = GetComponentInParent<Canvas>().referencePixelsPerUnit;
             illustrator = new MechanicIllustration(config, referencePixelsPerUnit);
 
-            root = UiBuilder.CreateRect("Introduction", transform);
+            root = UiBuilder.CreateRect(RootName, transform);
             UiBuilder.Stretch(root);
             root.SetAsLastSibling();
             group = root.gameObject.AddComponent<CanvasGroup>();
