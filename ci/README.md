@@ -11,7 +11,7 @@ stand-ins were needed.
 ci/
   Directory.Build.props        C# 9, net8.0, shared settings
   src/GateRush.*/              one project per engine-free asmdef, same names and references
-  tests/GateRush.Tests/        54 test files from Assets/Tests, listed explicitly
+  tests/GateRush.Tests/        55 test files from Assets/Tests, listed explicitly
   coverage.runsettings         coverlet: line coverage of the four assemblies only
   coverage_summary.py          Cobertura -> Markdown table (standard library only)
 ```
@@ -45,7 +45,7 @@ a file that starts needing Unity fails loudly in CI instead of vanishing.
 
 ## Files left out
 
-135 of the 189 files in `Assets/Tests` cannot build without Unity: each
+135 of the 190 files in `Assets/Tests` cannot build without Unity: each
 references `UnityEngine`/`UnityEditor` directly, or tests an assembly that
 does (`GateRush.Runtime`, `GateRush.Serialization`, `GateRush.Editor`,
 `GateRush.UI`, `GateRush.UI.Editor`). `GateRush.Serialization` alone would
@@ -156,7 +156,7 @@ against an imitation. They keep running there.
 | `ResolutionDiffTests.cs` | tests GateRush.Runtime (references UnityEngine) |
 | `ResultPanelShapesTests.cs` | tests GateRush.Runtime, GateRush.UI (references UnityEngine) |
 | `RuntimeConfigTests.cs` | tests GateRush.Runtime (references UnityEngine); uses UnityEditor, UnityEngine |
-| `SaveRepositoryTests.cs` | tests GateRush.Serialization (references UnityEngine); uses UnityEngine |
+| `SaveRepositoryTests.cs` | tests GateRush.Serialization (references UnityEngine); uses UnityEngine. Its engine-free part, `SaveRepositoryTests.Backup.cs`, is listed |
 | `ScreenBandsTests.cs` | tests GateRush.Runtime (references UnityEngine); uses UnityEngine |
 | `ScreenFadeSequenceTests.cs` | tests GateRush.Runtime (references UnityEngine) |
 | `ScreenFadeTests.cs` | tests GateRush.Runtime, GateRush.UI (references UnityEngine); uses UnityEditor, UnityEngine, UnityEngine.UI |

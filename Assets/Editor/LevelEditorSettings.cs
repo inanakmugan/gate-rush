@@ -10,8 +10,8 @@ namespace GateRush.Editor
     /// The editor-only, project-local tunables the Level Editor reads: the
     /// Validate budgets (the quick optimal attempt, and the canonical and
     /// exhaustive budgets, D5), the suggested-time-budget formula (D12), and the
-    /// window-layout proportions the docs/Modules/09a follow-up replaced fixed
-    /// pixel constants with, how the board fits its canvas, and how the solver
+    /// window-layout proportions that replaced fixed pixel constants
+    /// (docs/Modules/09), how the board fits its canvas, and how the solver
     /// result line is presented; and how the canvas draws cells, shutters,
     /// elevators and a block's marks, with a reference to the game's own
     /// config for the marks' sprites (Module 24); and the rest of the canvas's
@@ -49,17 +49,17 @@ namespace GateRush.Editor
         [SerializeField] private int timeBudgetSecondsPerMove = 3;
         [SerializeField] private int timeBudgetRoundingSeconds = 5;
 
-        [Header("Window layout (docs/Modules/09a follow-up): ratio of the window's own size, floored so a small window stays usable")]
+        [Header("Window layout (docs/Modules/09): ratio of the window's own size, floored so a small window stays usable")]
         [SerializeField] private float propertiesColumnWidthRatio = 0.2f;
         [SerializeField] private float propertiesColumnMinWidth = 300f;
         [SerializeField] private float warningsListHeightRatio = 0.08f;
         [SerializeField] private float warningsListMinHeight = 70f;
         [SerializeField] private float canvasMinHeight = 220f;
 
-        [Header("Generator queue entry free draw (docs/Modules/09a follow-up, D34): bounded along the generator's edge by its width, and into the board by this depth")]
+        [Header("Generator queue entry free draw (docs/Modules/09, D34): bounded along the generator's edge by its width, and into the board by this depth")]
         [SerializeField] private int queueEntryFreeDrawMaxDepth = 4;
 
-        [Header("Undo (docs/Modules/09a, Session C): depth of the level editor's undo stack. A level's DTO is a few kilobytes, so memory is not a consideration.")]
+        [Header("Undo (docs/Modules/09): depth of the level editor's undo stack. A level's DTO is a few kilobytes, so memory is not a consideration.")]
         [SerializeField] private int undoStackDepth = 50;
 
         [Header("Board fit: the grid fills the canvas, keeping this many cells of margin (room for edge markers), with each cell clamped to this pixel range")]
@@ -271,7 +271,7 @@ namespace GateRush.Editor
         /// </summary>
         public int QueueEntryFreeDrawMaxDepth => queueEntryFreeDrawMaxDepth;
 
-        /// <summary>The Level Editor undo stack's depth (docs/Modules/09a, Session C). Default 50.</summary>
+        /// <summary>The Level Editor undo stack's depth (docs/Modules/09). Default 50.</summary>
         public int UndoStackDepth => undoStackDepth;
 
         /// <summary>

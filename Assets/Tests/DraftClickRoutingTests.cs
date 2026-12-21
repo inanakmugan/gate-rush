@@ -5,9 +5,9 @@ using NUnit.Framework;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="DraftClickRouting"/> (docs/Modules/09a, Session B, Part 1):
-    /// which tools treat a block on the clicked cell as a selection candidate, and
-    /// which always proceed to their own placement.
+    /// Covers <see cref="DraftClickRouting"/> (docs/Modules/09): which tools
+    /// treat a block on the clicked cell as a selection candidate, and which
+    /// always proceed to their own placement.
     /// </summary>
     public class DraftClickRoutingTests
     {

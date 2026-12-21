@@ -4,9 +4,8 @@ using GateRush.Serialization;
 namespace GateRush.Editor
 {
     /// <summary>
-    /// The Level Editor's undo/redo stack (docs/Modules/09a, Session C). This
-    /// reverses <c>09-level-editor.md</c>'s original "no undo" decision — see
-    /// <c>DECISIONS.md</c> for why.
+    /// The Level Editor's undo/redo stack (docs/Modules/09). It reverses the
+    /// spec's original "no undo" decision; D33 records why.
     /// </summary>
     /// <remarks>
     /// <para><b>Snapshots, not commands.</b> <see cref="LevelDraft.ToDto"/> is
@@ -65,7 +64,7 @@ namespace GateRush.Editor
         /// Clears both stacks and seeds the trailing snapshot with
         /// <paramref name="current"/>. Called when a level is created or loaded
         /// — undoing across a file boundary would restore a draft belonging to a
-        /// different level (docs/Modules/09a, C4).
+        /// different level (docs/Modules/09).
         /// </summary>
         public void Reset(LevelDto current)
         {

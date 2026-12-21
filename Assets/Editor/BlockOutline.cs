@@ -17,7 +17,7 @@ namespace GateRush.Editor
     /// from one bigger block. A grid-line stroke cannot tell them apart — it
     /// draws between every pair of cells, including the two cells inside one
     /// block — while a footprint boundary draws only at a block's own outer
-    /// edge (docs/Modules/09a).
+    /// edge (docs/Modules/09).
     /// </remarks>
     public static class BlockOutline
     {

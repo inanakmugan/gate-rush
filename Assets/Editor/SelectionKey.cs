@@ -4,7 +4,7 @@ namespace GateRush.Editor
 {
     /// <summary>
     /// Identifies whatever is selected by identity rather than by reference, so
-    /// undo/redo (docs/Modules/09a, Session C, follow-up 1) can reselect the
+    /// undo/redo (docs/Modules/09) can reselect the
     /// equivalent object after <see cref="LevelDraft.FromDto"/> has rebuilt the
     /// draft and left every old reference — including the window's selection —
     /// pointing at a discarded draft.
@@ -77,9 +77,8 @@ namespace GateRush.Editor
         /// Finds the equivalent object in <paramref name="draft"/>, or
         /// <c>null</c> if it no longer exists. <paramref name="scopeWave"/> must
         /// be the wave at the same scope indices in the rebuilt draft — scope
-        /// indices themselves survive undo unchanged (docs/Modules/09a,
-        /// Session C) — and is where a <see cref="Kind.WaveBlock"/> id is
-        /// resolved.
+        /// indices themselves survive undo unchanged (docs/Modules/09) — and
+        /// is where a <see cref="Kind.WaveBlock"/> id is resolved.
         /// </summary>
         public object Resolve(LevelDraft draft, WaveDraft scopeWave)
         {

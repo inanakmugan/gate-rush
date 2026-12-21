@@ -42,12 +42,11 @@ namespace GateRush.Editor
     }
 
     /// <summary>
-    /// Scopes the "existing thing wins" rule (docs/Modules/09a, Session B, Part 1)
-    /// by tool. <see cref="DraftHitTest"/> answers "what is at this cell" — pure
-    /// geometry, stable across rounds. This is policy: which tools consult that
-    /// answer for a selection candidate, and it is expected to keep changing as
-    /// 09a's queue of rounds continues, so it lives apart from the geometry it
-    /// calls into.
+    /// Scopes the "existing thing wins" rule (docs/Modules/09) by tool.
+    /// <see cref="DraftHitTest"/> answers "what is at this cell" — pure
+    /// geometry, stable. This is policy: which tools consult that answer for a
+    /// selection candidate. It lives apart from the geometry it calls into so
+    /// either can change without the other.
     /// </summary>
     /// <remarks>
     /// Select, Block and Wall treat a block on the cell as a selection candidate,
@@ -91,7 +90,7 @@ namespace GateRush.Editor
                     return ClickRouting.Proceed;
 
                 default:
-                    // A tool added in a later 09a round must decide its own
+                    // A tool added to EditorTool must decide its own
                     // routing rather than silently falling into "proceed" —
                     // this project makes that kind of drift a compile error
                     // where it can (D28, D31, noEngineReferences); a switch

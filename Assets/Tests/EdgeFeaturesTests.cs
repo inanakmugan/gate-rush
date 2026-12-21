@@ -6,7 +6,7 @@ using NUnit.Framework;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="EdgeFeatures"/> (docs/Modules/09a): the span arithmetic
+    /// Covers <see cref="EdgeFeatures"/> (docs/Modules/09): the span arithmetic
     /// shared by placing a gate or generator, dragging one, and drawing both.
     /// M6 governs gates and generators identically — "two gates, two generators,
     /// or a gate and a generator on the same edge may sit side by side, but their

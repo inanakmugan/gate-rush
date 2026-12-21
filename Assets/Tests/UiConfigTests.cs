@@ -202,7 +202,6 @@ namespace GateRush.Tests
         [TestCase("privacyTitle", "Privacy Title")]
         [TestCase("privacyText", "Privacy Text")]
         [TestCase("endOfContentTitle", "End Of Content Title")]
-        [TestCase("endOfContentLine", "End Of Content Line")]
         [TestCase("endOfContentRestartLabel", "End Of Content Restart Label")]
         [TestCase("leaderboardSimulatedNote", "Leaderboard Simulated Note")]
         [TestCase("leaderboardLoadingText", "Leaderboard Loading Text")]
@@ -403,7 +402,6 @@ namespace GateRush.Tests
                 "its other players are labelled demo players. Clearing this site's data resets your progress.",
                 config.PrivacyText);
             Assert.AreEqual("You finished every level!", config.EndOfContentTitle);
-            Assert.AreEqual("New levels are coming soon.", config.EndOfContentLine);
             Assert.AreEqual("Restart", config.EndOfContentRestartLabel);
         }
 

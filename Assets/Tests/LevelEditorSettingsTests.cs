@@ -9,8 +9,8 @@ namespace GateRush.Tests
     /// Covers <see cref="LevelEditorSettings"/>'s defaults: the two solve
     /// budgets are D5's numbers, the time-budget formula is
     /// <c>base 10 + 3 per move, rounded to 5</c>, and the window-layout
-    /// proportions and floors (docs/Modules/09a follow-up, item 4) match what
-    /// today's window is tuned for. Module 20: the block mark values have
+    /// proportions and floors (docs/Modules/09) match what today's window is
+    /// tuned for. Module 20: the block mark values have
     /// their documented defaults, which <see cref="LevelEditorSettings.Problems"/>
     /// accepts. Module 24: a missing <c>RuntimeConfig</c> reference and a
     /// shutter overlay alpha of 0 or 1 are reported, and neither turns off the

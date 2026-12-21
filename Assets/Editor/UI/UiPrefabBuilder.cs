@@ -645,13 +645,14 @@ namespace GateRush.UI.Editor
         // close button. Its title, "You finished every level!", is 629 units
         // wide at the frame's 56 minimum, wider than the 560 the close button
         // leaves it on a 900 panel, so here it wraps onto two lines in a
-        // taller title box; the line sits under it and Restart at the foot.
+        // taller title box, and Restart sits at the foot. The panel keeps
+        // the result panel's gap, PanelButtonPosY, between the two: the
+        // title's foot is 30 + 160 = 190 down and Restart's top, Button
+        // Primary being 150 tall, 70 + 150 = 220 up, so the panel is
+        // 190 + 70 + 220 = 480.
         private const float EndOfContentPanelWidth = 900f;
-        private const float EndOfContentPanelHeight = 640f;
+        private const float EndOfContentPanelHeight = 480f;
         private const float EndOfContentTitleHeight = 160f;
-        private const float EndOfContentLinePosY = -230f;
-        private const float EndOfContentLineHeight = 100f;
-        private const float EndOfContentLineFontSize = 52f;
 
         // Not Enough Gold overlay.
         private const float NotEnoughGoldPanelWidth = 820f;
@@ -1840,9 +1841,9 @@ namespace GateRush.UI.Editor
 
         /// <summary>
         /// The end of the campaign (Module 49): the frame with its close
-        /// button, the title wrapping onto two lines, the line under it and
-        /// Restart (Button Primary) at the foot, the texts from the UI Config;
-        /// the overlay sets them again when it opens.
+        /// button, the title wrapping onto two lines and Restart (Button
+        /// Primary) at the foot, the texts from the UI Config; the overlay
+        /// sets them again when it opens.
         /// </summary>
         private static GameObject BuildEndOfContentOverlay(Scene scene, Sources sources)
         {
@@ -1856,10 +1857,6 @@ namespace GateRush.UI.Editor
             var titleRect = frame.Title.rectTransform;
             titleRect.sizeDelta = new Vector2(titleRect.sizeDelta.x, EndOfContentTitleHeight);
 
-            var lineRect = UiBuilder.CreateRect(LineName, frame.Panel);
-            TopStretch(lineRect, OverlayTextInset, EndOfContentLinePosY, EndOfContentLineHeight);
-            var line = AddWrappingText(lineRect, sources, config.EndOfContentLine, EndOfContentLineFontSize, OverlayTextColorHex);
-
             var restart = Nest(sources.ButtonPrimary, frame.Panel);
             restart.name = RestartName;
             PlaceAtPanelBottom(restart);
@@ -1871,7 +1868,6 @@ namespace GateRush.UI.Editor
                 overlay,
                 (CloseButtonField, frame.Close),
                 (TitleLabelField, frame.Title),
-                (LineLabelField, line),
                 (RestartButtonField, Single<Button>(restart.gameObject, ButtonPrimaryName)),
                 (RestartLabelField, restartLabel));
             return frame.Root;

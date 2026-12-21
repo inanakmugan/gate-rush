@@ -7,7 +7,7 @@ namespace GateRush.Editor
     /// <summary>
     /// The size of a generator queue entry's Free-draw grid, and which of its
     /// cells a click may add to the shape. Derived from the owning generator
-    /// rather than a fixed square (docs/Modules/09a follow-up, D34): the axis
+    /// rather than a fixed square (docs/Modules/09, D34): the axis
     /// running along the generator's edge — X for Top/Bottom, Y for Left/Right,
     /// the same split <see cref="BlockShape.ProjectionOnto"/> uses — is capped
     /// at the generator's width, and the axis running into the board at a

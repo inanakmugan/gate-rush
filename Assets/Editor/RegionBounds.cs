@@ -5,7 +5,7 @@ namespace GateRush.Editor
 {
     /// <summary>
     /// Keeps a shutter or elevator region's <c>Min</c>/<c>Max</c> valid as the
-    /// designer types into the numeric bound fields (revision A2): every corner
+    /// designer types into the numeric bound fields: every corner
     /// inside the grid, and <c>Min ≤ Max</c> on each axis — corrected, not
     /// stored wrong. A pure function, tested beside the other logic.
     /// </summary>

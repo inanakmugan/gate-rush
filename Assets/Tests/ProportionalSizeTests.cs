@@ -4,9 +4,9 @@ using NUnit.Framework;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="ProportionalSize"/> (docs/Modules/09a follow-up, item 4):
-    /// the arithmetic that replaced a guessed pixel constant for the properties
-    /// column's width and the warnings list's height.
+    /// Covers <see cref="ProportionalSize"/> (docs/Modules/09): the arithmetic
+    /// that replaced a guessed pixel constant for the properties column's
+    /// width and the warnings list's height.
     /// </summary>
     public class ProportionalSizeTests
     {
