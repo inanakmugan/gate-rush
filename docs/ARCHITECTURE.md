@@ -311,6 +311,7 @@ small project than a finished one.
 | `GateRush.UI` | Runtime, Meta, Platform | All |
 | `GateRush.Editor` | All of the above except UI, incl. Solver | Editor only |
 | `GateRush.UI.Editor` | UI, Runtime, Meta | Editor only |
+| `GateRush.Capture.Editor` | Core, Meta, Platform, Serialization, Runtime, UI | Editor only |
 | `GateRush.Tests` | All of the above | Editor only |
 
 `GateRush.Core`, `GateRush.Meta`, `GateRush.Platform`, and `GateRush.Solver`

@@ -453,6 +453,14 @@ Done:
 - Fixes from the code review (D83, Module 30): lives ignore a clock set back
   and restored (B1), and an unreadable save is kept aside instead of being
   overwritten (B3), each with regression tests.
+- The save backup tests of B3 run in CI too.
+- *Gate Rush → Capture All Screens*: an editor command that plays the real
+  game, brings up every screen and popup and saves an image of each, 77 in
+  all, for comparing the interface before and after a change. It plays from
+  saves held in memory (`DevSaveOverride`), so the player's save is never
+  touched.
+- With exactly 0 gold, the counters in the menu and in a level showed the
+  text saved in their prefabs; they now show 0.
 
 Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and a
 static performance analysis:
