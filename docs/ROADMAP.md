@@ -462,6 +462,10 @@ Done:
 - With exactly 0 gold, the counters in the menu and in a level showed the
   text saved in their prefabs; they now show 0.
 
+In progress:
+- Module 50 (D84): the interface redesign, in three passes: commands, themes,
+  shared shapes and the level; the front end's pages; the popups and cards.
+
 Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and a
 static performance analysis:
 - The countdown keeps running through pause, focus loss and long frames
