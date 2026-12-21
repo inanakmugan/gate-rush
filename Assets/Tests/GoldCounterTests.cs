@@ -128,6 +128,41 @@ namespace GateRush.Tests
         }
 
         [Test]
+        public void Release_BeforeAnyShow_WritesAndRecordsNothing()
+        {
+            counter.Release();
+
+            CollectionAssert.IsEmpty(written);
+            Assert.IsFalse(counter.IsHeld);
+        }
+
+        [Test]
+        public void Show_ZeroAfterAReleaseBeforeAnyShow_WritesZero()
+        {
+            // As GoldPill does: writes are dropped until its config arrives
+            // with the first Show, as a view's Show releases before it
+            // refreshes. A zero recorded by that release would make the first
+            // Show(0) look unchanged and leave the prefab's text on the label.
+            var isReady = false;
+            var label = new List<int>();
+            var pill = new GoldCounter(
+                value =>
+                {
+                    if (isReady)
+                    {
+                        label.Add(value);
+                    }
+                },
+                () => { });
+            pill.Release();
+            isReady = true;
+
+            pill.Show(0);
+
+            CollectionAssert.AreEqual(new[] { 0 }, label);
+        }
+
+        [Test]
         public void Show_SameValueTwice_WritesTheLabelOnce()
         {
             counter.Show(100);
