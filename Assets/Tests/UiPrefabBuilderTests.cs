@@ -393,7 +393,7 @@ namespace GateRush.Tests
         [TestCase(typeof(LivesOverlay), 6)]
         [TestCase(typeof(NotEnoughGoldOverlay), 3)]
         [TestCase(typeof(MessageOverlay), 4)]
-        [TestCase(typeof(EndOfContentOverlay), 5)]
+        [TestCase(typeof(EndOfContentOverlay), 4)]
         [TestCase(typeof(TestPurchaseOverlay), 6)]
         [TestCase(typeof(StoreScreen), 11)]
         [TestCase(typeof(WinStreakOverlay), 6)]
@@ -2263,22 +2263,20 @@ namespace GateRush.Tests
             using (var serialized = new SerializedObject(overlay))
             {
                 var title = Label(serialized, "titleLabel");
-                var line = Label(serialized, "lineLabel");
                 var restart = (RectTransform)Reference<Button>(serialized, "restartButton").transform;
                 var close = Reference<Button>(serialized, "closeButton");
                 var titleRect = title.rectTransform;
-                var lineRect = line.rectTransform;
+                var panel = (RectTransform)restart.parent;
+                var titleFoot = -titleRect.anchoredPosition.y + titleRect.sizeDelta.y;
+                var restartTop = panel.rect.height - (restart.anchoredPosition.y + restart.rect.height);
 
                 Assert.AreEqual(config.EndOfContentTitle, title.text);
-                Assert.AreEqual(config.EndOfContentLine, line.text);
                 Assert.AreEqual(config.EndOfContentRestartLabel, Label(serialized, "restartLabel").text);
                 Assert.AreEqual(HandMadePath("Button Primary"), SourcePath(restart), "Restart is the primary button");
                 Assert.AreEqual(HandMadePath("Button Close"), SourcePath(close), "the close button of every overlay");
                 Assert.AreEqual(PanelButtonPosY, restart.anchoredPosition.y, Tolerance, "Restart at the panel's foot");
                 Assert.AreEqual(TextWrappingModes.Normal, title.textWrappingMode, "the long title wraps beside the close button");
-                Assert.That(
-                    -lineRect.anchoredPosition.y, Is.GreaterThanOrEqualTo(-titleRect.anchoredPosition.y + titleRect.sizeDelta.y),
-                    "the line sits under the title's box");
+                Assert.That(restartTop, Is.GreaterThanOrEqualTo(titleFoot), "Restart stays clear below the title's box");
             }
         }
 

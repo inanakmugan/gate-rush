@@ -196,9 +196,6 @@ namespace GateRush.UI
         [Tooltip("The End of Content overlay's title, shown once the campaign is finished.")]
         [SerializeField] private string endOfContentTitle = "You finished every level!";
 
-        [Tooltip("The End of Content overlay's line under its title.")]
-        [SerializeField] private string endOfContentLine = "New levels are coming soon.";
-
         [Tooltip("The label of the End of Content overlay's Restart button, which plays level 1 in free play.")]
         [SerializeField] private string endOfContentRestartLabel = "Restart";
 
@@ -554,9 +551,6 @@ namespace GateRush.UI
         /// <summary>The End of Content overlay's title (Module 49).</summary>
         public string EndOfContentTitle => endOfContentTitle;
 
-        /// <summary>The End of Content overlay's line under its title (Module 49).</summary>
-        public string EndOfContentLine => endOfContentLine;
-
         /// <summary>The label of the End of Content overlay's Restart button (Module 49).</summary>
         public string EndOfContentRestartLabel => endOfContentRestartLabel;
 
@@ -891,7 +885,6 @@ namespace GateRush.UI
             AddIfBlank(problems, privacyTitle, "Privacy Title");
             AddIfBlank(problems, privacyText, "Privacy Text");
             AddIfBlank(problems, endOfContentTitle, "End Of Content Title");
-            AddIfBlank(problems, endOfContentLine, "End Of Content Line");
             AddIfBlank(problems, endOfContentRestartLabel, "End Of Content Restart Label");
             AddIfBlank(problems, leaderboardSimulatedNote, "Leaderboard Simulated Note");
             AddIfBlank(problems, leaderboardLoadingText, "Leaderboard Loading Text");
