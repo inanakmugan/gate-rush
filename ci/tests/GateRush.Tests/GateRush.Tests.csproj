@@ -66,6 +66,7 @@
     <Compile Include="$(RepoRoot)Assets/Tests/RandomBoards.cs" />
     <Compile Include="$(RepoRoot)Assets/Tests/SaveDataTests.cs" />
     <Compile Include="$(RepoRoot)Assets/Tests/SaveFixture.cs" />
+    <Compile Include="$(RepoRoot)Assets/Tests/SaveRepositoryTests.Backup.cs" />
     <Compile Include="$(RepoRoot)Assets/Tests/SearchBudgetTests.cs" />
     <Compile Include="$(RepoRoot)Assets/Tests/SearchCorpus.cs" />
     <Compile Include="$(RepoRoot)Assets/Tests/ShutterDefinitionTests.cs" />
