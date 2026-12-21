@@ -11,8 +11,8 @@
 Two small pieces of the finished game that are missing. A player can
 read, from inside the game, what it does and does not do with their
 data. And a player who finishes the thirtieth level reaches a real end
-screen that says so, promises more, and lets them play again from level
-1 without losing anything.
+screen that says so and lets them play again from level 1 without losing
+anything.
 
 In scope:
 
@@ -36,7 +36,7 @@ SettingsOverlay
 
 UiConfig
     string PrivacyTitle, PrivacyText
-    string EndOfContentTitle, EndOfContentLine, EndOfContentRestartLabel
+    string EndOfContentTitle, EndOfContentRestartLabel
 
 EndOfContentOverlay                UI; a front end overlay
     event Action RestartRequested
@@ -85,7 +85,6 @@ Names are negotiable.
     keeps its "All Played" label.
 - **What it shows.** The overlay frame of every overlay, with:
   - the title, "You finished every level!";
-  - one line, "New levels are coming soon.";
   - a primary **Restart** button;
   - the close button in the corner, as other overlays have.
   The texts live in `UiConfig`.
@@ -181,6 +180,9 @@ Names are negotiable.
   `RuntimeConfig` and its asset. `IFrontEnd.ShowNotice`,
   `FrontEnd.ShowNotice` and Home's notice label are now unused and left
   for a later cleanup.
+- **Later (after release).** The overlay had a second line under its
+  title, which announced more levels. The game is finished, so the line
+  and its `UiConfig` text are removed and the panel is shorter.
 - **Dev tool.** *Gate Rush → Dev: Move Campaign To Last Level* sets the
   saved campaign position to the last level through the save code,
   editor only and refused in Play Mode. Undo is *Edit → Clear All

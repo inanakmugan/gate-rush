@@ -5,8 +5,8 @@ portfolio project. **Architecture decisions belong to the project owner and are
 recorded in `docs/`. Your role is to implement against those specs, not to
 redesign them.**
 
-Unity 6000.3.25f1 (6.3 LTS) · Universal Render Pipeline, 2D Renderer · targets
-WebGL and Android.
+Unity 6000.3.25f1 (6.3 LTS) · Universal Render Pipeline, 2D Renderer ·
+WebGL only (D82).
 
 ## Reference documents
 
@@ -55,8 +55,8 @@ Module specifications live in `docs/Modules/`.
   Editor and validated by the solver.
 - **No `UnityEngine.Random` in deterministic code paths.** Use `System.Random`
   with an explicit seed.
-- WebGL is a shipping target: no threads, no file system writes, no blocking
-  network calls in runtime code paths.
+- WebGL is the only shipping target: no threads, no file system writes, no
+  blocking network calls in runtime code paths.
 - Sprite materials default to `Sprite-Unlit-Default`. Under the 2D Renderer, lit
   sprites render black when no `Light 2D` is present.
 - **Never write `.meta` files.** Unity generates them on import and assigns each
@@ -73,9 +73,9 @@ Assets/Scripts/
   Platform/        pure C# — platform service interfaces
   Serialization/   references UnityEngine (JsonUtility) — DTOs only
   Runtime/         MonoBehaviours, presentation, DOTween
-  Runtime/UI/      the prototype menu's screens (Module 23)
-  UI/              screens and navigation (Phase 6; not created yet)
+  UI/              screens and navigation, uGUI prefabs
 Assets/Editor/     Level Editor window, editor tooling
+Assets/Editor/UI/  the prefab builder and hand-made prefab settings
 Assets/Tests/      Edit Mode tests
 Assets/Resources/Levels/   level JSON files
 docs/              design record (do not edit)

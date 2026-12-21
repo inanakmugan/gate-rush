@@ -24,7 +24,7 @@ In scope:
 
 Not in scope: music, a settings screen (Phase 6), separate toggles for
 sound and vibration, audio for jokers (Phase 5), a sound for the gate pull
-(Module 22), native haptics (Phase 8).
+(Module 22), native haptics (not built, D82).
 
 ---
 
@@ -146,7 +146,7 @@ plays only Drop.
 - Pulses: a short one on Exit, a longer one on Win and on Loss. Lengths
   are in `SoundConfig`.
 - iOS browsers have no Vibration API, so on an iPhone the web build does
-  not vibrate. This is accepted; native haptics belong to Phase 8.
+  not vibrate. This is accepted; native haptics are not built (D82).
 
 ### Audio files and the web
 

@@ -108,11 +108,13 @@ implementations supplied at startup:
 | `ILeaderboardService` | Fetch the ranked leaderboard for the player (D70) | `StubLeaderboardService`, answers later, loaded or failed |
 
 `ISaveStore` (Module 23), `IHaptics` (Module 25), `ITimeProvider`
-(Module 30) and `IPurchaseService` (Module 36) exist so far; their
-implementations, `PlayerPrefsSaveStore`, `WebHaptics`,
-`SystemTimeProvider` and `SimulatedPurchaseService`, live in `Runtime`.
-The simulated store charges nothing and says so on every purchase. `ILevelSource`
-arrives when something needs it.
+(Module 30), `IPurchaseService` (Module 36) and `ILeaderboardService`
+(Module 39) are built; their implementations, `PlayerPrefsSaveStore`,
+`WebHaptics`, `SystemTimeProvider`, `SimulatedPurchaseService` and
+`SimulatedLeaderboardService`, live in `Runtime`. The simulated store
+charges nothing and says so on every purchase, and the simulated
+leaderboard labels its players as demo players. `ILevelSource` was never
+needed: levels load from `Resources`.
 
 ### Runtime — presentation
 
@@ -306,8 +308,10 @@ small project than a finished one.
 | `GateRush.Serialization` | `GateRush.Core`, `GateRush.Meta` | All |
 | `GateRush.Solver` | `GateRush.Core` | **Editor only** |
 | `GateRush.Runtime` | Core, Meta, Serialization, Platform, DOTween | All |
-| `GateRush.Editor` | All of the above incl. Solver | Editor only |
-| `GateRush.Tests` | Core, Meta, Platform, Serialization, Solver, Editor, Runtime | Editor only |
+| `GateRush.UI` | Runtime, Meta, Platform | All |
+| `GateRush.Editor` | All of the above except UI, incl. Solver | Editor only |
+| `GateRush.UI.Editor` | UI, Runtime, Meta | Editor only |
+| `GateRush.Tests` | All of the above | Editor only |
 
 `GateRush.Core`, `GateRush.Meta`, `GateRush.Platform`, and `GateRush.Solver`
 have `noEngineReferences` enabled. This turns the "no `UnityEngine`" rule from a

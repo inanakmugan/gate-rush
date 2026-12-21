@@ -109,17 +109,17 @@ of 2.1 once the core loop is confirmed correct.
 a cleared block leaves through its gate, the level runs against a countdown
 with M10 bonuses, and a result panel offers Restart and Next.
 
-**2.3 — Free drag.** Mentor feedback on the gameplay video: blocks feel
-magnetised to the grid. In the reference game a dragged block floats under
-the finger and settles into a cell only on release. Presentation and input
-only; the rules, the solver and gate behaviour are unchanged (D44).
+**2.3 — Free drag.** In the first gameplay video blocks feel magnetised to
+the grid. In the reference game a dragged block floats under the finger and
+settles into a cell only on release. Presentation and input only; the rules,
+the solver and gate behaviour are unchanged (D44).
 
 *Spec: `Modules/13-free-drag.md`. Status: done.* A dragged block floats
 under the finger, stops flush against obstacles, slides into corridors
 through a corner assist, and settles into the nearest cell on release.
 
-**2.4 — Visual polish before the first shared build (D46).** The first
-build goes to a mentor, so the prototype look is replaced first, in five
+**2.4 — Visual polish before the first shared build (D46).** The first build
+is about to be shared, so the prototype look is replaced first, in five
 steps, each its own spec and PR:
 
 - **2.4a — Board and blocks.** Background, frame and walls, studded
@@ -332,10 +332,10 @@ Each spec is written when the module before it is merged.
 
 ## Phase 7 — Polish
 
-The mentor's review of the Phase 6 web build found the mechanics finished
-and asked for polish: richer interface art, effects, jokers that unlock
-with introductions, and balanced sound. With the remaining polish below,
-the end of this phase is the game's first full version.
+The Phase 6 web build has the mechanics finished; what it lacks is polish:
+richer interface art, effects, jokers that unlock with introductions, and
+balanced sound. With the remaining polish below, the end of this phase is
+the game's first full version.
 
 *7.1 — Sound and haptics* came forward and was built before Phase 4 (Module
 25, D52): sound effects tied to the presentation stages, a sound toggle on
@@ -454,8 +454,8 @@ Done:
   and restored (B1), and an unreadable save is kept aside instead of being
   overwritten (B3), each with regression tests.
 
-Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and the
-performance analysis (`Claude outputs/perf-analysis/`):
+Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and a
+static performance analysis:
 - The countdown keeps running through pause, focus loss and long frames
   (B2): clamp the delta from `RuntimeConfig` and stop on focus loss, with
   `CountdownTests` for a large delta.
@@ -472,10 +472,10 @@ performance analysis (`Claude outputs/perf-analysis/`):
   the DTO sentinels to -1); a missing top-level array loads as empty (B7).
 - Core: the corner push direction (D43) is checked only in Runtime (B13); a
   push direction on `Move`, validated in the resolver.
-- Project rules: Runtime writes the save outside `MetaGame` (R1); CLAUDE.md
-  still names Android as a target (R2, D82); colours baked into
-  `UiPrefabBuilder` constants (R3); serialised tunables nothing reads (R4);
-  the remaining items R5-R8 and the dead code of D4 in the review.
+- Project rules: Runtime writes the save outside `MetaGame` (R1); colours
+  baked into `UiPrefabBuilder` constants (R3); serialised tunables nothing
+  reads (R4); the remaining items R5-R8 and the dead code of D4 in the
+  review.
 - Design: split `LevelBootstrap` into a plain-C# `LevelFlow` state machine
   with tests, plus store, profile and camera parts (D1); split
   `RuntimeConfig`, `LevelEditorWindow` and `UiPrefabBuilder` (D2).

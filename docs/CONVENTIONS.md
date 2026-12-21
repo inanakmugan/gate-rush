@@ -78,8 +78,8 @@ Values may have defaults in the config asset. They may not appear at call sites.
 
 - Sprite materials default to `Sprite-Unlit-Default`. Switch to `Lit` only
   alongside an actual `Light 2D`.
-- Glow is achieved through bloom (HDR colour values plus a post-processing
-  volume) before reaching for 2D lights.
+- Glow is drawn with additive sprites, not with bloom, post-processing or
+  2D lights (D81).
 
 ## Tests
 
@@ -100,7 +100,8 @@ Design: <the decision this encodes, when non-obvious>
 ```
 
 Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`.
-Scopes: `core`, `solver`, `meta`, `editor`, `runtime`, `ui`, `platform`.
+Scopes: `core`, `solver`, `meta`, `serialization`, `platform`, `runtime`,
+`ui`, `editor`, `levels`, `art`, `audio`, `roadmap`, `readme`.
 
 Example:
 

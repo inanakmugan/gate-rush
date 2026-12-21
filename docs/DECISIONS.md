@@ -1326,11 +1326,11 @@ parameters in one asset and committed as PNGs; icons come from CC0 packs
 (for example Kenney) and the font from an OFL family (for example Google
 Fonts). Nothing is copied from the reference game.
 
-**Why.** The build is going to a mentor, and a prototype look undersells the
-work under it. Generating the art keeps it deterministic, tunable in one
-place, free of licence questions and clearly the project's own. Drawing
-everything in greyscale and tinting at runtime keeps one sprite set for
-every colour and for any palette change.
+**Why.** The first build is about to be shared, and a prototype look
+undersells the work under it. Generating the art keeps it deterministic,
+tunable in one place, free of licence questions and clearly the project's
+own. Drawing everything in greyscale and tinting at runtime keeps one sprite
+set for every colour and for any palette change.
 
 **Consequence.** Phase 2 gains step 2.4 in three parts: board and blocks
 (Module 15), state visuals, and HUD with feedback animations. Phase 3's
@@ -2301,12 +2301,11 @@ The existing levels keep their content and take positions 1, 2, 4, 6, 7,
 the solver, which checks that each is solvable and measures it, and are
 delivered in batches of five that the owner plays before they are merged.
 
-**Why.** The mentor's review of the Phase 6 build found the mechanics
-finished and asked for polish, including jokers that unlock with their own
-introductions. In fifteen levels, levels 10 to 14 each introduced a new
-mechanic in a row, with no level to practise any of them. Thirty levels
-leave room for that, and for the three joker levels, without a new
-mechanic.
+**Why.** After Phase 6 the mechanics are finished and what is left is
+polish, including jokers that unlock with their own introductions (D76). In
+fifteen levels, levels 10 to 14 each introduced a new mechanic in a row,
+with no level to practise any of them. Thirty levels leave room for that,
+and for the three joker levels, without a new mechanic.
 
 **Consequences.**
 - The mechanic introduction cards (Module 19) follow the new order by
@@ -2346,11 +2345,11 @@ sell it. A streak reward (D61) for a locked joker is added to the
 inventory as usual and appears when the joker unlocks. Free play is
 unchanged: every joker is available there, three of each (D66).
 
-**Why.** The mentor asked for jokers that open at set levels with their
-own introductions, as the genre does. Meeting all three at level 1, before
-the board's rules are clear, teaches none of them; one at a time, each
-with a level built for it, teaches each. Giving one on unlock lets the
-introduction say "try it" with something to try.
+**Why.** Jokers open at set levels with their own introductions, as the
+genre does. Meeting all three at level 1, before the board's rules are
+clear, teaches none of them; one at a time, each with a level built for it,
+teaches each. Giving one on unlock lets the introduction say "try it" with
+something to try.
 
 **Consequences.**
 - `Meta` decides whether a joker is unlocked from the campaign position
@@ -2360,10 +2359,11 @@ introduction say "try it" with something to try.
 - The joker bar and the Store draw a locked state; the leave confirmation
   and the in-level gold loop (D74) never offer a locked joker.
 
-**Rejected.** Jokers open from the start: the mentor's point. Unlocking
-by streak or gold: harder to explain than a level. Separate tutorial
-levels outside the campaign: the unlock level is the tutorial. Hiding a
-streak reward until unlock by not giving it: the reward would be lost.
+**Rejected.** Jokers open from the start: all three would arrive before the
+rules they act on are clear. Unlocking by streak or gold: harder to explain
+than a level. Separate tutorial levels outside the campaign: the unlock
+level is the tutorial. Hiding a streak reward until unlock by not giving it:
+the reward would be lost.
 
 ---
 
@@ -2382,10 +2382,9 @@ are (D69). (Module 45 redrew the avatars too: thirty animal avatars in
 the same style replace Animal Pack Redux. Kenney's white button glyphs
 stay.)
 
-**Why.** The mentor pointed out that the interface can reach the genre's
-level with generated art. The owner has no artist; CC0 packs look flat
-next to the studios' games. A style guide keeps the generated pieces
-consistent with each other.
+**Why.** Generated art can bring the interface to the genre's level. The
+owner has no artist; CC0 packs look flat next to the studios' games. A style
+guide keeps the generated pieces consistent with each other.
 
 **Consequences.**
 - D69's rule of CC0 art and open fonts gains this exception; the fonts
@@ -2395,9 +2394,9 @@ consistent with each other.
 - The larger joker bar found on the Samsung M33 build is done with the
   new art.
 
-**Rejected.** Imitating a named game's screens: a clone in a portfolio and
-a copyright risk. Commissioned art: no budget. Keeping Kenney: the
-mentor's point.
+**Rejected.** Imitating a named game's screens: a clone in a portfolio and a
+copyright risk. Commissioned art: no budget. Keeping Kenney: it looks flat
+next to the genre's games.
 
 ---
 
@@ -2463,8 +2462,8 @@ any code, and the recipe keeps the result tunable and deterministic.
 
 **Rejected.** Drawing the blocks by image generator: a block can be any
 shape and colour, and the pieces would never line up. Hand-drawing the
-board's sprites: D46's reasons stand. Leaving the board as it is: the
-mentor's point about polish applies to it most.
+board's sprites: D46's reasons stand. Leaving the board as it is: it is what
+the player looks at most, and it would be the least finished part.
 
 ---
 
@@ -2564,9 +2563,8 @@ reviewer would see.
   differently from the Editor (Module 25).
 
 **Rejected.** An Android build for the portfolio: an APK is harder for a
-reviewer to open than a link, and it would add the phone work above.
-More polish before release: Phase 7 delivered what the mentor's review
-asked for.
+reviewer to open than a link, and it would add the phone work above. More
+polish before release: Phase 7 delivered the polish it planned.
 
 ---
 
