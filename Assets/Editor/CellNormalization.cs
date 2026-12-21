@@ -12,7 +12,7 @@ namespace GateRush.Editor
     /// rather than a request to widen <c>Core</c>'s visibility for it.
     /// </summary>
     /// <remarks>
-    /// A generator queue entry's free draw (docs/Modules/09a follow-up) calls
+    /// A generator queue entry's free draw (docs/Modules/09) calls
     /// this on a <em>copy</em> of a queue entry's cells, only to compare that
     /// copy against <c>ShapePresets.Cells(...)</c> — the entry's own <c>Cells</c>
     /// stays exactly where the designer drew it. Normalising the entry itself on

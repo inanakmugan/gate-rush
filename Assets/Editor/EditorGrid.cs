@@ -17,7 +17,7 @@ namespace GateRush.Editor
     public readonly struct EditorGridLayout
     {
         /// <summary>
-        /// The default ceiling on cell size (revision A5). A cell past this buys
+        /// The default ceiling on cell size. A cell past this buys
         /// nothing — a 64px target is already easy to click — and a huge cell
         /// holding small text looks wrong.
         /// </summary>

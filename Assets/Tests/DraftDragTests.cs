@@ -6,9 +6,9 @@ using NUnit.Framework;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="DraftDrag"/> (docs/Modules/09a, Session B, Part 2):
-    /// board and wave drag validation and application, the grab-offset math, and
-    /// the region drag-draw rectangle.
+    /// Covers <see cref="DraftDrag"/> (docs/Modules/09): board and wave drag
+    /// validation and application, the grab-offset math, and the region
+    /// drag-draw rectangle.
     /// </summary>
     public class DraftDragTests
     {
@@ -299,7 +299,7 @@ namespace GateRush.Tests
             Assert.AreEqual(new Coord(3, 7), max);
         }
 
-        // -- shared bounds helpers (item 6) ------------------------------
+        // -- shared bounds helpers ---------------------------------------
 
         [Test]
         public void IsInsideBoard_CellsInsideAndOutsideTheGrid_AnswersForEach()
@@ -324,7 +324,7 @@ namespace GateRush.Tests
             Assert.IsFalse(DraftDrag.IsInsideRegion(elevator, new Coord(0, 2)));
         }
 
-        // -- edge feature drag (item 8) ----------------------------------
+        // -- edge feature drag -------------------------------------------
 
         private static LevelDraft EdgeFeatureDraft()
         {

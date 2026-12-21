@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="DraftHitTest"/> (revision A1) — the pure cell-to-thing
+    /// Covers <see cref="DraftHitTest"/> — the pure cell-to-thing
     /// resolution the window uses to decide "did I click something". Precedence:
     /// block over region over wall, and nothing for an empty cell.
     /// </summary>

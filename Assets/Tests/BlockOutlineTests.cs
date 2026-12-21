@@ -7,7 +7,7 @@ using NUnit.Framework;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="BlockOutline"/> (docs/Modules/09a): the boundary of a
+    /// Covers <see cref="BlockOutline"/> (docs/Modules/09): the boundary of a
     /// block's own footprint, which is what lets two same-coloured blocks sitting
     /// side by side read as two blocks in the editor.
     /// </summary>

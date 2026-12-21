@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="RegionBounds"/> (revision A2): the numeric region-bound
+    /// Covers <see cref="RegionBounds"/>: the numeric region-bound
     /// fields clamp to the grid and correct <c>Min &gt; Max</c> rather than
     /// storing it.
     /// </summary>

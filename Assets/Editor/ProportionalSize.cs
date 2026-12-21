@@ -3,7 +3,7 @@ namespace GateRush.Editor
     /// <summary>
     /// A window dimension that scales with the window instead of staying fixed:
     /// a ratio of the window's own size, floored so it stays usable when the
-    /// window is small (docs/Modules/09a follow-up, item 4). Used for the
+    /// window is small (docs/Modules/09). Used for the
     /// properties column's width and the warnings list's height. Mirrors
     /// <see cref="TimeBudgetFormula"/> — a small tunable-holding type with one
     /// method, no <c>UnityEditor</c>/<c>UnityEngine</c> in its signature — so the

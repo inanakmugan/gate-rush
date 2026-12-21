@@ -6,7 +6,7 @@ using NUnit.Framework;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="CellNormalization"/> (docs/Modules/09a follow-up): the
+    /// Covers <see cref="CellNormalization"/> (docs/Modules/09): the
     /// shift-to-(0,0) arithmetic a queue entry's free draw needs, since it has
     /// no <c>Core</c> constructor downstream to apply D30's normalisation for it.
     /// </summary>

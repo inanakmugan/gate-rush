@@ -50,7 +50,7 @@ namespace GateRush.Editor
         /// </summary>
         private const int PaletteShapePreviewCells = 4;
 
-        /// <summary>What a live drag is currently doing. Set on mouse down, cleared on mouse up or Escape; the draft itself is never touched until a legal mouse-up applies it (docs/Modules/09a, Session B, Part 2).</summary>
+        /// <summary>What a live drag is currently doing. Set on mouse down, cleared on mouse up or Escape; the draft itself is never touched until a legal mouse-up applies it (docs/Modules/09).</summary>
         private enum DragKind { None, BoardBlock, WaveBlock, RegionMove, RegionCreate, EdgeFeature }
 
         [MenuItem("Window/Gate Rush/Level Editor")]
@@ -108,7 +108,7 @@ namespace GateRush.Editor
         /// Backed by <see cref="selectionValue"/> rather than a plain field so
         /// every existing assignment site keeps working unchanged while still
         /// telling <see cref="history"/> that a repeated focus key can no longer
-        /// mean "still editing the same thing" (docs/Modules/09a, Session C):
+        /// mean "still editing the same thing" (docs/Modules/09):
         /// two different objects can present an identically shaped panel, so the
         /// same control id can land on two unrelated fields once the selection
         /// changes between them. Wave scope is covered transitively — entering
@@ -127,7 +127,7 @@ namespace GateRush.Editor
         private int scopeElevator = -1;
         private int scopeWave = -1;
 
-        // -- live drag (Session B, Part 2) --
+        // -- live drag --
         private DragKind dragKind = DragKind.None;
 
         private BlockDraft dragBoardBlock;
@@ -136,7 +136,7 @@ namespace GateRush.Editor
         private Coord dragCandidateOrigin;
         private bool dragCandidateLegal;
 
-        /// <summary>The gate or generator being dragged, and the whole placement it would land in — a drag can carry it onto a different edge, so the candidate is an edge and an offset together (docs/Modules/09a).</summary>
+        /// <summary>The gate or generator being dragged, and the whole placement it would land in — a drag can carry it onto a different edge, so the candidate is an edge and an offset together (docs/Modules/09).</summary>
         private object dragEdgeFeature;
         private int dragEdgeGrabOffset;
         private BoardEdge dragEdgeCandidateEdge;
@@ -442,8 +442,8 @@ namespace GateRush.Editor
                 EditorGUILayout.HelpBox(problem, MessageType.Warning);
             }
 
-            // Item 4: the canvas below claims whatever height the layout system
-            // actually has left after this scroll view's other content — no more
+            // The canvas below claims whatever height the layout system actually
+            // has left after this scroll view's other content — no more
             // guessing the footer's height at the canvas. The footer never
             // shrinks to make room; it always draws at its natural size. When
             // even the canvas's floor (LevelEditorSettings.CanvasMinHeight) plus
@@ -646,7 +646,7 @@ namespace GateRush.Editor
             EditorGUILayout.EndHorizontal();
         }
 
-        // A3: the shape palette is its own row directly under the tool row, shown
+        // The shape palette is its own row directly under the tool row, shown
         // only while the tool it governs is active.
         private void DrawShapePaletteRow()
         {
@@ -688,8 +688,8 @@ namespace GateRush.Editor
                         GUIUtility.ExitGUI();
                     }
 
-                    // Item 5: discards the pending cells instead of committing
-                    // them. Escape does the same thing (HandleGlobalKeyboardShortcuts)
+                    // Discards the pending cells instead of committing them.
+                    // Escape does the same thing (HandleGlobalKeyboardShortcuts)
                     // when no drag is live.
                     if (GUILayout.Button("Cancel", EditorStyles.toolbarButton, GUILayout.Width(60)))
                     {
@@ -712,7 +712,7 @@ namespace GateRush.Editor
             // The canvas takes all the width the properties column leaves and
             // whatever height the enclosing scroll view has left over once its
             // other content — the properties column and the footer — has its
-            // own natural or floored size (item 4). EditorGridLayout.Fit sizes
+            // own natural or floored size. EditorGridLayout.Fit sizes
             // the grid to that canvas and centres it, both axes. The canvas asks
             // for at least what the grid needs at its minimum cell size, so when
             // the window is too small for that the outer scroll view scrolls
@@ -842,7 +842,7 @@ namespace GateRush.Editor
         /// (<see cref="LevelEditorSettings.BlockBoundaryColor"/>) is
         /// added at the block's true outer edge. Both sets come from
         /// <see cref="BlockOutline"/>, computed from the footprint itself
-        /// (docs/Modules/09a).
+        /// (docs/Modules/09).
         /// </summary>
         /// <remarks>
         /// The two passes are global rather than per block — every erasure, then
@@ -1421,9 +1421,9 @@ namespace GateRush.Editor
             }
         }
 
-        // Session B, Part 2: the live drag preview. The draft is untouched while
-        // a drag is in progress (DraftDrag applies it only on a legal mouse-up),
-        // so this is the only place a candidate position is ever visible.
+        // The live drag preview. The draft is untouched while a drag is in
+        // progress (DraftDrag applies it only on a legal mouse-up), so this is
+        // the only place a candidate position is ever visible.
         private void DrawDragPreview(EditorGridLayout layout)
         {
             switch (dragKind)
@@ -1476,7 +1476,7 @@ namespace GateRush.Editor
             }
         }
 
-        // A4: a gate's marker is a coloured bar and a generator's is a triangle
+        // A gate's marker is a coloured bar and a generator's is a triangle
         // pointing inward in a neutral colour — a generator's queue can be any
         // mix of colours, so none of them is "its" colour. Functional, not final
         // art. Both kinds draw in one pass because lanes (below) are assigned
@@ -1525,7 +1525,7 @@ namespace GateRush.Editor
         // overlap — typing a wider Width into the properties panel authors one,
         // and Core rejects it only once ToContext runs — so without lanes the
         // wider marker simply covers its neighbour and the designer cannot see
-        // what they did (docs/Modules/09a).
+        // what they did (docs/Modules/09).
         private Rect EdgeMarkerRect(EditorGridLayout layout, EdgeFeatureSpan span, int lane)
         {
             var depth = MarkerDepth(layout, span.Owner);
@@ -1713,7 +1713,7 @@ namespace GateRush.Editor
             }
         }
 
-        // A4: a thin border in each elevator's hue, always drawn, so a region's
+        // A thin border in each elevator's hue, always drawn, so a region's
         // extent reads even under a block or where two regions overlap.
         private void DrawElevatorBorders(EditorGridLayout layout)
         {
@@ -1820,8 +1820,7 @@ namespace GateRush.Editor
         /// selects immediately; whether anything actually moves is decided at
         /// <see cref="EndDrag"/>, by whether the candidate ever differed from
         /// where the drag started — so a press-and-release with no movement is a
-        /// plain selection, on both a block and a region (docs/Modules/09a,
-        /// Session B).
+        /// plain selection, on both a block and a region (docs/Modules/09).
         /// </summary>
         private bool TryBeginDrag(Coord cell, int controlId)
         {
@@ -1919,9 +1918,9 @@ namespace GateRush.Editor
 
         /// <summary>
         /// Begins moving an existing shutter or elevator region — reached both
-        /// from the Shutter/Elevator tools' own mouse-down and, per item 2, from
-        /// Select's (a press on a region it does not cover with a block starts a
-        /// move the same way).
+        /// from the Shutter/Elevator tools' own mouse-down and from Select's (a
+        /// press on a region it does not cover with a block starts a move the
+        /// same way).
         /// </summary>
         private void BeginRegionMoveDrag(object region, Coord cell, int controlId)
         {
@@ -2069,12 +2068,12 @@ namespace GateRush.Editor
         }
 
         /// <summary>
-        /// Items 5 and 6: Escape cancels a pending free-draw selection and
-        /// Delete removes the current selection, called once per frame from the
-        /// end of <see cref="OnGUI"/>. Session C, follow-up 2: Enter (either the
-        /// main-row or numpad key) commits a pending free-draw selection through
-        /// the same <see cref="PlaceFreeBlock"/> the Place button calls, so
-        /// validity is handled in one place rather than duplicated here. Guarded
+        /// Escape cancels a pending free-draw selection and Delete removes the
+        /// current selection, called once per frame from the end of
+        /// <see cref="OnGUI"/>. Enter (either the main-row or numpad key)
+        /// commits a pending free-draw selection through the same
+        /// <see cref="PlaceFreeBlock"/> the Place button calls, so validity is
+        /// handled in one place rather than duplicated here. Guarded
         /// by <see cref="EditorGUIUtility.editingTextField"/> so typing in a
         /// properties field — deleting a character while editing a threshold, or
         /// pressing Enter to commit a text field's own value — never reaches the
@@ -2114,9 +2113,9 @@ namespace GateRush.Editor
                 GUIUtility.ExitGUI();
             }
 
-            // Session C (docs/Modules/09a): editor-only undo/redo over LevelDto
-            // snapshots. Guarded by the same editingTextField check above so a
-            // field's own native text-undo keeps working while it has focus.
+            // Editor-only undo/redo over LevelDto snapshots (docs/Modules/09).
+            // Guarded by the same editingTextField check above so a field's own
+            // native text-undo keeps working while it has focus.
             var modifier = e.control || e.command;
             if (modifier && e.keyCode == KeyCode.Z && !e.shift)
             {
@@ -2153,16 +2152,16 @@ namespace GateRush.Editor
         /// <summary>
         /// Rebuilds the draft from an undo/redo snapshot and clears every window
         /// field that held a reference into the draft <see cref="LevelDraft.FromDto"/>
-        /// just replaced (docs/Modules/09a, Session C): the live drag, the
-        /// free-draw staging cells, and the queue entries the designer had put
-        /// into Free mode. The selection is the one field that is not simply
-        /// dropped: undoing a properties-panel edit is the common case, and the
-        /// edited object is still there — only clearing the selection would blank
-        /// the panel and hide exactly what was just reverted. A
+        /// just replaced (docs/Modules/09): the live drag, the free-draw staging
+        /// cells, and the queue entries the designer had put into Free mode. The
+        /// selection is the one field that is not simply dropped: undoing a
+        /// properties-panel edit is the common case, and the edited object is
+        /// still there — only clearing the selection would blank the panel and
+        /// hide exactly what was just reverted. A
         /// <see cref="SelectionKey"/> captured from the old selection before the
         /// rebuild is resolved against the new draft afterward, so the selection
         /// carries over when the equivalent object survives and clears only when
-        /// it does not (docs/Modules/09a, Session C, follow-up 1).
+        /// it does not (docs/Modules/09).
         /// <see cref="scopeElevator"/> and <see cref="scopeWave"/> are left alone
         /// — they are indices, not references, and <see cref="InWaveScope"/>
         /// already falls back to the board if the rebuilt draft no longer has
@@ -2239,12 +2238,12 @@ namespace GateRush.Editor
             GUIUtility.hotControl = controlId;
         }
 
-        // Session B, Part 1: routed through DraftClickRouting.Route, which scopes
-        // the "existing thing wins" rule by tool — Select, Block and Wall treat a
-        // block as a selection candidate; Gate and Generator never do; Shutter
-        // and Elevator are handled entirely by TryBeginDrag (Session B, Part 2)
-        // and never reach this method, since every Shutter/Elevator mouse-down
-        // either selects an existing region of that kind or begins creating one.
+        // Routed through DraftClickRouting.Route, which scopes the "existing
+        // thing wins" rule by tool — Select, Block and Wall treat a block as a
+        // selection candidate; Gate and Generator never do; Shutter and
+        // Elevator are handled entirely by TryBeginDrag and never reach this
+        // method, since every Shutter/Elevator mouse-down either selects an
+        // existing region of that kind or begins creating one.
         private void HandleBoardClick(Coord cell)
         {
             var routing = DraftClickRouting.Route(draft, cell, tool);
@@ -2288,10 +2287,10 @@ namespace GateRush.Editor
         }
 
         /// <summary>
-        /// The Block tool's click, shared by the board and a wave (item 2): a
-        /// free-draw cell toggles, a preset places — but only where its whole
-        /// footprint is clear of other blocks and walls (item 1). A footprint
-        /// that overlaps a block selects that block instead of stacking.
+        /// The Block tool's click, shared by the board and a wave: a free-draw
+        /// cell toggles, a preset places — but only where its whole footprint
+        /// is clear of other blocks and walls. A footprint that overlaps a block
+        /// selects that block instead of stacking.
         /// </summary>
         private void PlaceOrSelectBlock(Coord cell)
         {
@@ -2354,8 +2353,8 @@ namespace GateRush.Editor
         /// blocks and of static walls. The bounds check goes through
         /// <see cref="DraftDrag"/>, which already answers the same question for a
         /// block being moved: a preset footprint reaching past the right edge and
-        /// a dragged block reaching past it are one rule, not two (item 6,
-        /// docs/Modules/09a). <paramref name="occupant"/> stays null when the
+        /// a dragged block reaching past it are one rule, not two
+        /// (docs/Modules/09). <paramref name="occupant"/> stays null when the
         /// cell is out of bounds or walled — there is nothing there to select.
         /// </summary>
         private bool CellClearForBlock(Coord at, out object occupant)
@@ -2407,12 +2406,12 @@ namespace GateRush.Editor
             Mutated();
         }
 
-        // Free draw stays a connected shape (item 3, earlier round): the first
-        // cell is unconstrained; a later cell must touch the set orthogonally and
-        // land clear of other blocks (item 1); a removal is refused if it would
-        // split the remainder. Connectivity is asked of BlockShape — the
-        // reporting side of BlockValidation — so a disconnected or overlapping
-        // block can never be built here rather than caught later as a warning.
+        // Free draw stays a connected shape: the first cell is unconstrained; a
+        // later cell must touch the set orthogonally and land clear of other
+        // blocks; a removal is refused if it would split the remainder.
+        // Connectivity is asked of BlockShape — the reporting side of
+        // BlockValidation — so a disconnected or overlapping block can never be
+        // built here rather than caught later as a warning.
         private void ToggleFreeCell(Coord cell)
         {
             if (freeCells.Contains(cell))
@@ -2464,7 +2463,7 @@ namespace GateRush.Editor
             freeCells.Clear();
         }
 
-        /// <summary>Item 5: discards a pending free-draw selection without placing it.</summary>
+        /// <summary>Discards a pending free-draw selection without placing it.</summary>
         private void CancelFreeDraw()
         {
             freeCells.Clear();
@@ -2548,9 +2547,8 @@ namespace GateRush.Editor
             return true;
         }
 
-        // Session B, Part 2: created with the region a drag-draw describes — a
-        // plain click (no movement) yields min == max, the same 1x1 region a
-        // click alone produced before dragging existed.
+        // Created with the region a drag-draw describes — a plain click (no
+        // movement) yields min == max, a 1x1 region.
         private void AddShutter(Coord min, Coord max)
         {
             var shutter = new ShutterDraft
@@ -2745,8 +2743,8 @@ namespace GateRush.Editor
         }
 
         /// <summary>
-        /// A wave block selected on the board of its wave (item 3): the same
-        /// field set as a placed <see cref="BlockDraft"/>, minus <c>Axis</c>'s
+        /// A wave block selected on the board of its wave: the same field set
+        /// as a placed <see cref="BlockDraft"/>, minus <c>Axis</c>'s
         /// board-only framing. This is <see cref="DrawSpawnedBlockFields"/> with
         /// its position shown — a generator queue entry (<see cref="DrawGeneratorProperties"/>)
         /// draws the same fields without one, since generator output derives its
@@ -2806,11 +2804,10 @@ namespace GateRush.Editor
 
         /// <summary>
         /// Every <see cref="ShapePreset"/> a queue entry can be given, in the
-        /// palette's own order. <see cref="ShapePreset.Free"/> is included: the
-        /// reason it was excluded in the previous round ("a queue entry has no
-        /// grid to draw on") stopped being true once the shape preview
-        /// (<see cref="EditorGrid.DrawCellPreview"/>) existed to draw on. With
-        /// Free selected, that same preview area becomes the click surface —
+        /// palette's own order. <see cref="ShapePreset.Free"/> is included,
+        /// though a queue entry has no board to draw on: the shape preview
+        /// (<see cref="EditorGrid.DrawCellPreview"/>) gives it one. With Free
+        /// selected, that same preview area becomes the click surface —
         /// <see cref="DrawQueueEntryFreeDrawGrid"/> — bounded by the owning
         /// generator (<see cref="QueueEntryDrawBounds"/>) since a queue entry has
         /// no board to place on. The list itself is not filtered by that bound:
@@ -3851,7 +3848,7 @@ namespace GateRush.Editor
             selection = null;
             dragKind = DragKind.None;
             tool = EditorTool.Select;
-            freeCells.Clear(); // item 2: pending free-draw cells never cross a scope boundary
+            freeCells.Clear(); // pending free-draw cells never cross a scope boundary
         }
 
         private void LeaveWaveScope()
@@ -3891,7 +3888,7 @@ namespace GateRush.Editor
         /// Removes whatever is currently selected from the draft it belongs to
         /// and clears the selection. The one place that knows how to delete each
         /// selectable type — shared by <see cref="DeleteButton"/> and the Delete
-        /// key (item 6) so there is one path, not two.
+        /// key so there is one path, not two.
         /// </summary>
         private void DeleteSelection()
         {
@@ -4011,7 +4008,7 @@ namespace GateRush.Editor
             return new Coord(v.x, v.y);
         }
 
-        // A2: the four region-bound fields. Delayed so typing "1" on the way to
+        // The four region-bound fields. Delayed so typing "1" on the way to
         // "15" is not clamped mid-keystroke; RegionBounds does the clamp and the
         // Min <= Max correction once the value commits.
         private (Coord Min, Coord Max) RegionBoundsFields(Coord min, Coord max)

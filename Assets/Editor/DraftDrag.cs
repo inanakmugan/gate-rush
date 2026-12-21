@@ -3,19 +3,19 @@ using GateRush.Core;
 namespace GateRush.Editor
 {
     /// <summary>
-    /// Drag validation and application for Session B's central gesture — moving a
-    /// block, or a shutter/elevator region, by dragging it (docs/Modules/09a,
-    /// Session B, Part 2). A pure function over a draft — no <c>UnityEditor</c> or
-    /// <c>UnityEngine</c> type in any signature — so the window only tracks where
-    /// the pointer is and defers every rule to here.
+    /// Drag validation and application for the editor's central gesture —
+    /// moving a block, or a shutter/elevator region, by dragging it
+    /// (docs/Modules/09). A pure function over a draft — no <c>UnityEditor</c>
+    /// or <c>UnityEngine</c> type in any signature — so the window only tracks
+    /// where the pointer is and defers every rule to here.
     /// </summary>
     /// <remarks>
     /// The draft is never touched mid-drag: the window holds the candidate
     /// position locally and calls <see cref="TryApplyBoard"/> or
     /// <see cref="TryApplyWave"/> once, on a legal mouse-up. That is what makes a
     /// rejected or cancelled drag leave the draft untouched by construction, and
-    /// what makes a completed drag exactly one mutation — relevant to Session C's
-    /// undo, which does not need to special-case drags as a result.
+    /// what makes a completed drag exactly one mutation — so undo does not need
+    /// to special-case drags.
     /// </remarks>
     public static class DraftDrag
     {
@@ -247,14 +247,14 @@ namespace GateRush.Editor
         /// </summary>
         /// <remarks>
         /// This deliberately does not reuse <see cref="RegionBounds.Clamped"/>,
-        /// which clamps each corner independently — correct for the A2 numeric
-        /// fields it was written for, wrong for a move: a corner clamped to the
-        /// edge while its opposite corner keeps sliding shrinks the region. That
-        /// is also lossy (the extent does not come back on a drag away from the
-        /// edge, and there is no undo yet to recover it), and worse on an
-        /// elevator, whose every wave's tiling A2 already notes is invalidated by
-        /// a region change. Resizing by dragging is out of scope for this round
-        /// (docs/Modules/09a, Session B) regardless.
+        /// which clamps each corner independently — correct for the numeric
+        /// region-bound fields it was written for, wrong for a move: a corner
+        /// clamped to the edge while its opposite corner keeps sliding shrinks
+        /// the region. That is also lossy (the extent does not come back on a
+        /// drag away from the edge), and worse on an elevator, whose every
+        /// wave's tiling the region-bound fields already note is invalidated by
+        /// a region change. Resizing by dragging is not supported regardless
+        /// (docs/Modules/09).
         /// </remarks>
         public static (Coord Min, Coord Max) RegionMoveRect(
             Coord originalMin, Coord originalMax, Coord anchorCell, Coord currentCell, int width, int height)
@@ -276,7 +276,7 @@ namespace GateRush.Editor
         /// would honour whichever one it tested second, shoving the region out
         /// of bounds instead of leaving it where it is. Only hand-edited JSON
         /// can produce such a region, which is precisely the file this editor
-        /// exists to repair (docs/Modules/09a).
+        /// exists to repair (docs/Modules/09).
         /// </summary>
         private static int ClampDelta(int value, int lo, int hi) => lo > hi ? 0 : Clamp(value, lo, hi);
 

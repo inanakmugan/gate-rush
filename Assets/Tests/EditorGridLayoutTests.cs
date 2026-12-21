@@ -174,7 +174,7 @@ namespace GateRush.Tests
             Assert.LessOrEqual(layout.Area.yMax, canvas.yMax - margin + 0.01f);
         }
 
-        // -- EditorGrid.EdgeMarker (item 3: clamp, never a garbage rect) --
+        // -- EditorGrid.EdgeMarker (clamp, never a garbage rect) --
 
         [Test]
         public void EdgeMarker_GateThatFits_SitsOverTheRightCellsBelowTheBoard()

@@ -37,7 +37,7 @@ namespace GateRush.Editor
     /// <summary>
     /// Resolves a grid cell to what occupies it. A pure function over a draft —
     /// no <c>UnityEditor</c> — so the window never has to decide "did I click
-    /// something" in <c>OnGUI</c>; it asks here (revision A1).
+    /// something" in <c>OnGUI</c>; it asks here.
     /// </summary>
     /// <remarks>
     /// Precedence, highest first: a block's footprint, then a shutter region,

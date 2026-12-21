@@ -5,9 +5,9 @@ using NUnit.Framework;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="SelectionKey"/> (docs/Modules/09a, Session C,
-    /// follow-up 1): resolving a captured selection against a draft rebuilt via
-    /// <c>ToDto</c> -&gt; <c>FromDto</c>, the same round trip undo/redo performs.
+    /// Covers <see cref="SelectionKey"/> (docs/Modules/09): resolving a
+    /// captured selection against a draft rebuilt via <c>ToDto</c> -&gt;
+    /// <c>FromDto</c>, the same round trip undo/redo performs.
     /// One case per selectable type, plus the not-found cases.
     /// </summary>
     public class SelectionKeyTests

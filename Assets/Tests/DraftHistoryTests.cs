@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="DraftHistory"/> (docs/Modules/09a, Session C): the
+    /// Covers <see cref="DraftHistory"/> (docs/Modules/09): the
     /// trailing-snapshot push/refresh, undo/redo, the capacity cap, and
     /// coalescing by focus key — including the two refinements beyond the
     /// module doc's literal wording (a focus key of <c>0</c> never coalesces,
