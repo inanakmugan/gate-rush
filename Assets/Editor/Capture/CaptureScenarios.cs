@@ -26,6 +26,8 @@ namespace GateRush.Capture.Editor
         private void BuildScenarios()
         {
             AddIfAny("Home and Settings for a new player", HomeAndSettings, Shots.HomeNewPlayer, Shots.Settings, Shots.Privacy, Shots.Levels);
+            AddIfAny("Settings with a switch off", SettingsSwitchOff, Shots.SettingsSwitchOff);
+            AddIfAny("Levels mid-campaign", LevelsMidCampaign, Shots.LevelsMidCampaign);
             AddIfAny("Lives, Win Streak and Profile", LivesStreakAndProfile, Shots.LivesFull, Shots.WinStreak, Shots.Profile, Shots.NameRefused);
             AddIfAny("the Store", Store, Shots.StoreTop, Shots.StoreEnd);
             AddIfAny("the Leaderboard", Leaderboard, Shots.LeaderboardTop, Shots.LeaderboardPlayer);
@@ -132,6 +134,43 @@ namespace GateRush.Capture.Editor
 
             yield return Open(FrontEndButton(FrontEndPaths.LevelsButton), FrontEndPart(FrontEndPaths.Levels), "Levels");
             yield return Shot(Shots.Levels);
+        }
+
+        // The haptics switch pressed as the player would: the bootstrap's own
+        // setting turns it off, and the sound stays on.
+        private IEnumerator SettingsSwitchOff()
+        {
+            yield return LoadSeed(seeds.NewPlayer);
+            yield return Open(FrontEndButton(FrontEndPaths.SettingsButton), FrontEndPart(FrontEndPaths.Settings), "Settings");
+            Press(FrontEndButton(FrontEndPaths.HapticsButton));
+            yield return Frames(choices.SettleFrames);
+            yield return Shot(Shots.SettingsSwitchOff);
+        }
+
+        // The game never locks a level (D50), so the levels past the current
+        // one are shown locked by the capture alone, and shown again as the
+        // game shows them once the image is taken.
+        private IEnumerator LevelsMidCampaign()
+        {
+            yield return LoadSeed(seeds.MidCampaign);
+            yield return Open(FrontEndButton(FrontEndPaths.SettingsButton), FrontEndPart(FrontEndPaths.Settings), "Settings");
+            var levels = parts.FrontEnd<LevelsOverlay>(FrontEndPaths.Levels);
+            yield return Open(FrontEndButton(FrontEndPaths.LevelsButton), levels, "Levels");
+
+            // Level n's button is at index n - 1: those after the current level's.
+            var buttons = levels.Buttons;
+            for (var i = choices.MidCampaignLevel; i < buttons.Count; i++)
+            {
+                buttons[i].ShowLocked(true);
+            }
+
+            yield return Frames(choices.SettleFrames);
+            yield return Shot(Shots.LevelsMidCampaign);
+
+            for (var i = choices.MidCampaignLevel; i < buttons.Count; i++)
+            {
+                buttons[i].ShowLocked(false);
+            }
         }
 
         private IEnumerator LivesStreakAndProfile()

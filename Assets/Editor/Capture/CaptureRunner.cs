@@ -540,7 +540,7 @@ namespace GateRush.Capture.Editor
         /// <summary>
         /// Shoots each introduction card as <paramref name="cardShots"/> names
         /// them, or only closes them when it is null, each with the card's
-        /// own close button, until none is open.
+        /// Got it button, until none is open.
         /// </summary>
         private IEnumerator Cards(IReadOnlyList<string> cardShots)
         {

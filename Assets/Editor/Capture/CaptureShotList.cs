@@ -93,6 +93,15 @@ namespace GateRush.Capture.Editor
         /// <summary>End of Content.</summary>
         public const string EndOfContent = "04_14_end_of_content";
 
+        /// <summary>Settings with the sound on and the haptics switched off: both switch looks.</summary>
+        public const string SettingsSwitchOff = "04_15_settings_haptics_off";
+
+        /// <summary>
+        /// Levels mid-campaign: played levels, the current one and, past it,
+        /// levels the capture alone shows locked — the game never locks one.
+        /// </summary>
+        public const string LevelsMidCampaign = "04_16_levels_played_current_locked";
+
         /// <summary>The joker bar with every joker locked.</summary>
         public const string JokersLocked = "06_01_joker_bar_locked";
 
@@ -280,6 +289,10 @@ namespace GateRush.Capture.Editor
             Add(Settings, CaptureScene.FrontEnd, 0, "Settings");
             Add(Privacy, CaptureScene.FrontEnd, 0, "The privacy text over Settings");
             Add(Levels, CaptureScene.FrontEnd, 0, "Levels over Settings");
+            Add(SettingsSwitchOff, CaptureScene.FrontEnd, 0, "Settings with the sound on and the haptics off");
+            Add(
+                LevelsMidCampaign, CaptureScene.FrontEnd, choices.MidCampaignLevel,
+                "Levels mid-campaign: played, current and, shown by the capture alone, locked");
             Add(LivesNotFull, CaptureScene.FrontEnd, 0, "Lives, not full");
             Add(LivesFull, CaptureScene.FrontEnd, 0, "Lives, full");
             Add(LivesNone, CaptureScene.FrontEnd, 0, "Lives, opened by Play with no life left");
