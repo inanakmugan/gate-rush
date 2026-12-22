@@ -13,8 +13,10 @@ namespace GateRush.Tests
     /// Covers <see cref="ArtGenerator"/>'s link to <see cref="RuntimeConfig"/>
     /// (Module 46): every generated sprite the board uses has a config field
     /// to be set into, every sprite field of the config but the hand-made
-    /// ones has a generated PNG behind it, and the project's config holds
-    /// exactly those PNGs, so the generator and the config cannot drift.
+    /// and the shared ones has a generated PNG behind it, and the project's
+    /// config holds exactly those PNGs, so the generator and the config
+    /// cannot drift; a shared field, which links a generated PNG another
+    /// command owns, is one Generate Art never writes, and it is linked.
     /// </summary>
     /// <remarks>
     /// The last two read the PNGs and the config on disk, so they pass once
@@ -24,10 +26,21 @@ namespace GateRush.Tests
     {
         private const BindingFlags FieldFlags = BindingFlags.Instance | BindingFlags.NonPublic;
 
-        // The config's sprite fields drawn by hand or imported, never generated.
+        // The config's sprite fields drawn by hand or imported, never
+        // generated. The introduction card's shapes are the Theme Config's
+        // since Module 50, so the config holds none of them.
         private static readonly string[] HandMadeSpriteFields =
         {
-            "cellSprite", "introPanelSprite", "introCloseSprite", "introCloseCrossSprite", "introTextBoxSprite"
+            "cellSprite"
+        };
+
+        // The config's sprite fields that link a generated PNG another owner
+        // writes: the introduction card's glow is RoundGlow.png, the joker
+        // bar's, which Apply Theme Defaults links (Module 50). Generate Art
+        // has no field for that sprite, so it neither sets nor clears these.
+        private static readonly (string Field, ArtSprite Sprite)[] SharedSpriteFields =
+        {
+            ("introGlowSprite", ArtSprite.RoundGlow)
         };
 
         [Test]
@@ -65,7 +78,12 @@ namespace GateRush.Tests
                 Assert.Contains(handMade, spriteFields, $"the hand-made sprite field '{handMade}' still exists");
             }
 
-            var generatedFields = spriteFields.Except(HandMadeSpriteFields).ToList();
+            foreach (var (shared, _) in SharedSpriteFields)
+            {
+                Assert.Contains(shared, spriteFields, $"the shared sprite field '{shared}' still exists");
+            }
+
+            var generatedFields = spriteFields.Except(HandMadeSpriteFields).Except(SharedSpriteFields.Select(shared => shared.Field)).ToList();
             Assert.AreEqual(generated.Count, generatedFields.Count, "one generated sprite per remaining field");
             foreach (var field in generatedFields)
             {
@@ -93,6 +111,26 @@ namespace GateRush.Tests
                 var held = serialized.FindProperty(field).objectReferenceValue;
 
                 Assert.AreEqual(ArtGenerator.PathOf(sprite), AssetDatabase.GetAssetPath(held), $"'{field}'");
+            }
+        }
+
+        [Test]
+        public void SharedSpriteField_EveryOne_IsNoneGenerateArtWritesAndTheProjectConfigLinksItsSprite()
+        {
+            var guids = AssetDatabase.FindAssets($"t:{nameof(RuntimeConfig)}");
+            Assert.AreEqual(1, guids.Length, "the project has one Runtime Config");
+            var config = AssetDatabase.LoadAssetAtPath<RuntimeConfig>(AssetDatabase.GUIDToAssetPath(guids[0]));
+            var serialized = new SerializedObject(config);
+            var written = ArtPainter.All.Select(ArtGenerator.RuntimeConfigField).Where(field => field != null).ToList();
+
+            foreach (var (field, sprite) in SharedSpriteFields)
+            {
+                var held = serialized.FindProperty(field).objectReferenceValue;
+
+                CollectionAssert.DoesNotContain(written, field, $"Generate Art neither sets nor clears '{field}'");
+                Assert.IsNull(ArtGenerator.RuntimeConfigField(sprite), $"{sprite} has no field Generate Art sets, so it logs nothing for it");
+                Assert.IsInstanceOf<Sprite>(held, $"'{field}' is linked to a sprite");
+                Assert.AreEqual(ArtGenerator.PathOf(sprite), AssetDatabase.GetAssetPath(held), $"'{field}' links {ArtGenerator.PathOf(sprite)}");
             }
         }
 

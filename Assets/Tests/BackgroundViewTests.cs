@@ -8,7 +8,7 @@ namespace GateRush.Tests
     /// <summary>
     /// Covers <see cref="BackgroundView"/> since Module 50: the sky covers the
     /// view at its own aspect, whichever side is the tighter, and the view
-    /// draws the theme's sky alone, with no vignette over it.
+    /// draws the theme's sky alone, with nothing over it.
     /// </summary>
     public class BackgroundViewTests
     {
@@ -61,7 +61,7 @@ namespace GateRush.Tests
 
             view.Fit(camera);
 
-            Assert.AreEqual(1, view.transform.childCount, "the sky alone: no gradient, no vignette");
+            Assert.AreEqual(1, view.transform.childCount, "the sky alone, nothing over it");
             var sky = view.transform.Find(BackgroundView.SkyName);
             Assert.IsNotNull(sky);
             var renderer = sky.GetComponent<SpriteRenderer>();

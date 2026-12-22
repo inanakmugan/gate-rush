@@ -7,7 +7,7 @@ namespace GateRush.Runtime
     /// 50): the top of its painting, blurred ahead of time by Build UI Art,
     /// drawn by one renderer, "Sky", a child of this object, that covers the
     /// whole view at the sprite's own aspect, cropped and centred, never
-    /// stretched. No vignette lies over it. Refitted whenever the camera is.
+    /// stretched. Refitted whenever the camera is.
     /// </summary>
     public sealed class BackgroundView : MonoBehaviour
     {

@@ -54,12 +54,9 @@ namespace GateRush.Editor
         StudGloss,
         SingleStud,
         SingleStudGloss,
-        Floor,
         GateArrow,
         GateArrowOutline,
         AxisArrow,
-        BackgroundRamp,
-        Vignette,
         RoundedRect,
         Chain,
         Padlock,
@@ -184,13 +181,6 @@ namespace GateRush.Editor
     public static partial class ArtPainter
     {
         /// <summary>
-        /// Width of the background ramp. Not a look parameter: the ramp only
-        /// varies vertically, and two columns let bilinear filtering stretch it
-        /// without sampling a single column's edge.
-        /// </summary>
-        private const int RampWidthPixels = 2;
-
-        /// <summary>
         /// The decimals a power or a square root of a power is rounded to
         /// (<see cref="StablePow"/>). Not a look parameter: it only keeps a
         /// platform's last bit out of the pixels.
@@ -308,18 +298,12 @@ namespace GateRush.Editor
                     return PaintStuds(recipe, 1);
                 case ArtSprite.SingleStudGloss:
                     return PaintGloss(recipe, 1);
-                case ArtSprite.Floor:
-                    return PaintFloor(recipe);
                 case ArtSprite.GateArrow:
                     return PaintGateArrow(recipe, 0.0);
                 case ArtSprite.GateArrowOutline:
                     return PaintGateArrow(recipe, recipe.GateArrowOutlinePixels);
                 case ArtSprite.AxisArrow:
                     return PaintAxisArrow(recipe);
-                case ArtSprite.BackgroundRamp:
-                    return PaintRamp(recipe);
-                case ArtSprite.Vignette:
-                    return PaintVignette(recipe);
                 case ArtSprite.RoundedRect:
                     return PaintRoundedRect(recipe);
                 case ArtSprite.Chain:
@@ -550,19 +534,6 @@ namespace GateRush.Editor
             }
         }
 
-        /// <summary>An opaque tile with half the grid line along each of its edges.</summary>
-        private static ArtImage PaintFloor(ArtRecipe recipe)
-        {
-            double size = recipe.CellPixels;
-            var halfLine = recipe.GridLinePixels / 2.0;
-            return Paint(recipe.CellPixels, recipe.CellPixels, Vector4.zero, (x, y) =>
-            {
-                var toEdge = Math.Min(Math.Min(x, size - x), Math.Min(y, size - y));
-                var line = Clamp01(halfLine - toEdge + 0.5);
-                return (Lerp(recipe.FloorTone, recipe.GridLineTone, line), 1.0);
-            });
-        }
-
         /// <summary>
         /// A white arrow pointing up, centred in its square, grown by
         /// <paramref name="growPixels"/> on every side: 0 for the arrow itself,
@@ -643,29 +614,6 @@ namespace GateRush.Editor
                 var left = SdTriangle(-u, v, headBase, tip, halfHead);
                 var shaft = SdBox(u, v, headBase, halfShaft);
                 return (1.0, Coverage(recipe, Math.Min(shaft, Math.Min(left, right))));
-            });
-        }
-
-        /// <summary>White, with alpha rising linearly from the bottom row to the top.</summary>
-        private static ArtImage PaintRamp(ArtRecipe recipe)
-        {
-            double height = recipe.RampPixels;
-            return Paint(RampWidthPixels, recipe.RampPixels, Vector4.zero, (x, y) => (1.0, y / height));
-        }
-
-        /// <summary>White, with alpha rising smoothly from the inner radius to the outer one.</summary>
-        private static ArtImage PaintVignette(ArtRecipe recipe)
-        {
-            double size = recipe.VignettePixels;
-            var half = size / 2.0;
-            var toCorner = Length(half, half);
-            double inner = recipe.VignetteInner;
-            double outer = recipe.VignetteOuter;
-
-            return Paint(recipe.VignettePixels, recipe.VignettePixels, Vector4.zero, (x, y) =>
-            {
-                var r = Length(x - half, y - half) / toCorner;
-                return (1.0, Smooth(Clamp01((r - inner) / (outer - inner))));
             });
         }
 

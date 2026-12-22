@@ -81,7 +81,12 @@ namespace GateRush.Tests
                 checkedSprites++;
             }
 
-            Assert.AreEqual(106, checkedSprites, "every generated sprite is checked");
+            // Every sprite the enum names, each once: ArtPainter.All is the
+            // generator's own list, so it is held against the enum's names
+            // rather than against itself.
+            var named = System.Enum.GetNames(typeof(ArtSprite));
+            Assert.AreEqual(named.Length, checkedSprites, "every generated sprite is checked");
+            CollectionAssert.AreEquivalent(named, ArtPainter.All.Select(sprite => sprite.ToString()), "each sprite the enum names, once");
         }
 
         [Test]

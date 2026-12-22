@@ -166,13 +166,6 @@ namespace GateRush.Editor
         [Tooltip("How much the rim on the side away from the light darkens the top, as a share.")]
         [SerializeField, Range(0f, 1f)] private float studRimDarken = 0.12f;
 
-        [Header("Floor")]
-        [SerializeField, Range(0f, 1f)] private float floorTone = 0.85f;
-        [SerializeField, Range(0f, 1f)] private float gridLineTone = 1f;
-
-        [Tooltip("Width of the grid line between two floor tiles, in pixels; each tile draws half of it along its edges.")]
-        [SerializeField] private float gridLinePixels = 2f;
-
         [Header("Gate arrow (points up; white)")]
         [SerializeField] private int gateArrowPixels = 64;
 
@@ -196,18 +189,6 @@ namespace GateRush.Editor
         [SerializeField] private int axisArrowThicknessPixels = 64;
         [SerializeField] private float axisArrowHeadLengthPixels = 30f;
         [SerializeField] private float axisArrowShaftPixels = 16f;
-
-        [Header("Background")]
-        [Tooltip("Height of the vertical gradient ramp, in pixels.")]
-        [SerializeField] private int rampPixels = 256;
-
-        [SerializeField] private int vignettePixels = 128;
-
-        [Tooltip("Where the vignette starts, as a fraction of the distance from the centre to a corner.")]
-        [SerializeField, Range(0f, 1f)] private float vignetteInner = 0.45f;
-
-        [Tooltip("Where the vignette reaches full strength, as a fraction of the distance from the centre to a corner.")]
-        [SerializeField, Range(0f, 2f)] private float vignetteOuter = 1f;
 
         [Header("Rounded box (9-sliced; the generator preview's cells)")]
         [SerializeField] private int panelPixels = 64;
@@ -430,15 +411,6 @@ namespace GateRush.Editor
         /// <summary>How much the rim away from the light darkens the top.</summary>
         public float StudRimDarken => studRimDarken;
 
-        /// <summary>Tone of a floor tile.</summary>
-        public float FloorTone => floorTone;
-
-        /// <summary>Tone of the grid line.</summary>
-        public float GridLineTone => gridLineTone;
-
-        /// <summary>Full width of the grid line between two tiles, in pixels.</summary>
-        public float GridLinePixels => gridLinePixels;
-
         /// <summary>Side of the gate arrow sprite, in pixels.</summary>
         public int GateArrowPixels => gateArrowPixels;
 
@@ -468,18 +440,6 @@ namespace GateRush.Editor
 
         /// <summary>Thickness of the axis arrow's shaft, in pixels.</summary>
         public float AxisArrowShaftPixels => axisArrowShaftPixels;
-
-        /// <summary>Height of the gradient ramp, in pixels.</summary>
-        public int RampPixels => rampPixels;
-
-        /// <summary>Side of the vignette sprite, in pixels.</summary>
-        public int VignettePixels => vignettePixels;
-
-        /// <summary>Where the vignette starts, as a fraction of the centre-to-corner distance.</summary>
-        public float VignetteInner => vignetteInner;
-
-        /// <summary>Where the vignette is full, as a fraction of the centre-to-corner distance.</summary>
-        public float VignetteOuter => vignetteOuter;
 
         /// <summary>Side of the rounded box sprite, in pixels.</summary>
         public int PanelPixels => panelPixels;
@@ -646,11 +606,6 @@ namespace GateRush.Editor
 
             AddStudProblems(problems, faceExtent);
 
-            if (!(gridLinePixels >= 0f && gridLinePixels <= quarter))
-            {
-                problems.Add($"{name}: Grid Line Pixels must be at least 0 and at most half a cell.");
-            }
-
             if (gateArrowPixels < 8)
             {
                 problems.Add($"{name}: Gate Arrow Pixels must be at least 8.");
@@ -683,16 +638,6 @@ namespace GateRush.Editor
             if (!(axisArrowShaftPixels > 0f && axisArrowShaftPixels <= axisArrowThicknessPixels))
             {
                 problems.Add($"{name}: Axis Arrow Shaft Pixels must be positive and at most Axis Arrow Thickness Pixels.");
-            }
-
-            if (rampPixels < 2 || vignettePixels < 2)
-            {
-                problems.Add($"{name}: Ramp Pixels and Vignette Pixels must be at least 2.");
-            }
-
-            if (!(vignetteInner >= 0f && vignetteInner < vignetteOuter))
-            {
-                problems.Add($"{name}: Vignette Inner must be at least 0 and below Vignette Outer.");
             }
 
             AddStateProblems(problems);
