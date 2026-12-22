@@ -72,6 +72,10 @@ line along its top, a solid darker lip under it and a soft shadow.
 | pill | half its height | none | deep, slightly sunk |
 | tag | 24 | 5 | gold |
 
+The gradient runs over the whole face, from its top edge to the lip, at every
+height a shape is used at; only the tray and the popup body end it early. The
+main button passes #47C22E at 62 percent.
+
 ---
 
 ## Screens
@@ -103,23 +107,24 @@ line along its top, a solid darker lip under it and a soft shadow.
 
 ### Home, top bar and tab bar
 
-- Top bar: square avatar button, gold and lives pills with round green plus
-  buttons, square settings button. The name under the avatar is removed; the
+- Top bar: a square button with the avatar, gold and lives pills with round
+  green plus buttons, and a square settings button with a white glyph. The name under the avatar is removed; the
   Profile shows it.
 - Streak bar: a theme-coloured panel with the flame and the count, the track,
-  and under each marker the wins it needs. The sentence under the track is
+  and under each marker the wins it needs. Markers never touch: they are
+  spread along the track, and the fill runs evenly between neighbours. The sentence under the track is
   removed. A collected marker keeps its green tick; the next one is gold.
 - "GATE RUSH" in two lines in the sky, in the interface font: the first line
   white to #CFE4FF, the second #FFE884 to #FFB017, with a thick #1D3E96
   outline.
-- Play button 620 x 196.
+- Play button 620 wide, its face 196 and its lip 14.
 - Tab bar: full width, theme gradient, all three names always shown, the
   selected tab on a raised tile.
 
 ### Store
 
 Sections Gold, Jokers and Lives, without a page title. Gold and Jokers are
-rows of three cards, 320 x 440, each with a light picture area and its button
+rows of three cards, 320 x 441, each with a light picture area and its button
 at the foot. The packs show one coin, one pile and three piles. "Popular" and
 "Best value" are gold tags on the card's top edge, clear of the picture. An
 unlocked joker shows how many the player has as a round badge; a locked one
@@ -140,17 +145,20 @@ text with its retry button stay.
 Every popup has one shape: a coloured body with the title in white, a light
 inner panel with the content, and the buttons under it, the main one as wide
 as the content. Popups that close with an X keep it, in the title band.
-Content fills the inner panel; a panel is as tall as its content needs.
+Content fills the inner panel; a panel is as tall as its content needs and is
+never empty. The scrim behind a popup is the theme's ink; its alpha is set for
+linear light so that it looks 62 percent dark.
 
 - Level Complete: rays, a 230 coin and the gold earned. Next with a small home
-  button beside it. In free play there is no reward: Next, Restart and home.
+  button beside it. In free play there is no reward: a trophy, then Next, Restart
+  and home.
 - Time's Up: hourglass, heart and "-1", "You lost a life". Restart with home.
   In free play nothing is lost, so the heart, the "-1" and the line are absent.
 - Leave and Restart: heart and "-1", the line that says what is lost, Keep
   playing in green first, then the action in red, named Leave or Restart.
 - Settings: Sound and Haptics are switches; Privacy is a row with an arrow;
   Levels is the main button.
-- Introduction cards: the name as the title, a gold tag ("New block",
+- Introduction cards: the name as the title, a gold tag ("New!",
   "New joker" or "Welcome"), a large picture, the sentence, and a "Got it"
   button in place of the X. On How to Play the arrow between the block and the
   gate is ink, since white does not show on the light panel.
@@ -158,7 +166,10 @@ Content fills the inner panel; a panel is as tall as its content needs.
   the unlock line when the joker is still locked, Collect.
 - Lives, Win Streak, Profile, Levels, Privacy, Not Enough Gold, Get Gold, Test
   Purchase, the purchase message and End of Content take the same shape with
-  their present content and behaviour.
+  their present content and behaviour. Get Gold is wider, to hold three cards.
+  End of Content also shows a trophy and one line about playing again.
+- The level buttons in Levels take the square button's shape and keep their
+  states: green, the theme's face, and deep for a locked level.
 
 ---
 
@@ -181,6 +192,7 @@ Gate Rush/Art/Comparisons/Time Bonus
 Gate Rush/Dev/Capture All Screens
 Gate Rush/Dev/Run Tests And Save Results
 Gate Rush/Dev/Move Campaign To Last Level
+Gate Rush/Dev/Delete Retired Files
 ```
 
 - *Apply Theme Defaults* writes the values above into the config asset each
@@ -194,6 +206,8 @@ Gate Rush/Dev/Move Campaign To Last Level
 - Running any of them twice changes nothing the second time.
 - *Run Tests And Save Results* runs the Edit Mode tests and writes the counts
   and every failure with its message to `Claude outputs/tests.txt`.
+- *Delete Retired Files* deletes the files on its list with their .meta files,
+  after asking once. It deletes nothing if something still uses one of them.
 - The two finished one-shot commands, the third-party clean-up and the font
   move, are deleted. The test that nothing uses the removed files stays.
 

@@ -125,7 +125,7 @@ against an imitation. They keep running there.
 | `LayerStudsTests.cs` | tests GateRush.Runtime (references UnityEngine); uses UnityEngine |
 | `LeaderboardRankingTests.cs` | tests GateRush.Runtime (references UnityEngine) |
 | `LeaderboardScreenTests.cs` | tests GateRush.Runtime, GateRush.UI (references UnityEngine); uses TMPro, UnityEditor, UnityEngine, UnityEngine.UI |
-| `LeaderboardScrollTests.cs` | tests GateRush.UI (references UnityEngine) |
+| `LeaderboardPodiumTests.cs` | tests GateRush.Platform, GateRush.Runtime, GateRush.UI (references UnityEngine); uses TMPro, UnityEditor, UnityEngine, UnityEngine.UI |
 | `LeaderboardTextsTests.cs` | tests GateRush.UI (references UnityEngine); uses UnityEngine |
 | `LevelCatalogTests.cs` | tests GateRush.Runtime (references UnityEngine) |
 | `LevelDraftTests.cs` | tests GateRush.Editor, GateRush.Serialization (references UnityEngine) |
@@ -144,6 +144,7 @@ against an imitation. They keep running there.
 | `LevelUiStateTests.cs` | tests GateRush.Runtime (references UnityEngine) |
 | `LiftOutlineTests.cs` | tests GateRush.Runtime (references UnityEngine); uses UnityEngine |
 | `LightingComparisonTests.cs` | tests GateRush.Editor (references UnityEngine); uses UnityEngine |
+| `LogoFontTests.cs` | tests GateRush.UI.Editor (references UnityEngine); uses TMPro, UnityEditor, UnityEngine |
 | `MarkLayoutTests.cs` | tests GateRush.Editor, GateRush.Runtime (references UnityEngine); uses UnityEngine |
 | `MechanicsComparisonTests.cs` | tests GateRush.Editor, GateRush.Runtime (references UnityEngine); uses UnityEngine |
 | `MenuGroupsTests.cs` | reads the menu items of every assembly; uses UnityEditor |
@@ -195,7 +196,7 @@ against an imitation. They keep running there.
 | `TestResultsReportTests.cs` | tests GateRush.Editor (references UnityEngine) |
 | `TestThemes.cs` | builds a ThemeConfig of GateRush.Runtime with GateRush.UI.Editor (references UnityEngine); uses UnityEngine |
 | `ThemeConfigTests.cs` | tests GateRush.Runtime, GateRush.UI.Editor (references UnityEngine); uses UnityEditor, UnityEngine |
-| `ThemeDefaultsTests.cs` | tests GateRush.Runtime, GateRush.UI.Editor (references UnityEngine); uses UnityEditor, UnityEngine |
+| `ThemeDefaultsTests.cs` | tests GateRush.Runtime, GateRush.UI, GateRush.UI.Editor (references UnityEngine); uses UnityEditor, UnityEngine |
 | `ThemePickTests.cs` | tests GateRush.Runtime (references UnityEngine) |
 | `ThirdPartyReferenceTests.cs` | reads the project's prefabs, scenes and assets; uses TMPro, UnityEditor, UnityEngine, UnityEngine.UI |
 | `TimeBudgetFormulaTests.cs` | tests GateRush.Editor (references UnityEngine) |
