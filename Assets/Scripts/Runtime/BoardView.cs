@@ -9,9 +9,10 @@ using UnityEngine.Rendering;
 namespace GateRush.Runtime
 {
     /// <summary>
-    /// Draws one board state: the floor, the frame with walls drawn as frame,
-    /// gates, generator machines, elevators, blocks with their marks, and
-    /// shutters, each count on the shared badge. What is shown is decided by
+    /// Draws one board state: the theme's tray, the gate slots and the floor
+    /// (Module 50), the walls, gates, generator machines, elevators, blocks
+    /// with their marks, and shutters, each count on the shared badge. What is
+    /// shown is decided by
     /// <see cref="VisibilityLayer"/>; this component only turns that into
     /// sprites and labels, all sized and coloured from
     /// <see cref="RuntimeConfig"/>. It also shows what happens between redraws:
@@ -21,23 +22,24 @@ namespace GateRush.Runtime
     /// </summary>
     /// <remarks>
     /// <para><b>Hierarchy.</b> Under this transform sit two groups: <c>Board</c>,
-    /// the drawn state — its floor and frame drawn once per drawing of the
-    /// level and kept, everything else redrawn on every move (pass 3) — and
+    /// the drawn state — its tray, gate slots, floor and walls drawn once per
+    /// drawing of the level and kept, everything else redrawn on every move
+    /// (pass 3) — and
     /// <c>Effects</c>, holding <c>Debris</c> — cubes and ice shards still in
     /// flight — <c>Stage</c>, the temporary pieces of a presentation, and
     /// <c>Preview</c>, the generator preview of a drag (Module 26).
     /// Positions are local to this transform: the board is centred on it, and
     /// both groups sit at its origin.</para>
-    /// <para><b>Shapes from quarters (Module 15).</b> Blocks, the frame, gates
+    /// <para><b>Shapes from quarters (Module 15).</b> Blocks, the walls, gates
     /// and the next block on a generator's screen are drawn from the generated
     /// quarter sprites, laid out by <see cref="BlockTiling"/> and
     /// <see cref="FrameTiling"/> and tinted at runtime. Each is drawn as a
-    /// darker copy (the lip), then the face. The frame's and a gate's lip is
+    /// darker copy (the lip), then the face. The walls' and a gate's lip is
     /// offset downward. A block's is not: it fills the footprint's quarters,
     /// and the face over it is raised on its downward sides
     /// (<see cref="FaceShape"/>), so the lip shows as a strip along the
     /// block's lower outline and nothing of a resting block is drawn outside
-    /// its cells. Since Module 46 (D79) blocks, the frame and gates also
+    /// its cells. Since Module 46 (D79) blocks, the walls and gates also
     /// carry an untinted outline under the lip — the contour pieces, whole
     /// silhouettes the face pieces sit inside — and an untinted shine over
     /// the face along their top and bottom edges
@@ -109,6 +111,7 @@ namespace GateRush.Runtime
         private readonly object debrisId = new object();
 
         private RuntimeConfig config;
+        private Theme theme;
         private LevelContext ctx;
         private BoardLayout layout;
         private VisibilityLayer visibility;
@@ -160,19 +163,23 @@ namespace GateRush.Runtime
         public bool IsBusy => settleTween != null || isPresenting;
 
         /// <summary>
-        /// Binds the view to one level. Call before the first
-        /// <see cref="Rebuild"/>. <paramref name="machine"/> must be the rule
-        /// <paramref name="layout"/>'s reach came from, so every machine drawn
-        /// is inside the fitted view.
+        /// Binds the view to one level, drawn in <paramref name="theme"/>
+        /// (Module 50): the tray, the gate slots, the floor and the walls take
+        /// its colours. Call before the first <see cref="Rebuild"/>.
+        /// <paramref name="machine"/> must be the rule <paramref name="layout"/>'s
+        /// reach came from, so every machine drawn is inside the fitted view.
         /// </summary>
+        /// <exception cref="ArgumentNullException"><paramref name="theme"/> is null.</exception>
         public void Initialize(
-            RuntimeConfig config, LevelContext ctx, BoardLayout layout, VisibilityLayer visibility, GeneratorMachine machine)
+            RuntimeConfig config, LevelContext ctx, BoardLayout layout, VisibilityLayer visibility, GeneratorMachine machine,
+            Theme theme)
         {
             StopAnimations();
 
-            // Another level, layout or config: the floor and frame drawn for
-            // the last one no longer fit, whatever draws next.
+            // Another level, layout, config or theme: the floor and frame drawn
+            // for the last one no longer fit, whatever draws next.
             DiscardFloorAndFrame();
+            this.theme = theme ?? throw new ArgumentNullException(nameof(theme));
             this.config = config;
             this.ctx = ctx;
             this.layout = layout;
@@ -180,7 +187,8 @@ namespace GateRush.Runtime
             cubeBurst = config.CreateCubeBurst();
             shardBurst = config.CreateShardBurst();
             breakCubeBurst = config.CreateBreakCubeBurst();
-            breakSparkleBurst = config.CreateBreakSparkleBurst();            recipes = new BoardRecipes<Transform, SpriteRenderer>(config, this);
+            breakSparkleBurst = config.CreateBreakSparkleBurst();
+            recipes = new BoardRecipes<Transform, SpriteRenderer>(config, this);
             EnsurePool();
 
             frameTiles = FrameTiling.Compute(ctx);
@@ -454,8 +462,9 @@ namespace GateRush.Runtime
         /// the view's groups first when they do not exist. The floor and the
         /// frame are drawn only when the group has none yet; the rest — what a
         /// move can change — every time. Board's children always end in the
-        /// same order: floor underlay, floor, elevators, the frame's three
-        /// groups, gates, generators, blocks, shutters.
+        /// same order: tray, gate slots, floor underlay, floor, elevators, the
+        /// walls' three groups (named for the frame), gates, generators,
+        /// blocks, shutters.
         /// </summary>
         private void Draw(BoardState state)
         {
@@ -616,39 +625,99 @@ namespace GateRush.Runtime
         }
 
         /// <summary>
-        /// One floor tile per grid cell, walls included — the gap around a wall
-        /// drawn as frame then reads as a groove in the floor — over a backing
-        /// that reaches under the frame, so no background shows between them.
+        /// The tray, the gate slots and the floor (Module 50), in drawing
+        /// order: the theme's tray behind the whole grid, reaching
+        /// <see cref="RuntimeConfig.TrayMarginCells"/> past it on every side;
+        /// one deep slot per gate, larger than the gate by
+        /// <see cref="RuntimeConfig.GateSlotOutsetCells"/> on every side; the
+        /// floor, a rounded backing in the theme's floor colour reaching
+        /// under the gates; and one lighter rounded tile per grid cell, walls
+        /// included, with thin gaps where the floor shows.
         /// </summary>
         private void DrawFloor()
         {
+            var tray = DrawTray();
+            var slots = DrawGateSlots();
+            var rounded = config.ThemeConfig.RoundedShape;
+
             var underlay = config.FloorUnderlayCells;
-            var square = AddSquare(
-                board, "Floor underlay",
+            var square = AddSliced(
+                board, "Floor underlay", rounded,
                 GridToLocal(new Vector2(ctx.Width * 0.5f, ctx.Height * 0.5f)),
                 new Vector2(CellsToWorld(ctx.Width + 2f * underlay), CellsToWorld(ctx.Height + 2f * underlay)),
-                config.FloorColor, config.FloorUnderlayOrder);
+                CellsToWorld(config.FloorCornerCells), theme.Floor, config.FloorUnderlayOrder);
 
             var floor = AddGroup(board, "Floor", Vector2.zero);
-            var tile = new Vector2(layout.CellSize, layout.CellSize);
+            var side = layout.CellSize - CellsToWorld(config.CellTileGapCells);
+            var tile = new Vector2(side, side);
+            var corner = CellsToWorld(config.CellTileCornerCells);
             for (var y = 0; y < ctx.Height; y++)
             {
                 for (var x = 0; x < ctx.Width; x++)
                 {
                     var cell = new Coord(x, y);
-                    AddSprite(floor, $"Floor {cell}", config.FloorSprite, layout.CellCenter(cell), tile, config.FloorColor, config.FloorOrder);
+                    AddSliced(floor, $"Floor {cell}", rounded, layout.CellCenter(cell), tile, corner, theme.Cell, config.FloorOrder);
                 }
             }
 
+            floorAndFrame.Add(tray);
+            floorAndFrame.Add(slots);
             floorAndFrame.Add(square.transform);
             floorAndFrame.Add(floor);
         }
 
         /// <summary>
-        /// The frame ring and every wall cell, a raised wall lit like a block
-        /// (Module 46): its shadow on the floor, its lit body and its
-        /// highlight, faded by the frame's tint. The shadow keeps the
-        /// outline's group name, <c>Frame contour</c>.
+        /// The theme's tray, 9-sliced, drawn at the reference scale — one
+        /// sprite pixel per <see cref="TrayArt.ReferenceCellPixels"/>th of a
+        /// cell — so its corner, rim and lip keep their painted size on every
+        /// board and scale with the cell. Its face covers the grid and the
+        /// margin; the sprite reaches past the face by its shadow's pad on
+        /// every side and by its lip at the foot.
+        /// </summary>
+        private Transform DrawTray()
+        {
+            var unit = layout.CellSize / TrayArt.ReferenceCellPixels;
+            var pad = TrayArt.ShadowPadPixels * unit;
+            var lip = TrayArt.LipPixels * unit;
+            var margin = CellsToWorld(config.TrayMarginCells);
+            var face = new Vector2(CellsToWorld(ctx.Width) + 2f * margin, CellsToWorld(ctx.Height) + 2f * margin);
+            var size = new Vector2(face.x + 2f * pad, face.y + lip + 2f * pad);
+            var center = GridToLocal(new Vector2(ctx.Width * 0.5f, ctx.Height * 0.5f)) + new Vector2(0f, -lip * 0.5f);
+            var sprite = theme.Tray;
+            return AddSliced(board, "Tray", sprite, center, size, sprite.border.x * unit, Color.white, config.TrayOrder).transform;
+        }
+
+        /// <summary>
+        /// The group of gate slots: one deep rounded slot per gate, named
+        /// <c>Slot {id}</c>, the gate's segment of the edge grown by the
+        /// outset on every side, so the slot shows as a recess around it.
+        /// </summary>
+        private Transform DrawGateSlots()
+        {
+            var slots = AddGroup(board, "Gate slots", Vector2.zero);
+            var outset = config.GateSlotOutsetCells;
+            var corner = CellsToWorld(config.GateSlotCornerCells);
+            for (var g = 0; g < ctx.Gates.Count; g++)
+            {
+                var gate = ctx.Gates[g];
+                var span = FrameTiling.EdgeSpanRect(ctx.Width, ctx.Height, gate.Edge, gate.Offset, gate.Width, layout.FrameThicknessCells);
+                var grown = Rect.MinMaxRect(span.xMin - outset, span.yMin - outset, span.xMax + outset, span.yMax + outset);
+                AddSliced(
+                    slots, $"Slot {gate.Id}", config.ThemeConfig.RoundedShape, GridToLocal(grown.center),
+                    new Vector2(CellsToWorld(grown.width), CellsToWorld(grown.height)), corner, theme.Deep, config.GateSlotOrder);
+            }
+
+            return slots;
+        }
+
+        /// <summary>
+        /// Every wall cell, a raised piece on the floor lit like a block
+        /// (Module 46) in the theme's colours (Module 50): its shadow on the
+        /// floor, its lit body in the theme's body colour and its highlight in
+        /// the rim colour. The groups keep the frame's names — <c>Frame
+        /// contour</c>, <c>Frame</c>, <c>Frame shine</c> — and orders, and are
+        /// drawn even when the level has no wall, as elevators are placed
+        /// before the first.
         /// </summary>
         private void DrawFrame()
         {
@@ -659,10 +728,10 @@ namespace GateRush.Runtime
                 QuarterLayer.Shadow, Color.white, config.FrameContourOrder);
 
             var face = AddGroup(board, "Frame", Vector2.zero);
-            AddQuarters(face, frameTiles, frameQuarterRect, QuarterLayer.Lit, config.FrameColor, config.FrameOrder);
+            AddQuarters(face, frameTiles, frameQuarterRect, QuarterLayer.Lit, theme.Body, config.FrameOrder);
 
             var shine = AddGroup(board, "Frame shine", Vector2.zero);
-            AddQuarters(shine, frameTiles, frameQuarterRect, QuarterLayer.Body, config.FrameLightColor, config.FrameShineOrder);
+            AddQuarters(shine, frameTiles, frameQuarterRect, QuarterLayer.Body, theme.Rim, config.FrameShineOrder);
 
             frameContour = contour;
             floorAndFrame.Add(contour);
@@ -1225,10 +1294,6 @@ namespace GateRush.Runtime
         }
 
         private float CellsToWorld(float cells) => cells * layout.CellSize;
-
-        /// <summary>A tinted copy of the config's plain square: the floor's backing.</summary>
-        private SpriteRenderer AddSquare(Transform parent, string name, Vector2 localCenter, Vector2 size, Color color, int order) =>
-            AddSprite(parent, name, config.CellSprite, localCenter, size, color, order);
 
         /// <summary>
         /// A tinted <paramref name="sprite"/> centred on
