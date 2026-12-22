@@ -45,7 +45,7 @@ a file that starts needing Unity fails loudly in CI instead of vanishing.
 
 ## Files left out
 
-156 of the 211 files in `Assets/Tests` cannot build without Unity: each
+160 of the 215 files in `Assets/Tests` cannot build without Unity: each
 references `UnityEngine`/`UnityEditor` directly, or tests an assembly that
 does (`GateRush.Runtime`, `GateRush.Serialization`, `GateRush.Editor`,
 `GateRush.UI`, `GateRush.UI.Editor`, `GateRush.Capture.Editor`). `GateRush.Serialization` alone would
@@ -84,6 +84,7 @@ against an imitation. They keep running there.
 | `DebrisPoolTests.cs` | tests GateRush.Runtime (references UnityEngine); uses UnityEngine |
 | `DevCampaignMoveTests.cs` | tests GateRush.Editor, GateRush.Runtime (references UnityEngine) |
 | `DevLevelOverrideTests.cs` | tests GateRush.Runtime (references UnityEngine) |
+| `DevRetiredFilesTests.cs` | tests GateRush.Editor (references UnityEngine); uses UnityEditor, UnityEngine |
 | `DevSaveOverrideTests.cs` | tests GateRush.Runtime, GateRush.Serialization (references UnityEngine); uses UnityEditor |
 | `DraftClickRoutingTests.cs` | tests GateRush.Editor (references UnityEngine) |
 | `DraftDragTests.cs` | tests GateRush.Editor, GateRush.Serialization (references UnityEngine) |
@@ -116,6 +117,7 @@ against an imitation. They keep running there.
 | `HandMadePrefabSettingsTests.cs` | tests GateRush.UI, GateRush.UI.Editor (references UnityEngine); uses TMPro, UnityEditor, UnityEngine, UnityEngine.UI |
 | `HomeTextsTests.cs` | tests GateRush.UI (references UnityEngine); uses UnityEditor, UnityEngine |
 | `InterfaceArtImportRulesTests.cs` | tests GateRush.UI.Editor (references UnityEngine); uses UnityEditor, UnityEngine |
+| `IntroductionCardTests.cs` | tests GateRush.Runtime (references UnityEngine); uses TMPro, UnityEditor, UnityEngine, UnityEngine.UI |
 | `JokerButtonsTests.cs` | tests GateRush.Runtime (references UnityEngine) |
 | `JokerIconsTests.cs` | tests GateRush.Runtime (references UnityEngine); uses UnityEditor, UnityEngine |
 | `JokerMarksTests.cs` | tests GateRush.Runtime (references UnityEngine) |
@@ -212,3 +214,4 @@ against an imitation. They keep running there.
 | `UiTintTests.cs` | tests GateRush.UI (references UnityEngine); uses UnityEditor, UnityEngine, UnityEngine.UI |
 | `ValidationPipelineTests.cs` | tests GateRush.Editor (references UnityEngine) |
 | `VisibilityLayerTests.cs` | tests GateRush.Runtime (references UnityEngine) |
+| `WinStreakOverlayTests.cs` | tests GateRush.UI (references UnityEngine) |
