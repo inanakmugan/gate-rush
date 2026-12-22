@@ -9,7 +9,7 @@ using UnityEngine;
 namespace GateRush.Editor
 {
     /// <summary>
-    /// <i>Gate Rush → Dev: Move Campaign To Last Level</i> (Module 49): a
+    /// <i>Gate Rush → Dev → Move Campaign To Last Level</i> (Module 49): a
     /// development shortcut to the end of the campaign. It moves the saved
     /// campaign position to the last level of the game's level order, so the
     /// next Play on Home starts that level in the campaign and its win
@@ -30,7 +30,7 @@ namespace GateRush.Editor
     /// </remarks>
     public static class DevCampaignMove
     {
-        private const string MenuPath = "Gate Rush/Dev: Move Campaign To Last Level";
+        private const string MenuPath = "Gate Rush/Dev/Move Campaign To Last Level";
         private const string MetaConfigPath = "Assets/Config/MetaConfig.asset";
         private const string DialogTitle = "Move Campaign To Last Level";
         private const string LogPrefix = "Move Campaign To Last Level";

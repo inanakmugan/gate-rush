@@ -15,7 +15,7 @@ using Shots = GateRush.Capture.Editor.CaptureShotList;
 namespace GateRush.Capture.Editor
 {
     /// <summary>
-    /// The scenarios of Gate Rush > Capture All Screens: each starts from a
+    /// The scenarios of Gate Rush > Dev > Capture All Screens: each starts from a
     /// save of its own and takes the images it names, through the game's own
     /// buttons where a path exists, and through <see cref="IFrontEnd"/> and
     /// <see cref="ILevelUi"/> with the real state types where none is quick:

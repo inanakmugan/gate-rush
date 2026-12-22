@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GateRush.Editor
 {
     /// <summary>
-    /// <i>Gate Rush → Render Effects Comparison</i> (Module 47, pass 1): draws
+    /// <i>Gate Rush → Art → Comparisons → Effects</i> (Module 47, pass 1): draws
     /// each generated debris sprite as the board draws it beside the approved
     /// reference sprite of <c>effects_reference_sprites.py</c>, both over the
     /// script's floor, logs how many of their pixels agree, and writes the
@@ -79,7 +79,7 @@ namespace GateRush.Editor
         };
 
         /// <summary>Compares every debris sprite with its reference, logs the measures, and writes the image.</summary>
-        [MenuItem("Gate Rush/Render Effects Comparison")]
+        [MenuItem("Gate Rush/Art/Comparisons/Effects")]
         public static void RenderFromMenu()
         {
             if (!ArtGenerator.TryFindRecipe(out var recipe, out var error))

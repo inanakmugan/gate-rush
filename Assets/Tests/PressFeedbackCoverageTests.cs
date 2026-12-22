@@ -17,8 +17,8 @@ namespace GateRush.Tests
     /// </summary>
     /// <remarks>
     /// <para>These read the project's real prefabs, so they fail until the
-    /// owner runs <i>Gate Rush → Apply Hand-Made Prefab Settings</i> and then
-    /// <i>Gate Rush → Build UI Prefabs</i>. The buttons created at runtime from
+    /// owner runs <i>Gate Rush → UI → Apply Hand-Made Prefab Settings</i> and then
+    /// <i>Gate Rush → UI → Build UI Prefabs</i>. The buttons created at runtime from
     /// these prefabs (the level grid, the store cards, the avatar grid)
     /// inherit their press, so they are covered here.</para>
     /// <para><b>Excluded:</b> the introduction card's two buttons, its

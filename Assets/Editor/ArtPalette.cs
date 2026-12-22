@@ -9,7 +9,7 @@ namespace GateRush.Editor
     /// whose colour never varies (Module 46, pass 2): gold, silver, metal,
     /// glass, the shutter's and the elevator's, and Module 47's ice shards. They stay in
     /// <see cref="RuntimeConfig"/> and are read from it when the art is
-    /// generated, so changing one means running <i>Gate Rush → Generate Art</i>
+    /// generated, so changing one means running <i>Gate Rush → Art → Generate Art</i>
     /// again. What varies — a block's colour, a gem's, a badge's — stays grey
     /// in its sprite and is tinted at runtime (D46).
     /// </summary>

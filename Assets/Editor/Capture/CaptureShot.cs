@@ -2,7 +2,7 @@ using System;
 
 namespace GateRush.Capture.Editor
 {
-    /// <summary>Where an image of Gate Rush > Capture All Screens is taken.</summary>
+    /// <summary>Where an image of Gate Rush > Dev > Capture All Screens is taken.</summary>
     public enum CaptureScene
     {
         /// <summary>The front end: Home, its tabs and its overlays.</summary>
@@ -13,7 +13,7 @@ namespace GateRush.Capture.Editor
     }
 
     /// <summary>
-    /// One image of Gate Rush > Capture All Screens: its name (lower_snake_case
+    /// One image of Gate Rush > Dev > Capture All Screens: its name (lower_snake_case
     /// with a two-digit group and order prefix, without ".png"), where it is
     /// taken, the level it shows (0 when none) and what it shows, as
     /// index.txt lists it.

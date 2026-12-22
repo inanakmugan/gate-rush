@@ -17,7 +17,7 @@ using Object = UnityEngine.Object;
 namespace GateRush.Capture.Editor
 {
     /// <summary>
-    /// The Play Mode half of Gate Rush > Capture All Screens. Created by
+    /// The Play Mode half of Gate Rush > Dev > Capture All Screens. Created by
     /// <see cref="CaptureCommand"/> once Play Mode has started on the Level
     /// scene with the first capture save; advances one step per
     /// <see cref="EditorApplication.update"/>. Each scenario loads the Level

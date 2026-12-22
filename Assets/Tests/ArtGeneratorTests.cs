@@ -18,7 +18,7 @@ namespace GateRush.Tests
     /// </summary>
     /// <remarks>
     /// The last two read the PNGs and the config on disk, so they pass once
-    /// <i>Gate Rush → Generate Art</i> has run on the current recipe.
+    /// <i>Gate Rush → Art → Generate Art</i> has run on the current recipe.
     /// </remarks>
     public class ArtGeneratorTests
     {

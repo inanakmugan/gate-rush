@@ -25,7 +25,7 @@ namespace GateRush.Tests
     /// </summary>
     /// <remarks>
     /// These read the project's real prefabs, so they fail until the owner
-    /// runs <i>Gate Rush → Apply Hand-Made Prefab Settings</i> after a value
+    /// runs <i>Gate Rush → UI → Apply Hand-Made Prefab Settings</i> after a value
     /// here changes.
     /// </remarks>
     public class HandMadePrefabSettingsTests

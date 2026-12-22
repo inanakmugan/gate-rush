@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace GateRush.UI.Editor
 {
     /// <summary>
-    /// <i>Gate Rush → Fill Avatar Catalog</i> (Module 38): fills
+    /// <i>Gate Rush → UI → Fill Avatar Catalog</i> (Module 38): fills
     /// <see cref="CatalogPath"/> with every PNG directly in
     /// <see cref="AvatarFolder"/>, in ordinal order of file name, each id the
     /// file name without its extension — "bear", "buffalo", … — so the first,
@@ -49,7 +49,7 @@ namespace GateRush.UI.Editor
         private const string DialogCancel = "Cancel";
 
         /// <summary>Fills <see cref="CatalogPath"/> from <see cref="AvatarFolder"/>, creating it when missing. Logs what it wrote, or why it wrote nothing.</summary>
-        [MenuItem("Gate Rush/Fill Avatar Catalog")]
+        [MenuItem("Gate Rush/UI/Fill Avatar Catalog")]
         public static void FillFromMenu()
         {
             var existing = AssetDatabase.LoadAssetAtPath<AvatarCatalog>(CatalogPath);

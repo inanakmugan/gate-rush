@@ -8,7 +8,7 @@ using GateRush.Runtime;
 namespace GateRush.Capture.Editor
 {
     /// <summary>
-    /// Every image of Gate Rush > Capture All Screens, in index order, built
+    /// Every image of Gate Rush > Dev > Capture All Screens, in index order, built
     /// from the game's data and the settings: the paintings from UiConfig's
     /// backgrounds, one card per mechanic from the first level that
     /// introduces it, one per joker from its unlock level, and the boards of

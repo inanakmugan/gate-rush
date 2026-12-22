@@ -9,7 +9,7 @@ using UnityEngine;
 namespace GateRush.Editor
 {
     /// <summary>
-    /// <i>Gate Rush → Render Lighting Comparison</i> (Module 46): composes the
+    /// <i>Gate Rush → Art → Comparisons → Lighting</i> (Module 46): composes the
     /// six blocks of the lighting reference script from the generated
     /// sprites, as the board draws them, and writes the result next to the
     /// reference image, so the two can be compared pixel by pixel.
@@ -56,7 +56,7 @@ namespace GateRush.Editor
         };
 
         /// <summary>Renders the comparison from the selected or only recipe and writes it to <see cref="OutputPath"/>.</summary>
-        [MenuItem("Gate Rush/Render Lighting Comparison")]
+        [MenuItem("Gate Rush/Art/Comparisons/Lighting")]
         public static void RenderFromMenu()
         {
             if (!ArtGenerator.TryFindRecipe(out var recipe, out var error))

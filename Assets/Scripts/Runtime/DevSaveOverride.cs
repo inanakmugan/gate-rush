@@ -7,7 +7,7 @@ namespace GateRush.Runtime
     /// The save the editor tools asked the next Level scene to start from: a
     /// one-shot save text, kept in the editor's own <c>SessionState</c> so it
     /// survives the domain reload entering Play Mode may cause and is gone
-    /// when Unity closes. Gate Rush > Capture All Screens sets it before
+    /// when Unity closes. Gate Rush > Dev > Capture All Screens sets it before
     /// every scene it loads, so the run plays from saves of its own and never
     /// reads or writes the player's <c>PlayerPrefs</c>.
     /// </summary>

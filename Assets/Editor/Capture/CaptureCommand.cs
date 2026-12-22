@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace GateRush.Capture.Editor
 {
     /// <summary>
-    /// Gate Rush > Capture All Screens, the Edit Mode half: plays the real
+    /// Gate Rush > Dev > Capture All Screens, the Edit Mode half: plays the real
     /// game in the Editor, brings up every screen and popup, and saves one
     /// PNG of each into &lt;screens&gt;/latest with an index.txt. Refused, with
     /// the reason, in Play Mode, while scripts compile or fail to compile,
@@ -43,7 +43,7 @@ namespace GateRush.Capture.Editor
         /// <summary>The command's name in dialogs and logs.</summary>
         public const string Title = "Capture All Screens";
 
-        private const string MenuPath = "Gate Rush/Capture All Screens";
+        private const string MenuPath = "Gate Rush/Dev/Capture All Screens";
         private const string PendingKey = "GateRush.Capture.Pending";
         private const string OutputKey = "GateRush.Capture.Output";
         private const string SummaryKey = "GateRush.Capture.Summary";

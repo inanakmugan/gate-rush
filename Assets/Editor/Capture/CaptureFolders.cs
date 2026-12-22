@@ -4,7 +4,7 @@ using System.IO;
 namespace GateRush.Capture.Editor
 {
     /// <summary>
-    /// The output folders of Gate Rush > Capture All Screens. Before a run
+    /// The output folders of Gate Rush > Dev > Capture All Screens. Before a run
     /// writes anything, &lt;screens&gt;/previous is emptied of its images and
     /// index, the images and index of &lt;screens&gt;/latest move into it, and
     /// latest is ready for the new run, so at most two runs are kept.

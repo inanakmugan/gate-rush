@@ -17,7 +17,7 @@ namespace GateRush.Runtime
     /// the save until the player picks another. <see cref="ShownId"/> is the
     /// one question every screen asks, so the top bar, Profile's large avatar
     /// and the grid's mark always agree. Filled by
-    /// <i>Gate Rush → Fill Avatar Catalog</i>.
+    /// <i>Gate Rush → UI → Fill Avatar Catalog</i>.
     /// </remarks>
     [CreateAssetMenu(fileName = "AvatarCatalog", menuName = "Gate Rush/Avatar Catalog")]
     public sealed class AvatarCatalog : ScriptableObject
@@ -73,7 +73,7 @@ namespace GateRush.Runtime
             var entries = Entries;
             if (entries.Length == 0)
             {
-                problems.Add($"{name}: Avatars is empty; fill it with Gate Rush > Fill Avatar Catalog.");
+                problems.Add($"{name}: Avatars is empty; fill it with Gate Rush > UI > Fill Avatar Catalog.");
             }
 
             var seen = new HashSet<string>(StringComparer.Ordinal);
