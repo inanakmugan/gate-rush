@@ -24,7 +24,11 @@ namespace GateRush.UI.Editor
     /// towards the theme's body colour by its blend in the recipe
     /// (<see cref="SkyPainter"/>); writes them with their import settings
     /// (<see cref="UiArtImport"/>) and assigns them in the theme config. Run
-    /// from the menu, it also makes the logo's font (<see cref="LogoFont"/>).
+    /// from the menu, it also makes the logo's font (<see cref="LogoFont"/>)
+    /// and the interface's font (<see cref="InterfaceFont"/>), gives the
+    /// fallback its scale, and assigns the interface font as the Runtime
+    /// Config's Intro Font and TextMeshPro's default font. It runs before
+    /// <i>Build UI Prefabs</i>, which draws every text in that font.
     /// </summary>
     /// <remarks>
     /// Every file and every config value is compared before it is written,
@@ -58,8 +62,17 @@ namespace GateRush.UI.Editor
         /// <inheritdoc />
         public string Name => "Build UI Art";
 
+        /// <summary>The Runtime Config, whose Intro Font this command assigns.</summary>
+        public const string RuntimeConfigPath = "Assets/Config/RuntimeConfig.asset";
+
+        /// <summary>TextMeshPro's settings, whose default font this command assigns.</summary>
+        public const string TmpSettingsPath = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
+
+        private const string IntroFontField = "introFont";
+        private const string DefaultFontField = "m_defaultFontAsset";
+
         /// <inheritdoc />
-        public IReadOnlyList<string> Outputs => new List<string>(Paths(DefaultFolders).All) { LogoFont.AssetPath };
+        public IReadOnlyList<string> Outputs => new List<string>(Paths(DefaultFolders).All) { LogoFont.AssetPath, InterfaceFont.AssetPath };
 
         /// <summary>The folders of the project's art.</summary>
         public static ArtFolders DefaultFolders => new ArtFolders(InterfaceFolder, SkiesFolder, ShapesFolder);
@@ -79,7 +92,23 @@ namespace GateRush.UI.Editor
 
             if (!File.Exists(LogoFont.SourceFontPath))
             {
-                missing.Add($"{LogoFont.SourceFontPath} is missing; the logo's font is made from it.");
+                missing.Add($"{LogoFont.SourceFontPath} is missing; the logo's font is made from it, and the interface font keeps its line box.");
+            }
+
+            foreach (var (path, use) in new[]
+                     {
+                         (InterfaceFont.SourceFontPath, "the interface font is made from it"),
+                         (InterfaceFont.FallbackAssetPath, "the interface font falls back on it"),
+                         (InterfaceFont.FallbackFontPath, "the fallback's characters are read from it"),
+                         (InterfaceFont.ShaderPath, "the interface's text is drawn with it"),
+                         (RuntimeConfigPath, "its Intro Font is assigned"),
+                         (TmpSettingsPath, "its default font is assigned"),
+                     })
+            {
+                if (!File.Exists(path))
+                {
+                    missing.Add($"{path} is missing; {use}.");
+                }
             }
 
             foreach (var painting in ThemeDefaults.PaintingPaths)
@@ -104,7 +133,37 @@ namespace GateRush.UI.Editor
 
             var report = Build(config, DefaultFolders);
             report.Add(LogoFont.Build(LogoFont.AssetPath));
-            Debug.Log($"{LogPrefix}: {report}");
+            var font = InterfaceFont.Build(null);
+            var assigned = AssignInterfaceFont();
+            Debug.Log($"{LogPrefix}: {report}\nThe interface font: {font} {assigned}");
+        }
+
+        /// <summary>
+        /// Gives the interface font to the Runtime Config's Intro Font and to
+        /// TextMeshPro's default font, each only where it differs. Returns one
+        /// sentence for the report.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">An asset is missing.</exception>
+        public static string AssignInterfaceFont()
+        {
+            var font = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(InterfaceFont.AssetPath)
+                ?? throw new InvalidOperationException($"{InterfaceFont.AssetPath} is missing.");
+            var runtime = AssetDatabase.LoadAssetAtPath<RuntimeConfig>(RuntimeConfigPath)
+                ?? throw new InvalidOperationException($"{RuntimeConfigPath} is missing.");
+            var settings = AssetDatabase.LoadAssetAtPath<TMPro.TMP_Settings>(TmpSettingsPath)
+                ?? throw new InvalidOperationException($"{TmpSettingsPath} is missing.");
+
+            var isRuntimeChanged = AssignFont(runtime, IntroFontField, font);
+            var isSettingsChanged = AssignFont(settings, DefaultFontField, font);
+            return $"Intro Font {(isRuntimeChanged ? "assigned" : "already held it")}; TMP Settings' default font {(isSettingsChanged ? "assigned" : "already held it")}.";
+        }
+
+        private static bool AssignFont(Object target, string field, Object font)
+        {
+            using (var serialized = new SerializedObject(target))
+            {
+                return SerializedWrites.SaveIfChanged(serialized, SerializedWrites.Set(SerializedWrites.Find(serialized, field), font));
+            }
         }
 
         /// <summary>

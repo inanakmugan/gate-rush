@@ -61,6 +61,8 @@ namespace GateRush.UI.Editor
         private sealed class Sources
         {
             public int Layer { get; private set; }
+
+            /// <summary>The interface font (<see cref="InterfaceFont"/>), which every built text uses but the logo's.</summary>
             public TMP_FontAsset Font { get; private set; }
             public UiConfig Config { get; private set; }
 
@@ -136,10 +138,14 @@ namespace GateRush.UI.Editor
                 }
 
                 var buttonPrimary = LoadHandMade(ButtonPrimaryName);
-                var font = Single<TMP_Text>(buttonPrimary, ButtonPrimaryName).font;
+
+                // The interface font is read from its own path, which Build
+                // UI Art writes just before this step, never from a hand-made
+                // label, so the first rebuild already draws every text in it.
+                var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(InterfaceFont.AssetPath);
                 if (font == null)
                 {
-                    throw new InvalidOperationException($"{ButtonPrimaryName}'s label has no font asset. Nothing was written.");
+                    throw new InvalidOperationException($"{InterfaceFont.AssetPath} is missing; run Gate Rush → UI → Build UI Art. Nothing was written.");
                 }
 
                 var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiConfigPath);
@@ -253,9 +259,9 @@ namespace GateRush.UI.Editor
             }
 
             /// <summary>
-            /// Creates or updates the outlined text material from the button
-            /// font: the build's first write, after every input has loaded and
-            /// been checked.
+            /// Creates or updates the outlined text material from the
+            /// interface font: the build's first write, after every input has
+            /// loaded and been checked.
             /// </summary>
             public void WriteOutlinedText()
             {

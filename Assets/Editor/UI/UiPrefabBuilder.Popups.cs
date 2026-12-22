@@ -170,6 +170,13 @@ namespace GateRush.UI.Editor
         private const float PanelInset = PopupArt.PanelInset;
         private const float PanelTextSides = 40f;
         private const float PanelRowSpacing = PopupArt.RowSpacing;
+
+        // A wrapped text's line count is read from TextMeshPro's preferred
+        // heights of this one character, one line high and two; a balanced
+        // text area is found to within this many units.
+        private const string LineProbe = "A";
+        private const string LineBreak = "\n";
+        private const float BalanceStep = 1f;
         // Secondary text: the ink, lighter. uGUI blends in linear light, so
         // the design's "ink at 60%" drawn at 0.6 reaches only about 2.2:1 on
         // the panel's foot; 0.88 keeps 4.5:1 there for every theme, with a
@@ -230,7 +237,11 @@ namespace GateRush.UI.Editor
         private const float MessageTextMinFontSize = 40f;
 
         /// <summary>The message's text width: the panel's, less its sides. The overlay measures a long text at it.</summary>
-        public const float MessageTextWidth = PopupArt.Width - 2f * (PopupArt.SideMargin + PopupArt.DeepLine) - 2f * PanelTextSides;
+        public const float MessageTextWidth = PanelTextWidth;
+
+        // A text row's width in a popup of the usual width: its panel's, less
+        // the panel's sides.
+        private const float PanelTextWidth = PopupArt.Width - 2f * (PopupArt.SideMargin + PopupArt.DeepLine) - 2f * PanelTextSides;
 
         // End of Content.
         private const float EndOfContentTrophySize = 140f;
@@ -248,6 +259,14 @@ namespace GateRush.UI.Editor
         private const float StreakLineFontSize = 52f;
         private const float RuleHeight = 110f;
         private const float RuleFontSize = 36f;
+
+        // The rule in two lines: wider first, into the panel's free sides
+        // out to 24 from its edge, then smaller, one point at a time, down
+        // to 30 at the least.
+        private const int RuleLines = 2;
+        private const float RuleEdgeInset = 24f;
+        private const float RuleMinFontSize = 30f;
+        private const float RuleFontStep = 1f;
         private const float LadderSpacing = 20f;
         private const float LadderRowHeight = 140f;
 
@@ -568,6 +587,89 @@ namespace GateRush.UI.Editor
             RectTransform panel, Sources sources, string name, string text, float height, float fontSize, bool isWrapping) =>
             AddPanelText(AddSlot(panel, name, height), sources, text, fontSize, isWrapping);
 
+        /// <summary>
+        /// How many lines <paramref name="text"/> takes in <paramref name="label"/>,
+        /// at the label's own size, wrapped at <paramref name="width"/>: from
+        /// TextMeshPro's preferred heights, which are a line box and a line
+        /// advance for each further line, the two measured on
+        /// <see cref="LineProbe"/> one line and two lines high.
+        /// </summary>
+        private static int LineCount(TMP_Text label, string text, float width)
+        {
+            var oneLine = label.GetPreferredValues(LineProbe, float.PositiveInfinity, float.PositiveInfinity).y;
+            var twoLines = label.GetPreferredValues(LineProbe + LineBreak + LineProbe, float.PositiveInfinity, float.PositiveInfinity).y;
+            var height = label.GetPreferredValues(text, width, float.PositiveInfinity).y;
+            return 1 + Mathf.RoundToInt((height - oneLine) / (twoLines - oneLine));
+        }
+
+        /// <summary>
+        /// Breaks <paramref name="label"/>'s text in balance: its text area,
+        /// <paramref name="width"/> wide, is narrowed by equal margins at both
+        /// sides to the narrowest that still wraps the text into as many
+        /// lines, so the lines come out even and no word is left alone on the
+        /// last. Its size, its line count and its box are kept, so the popup
+        /// keeps its height. Worked out once here, for the text the label is
+        /// saved with, which its overlay shows unchanged.
+        /// </summary>
+        private static void BalanceLines(TMP_Text label, float width)
+        {
+            var text = label.text;
+            var lines = LineCount(label, text, width);
+            var textArea = width;
+            if (lines > 1)
+            {
+                // The narrowest such width lies between the text's one-line
+                // width shared out over its lines and the full width, which
+                // gives that many lines by definition.
+                var narrow = label.GetPreferredValues(text, float.PositiveInfinity, float.PositiveInfinity).x / lines;
+                var wide = width;
+                while (wide - narrow > BalanceStep)
+                {
+                    var middle = (narrow + wide) / 2f;
+                    if (LineCount(label, text, middle) == lines)
+                    {
+                        wide = middle;
+                    }
+                    else
+                    {
+                        narrow = middle;
+                    }
+                }
+
+                textArea = Mathf.Min(width, Mathf.Ceil(wide));
+            }
+
+            var side = (width - textArea) / 2f;
+            label.margin = new Vector4(side, 0f, side, 0f);
+        }
+
+        /// <summary>
+        /// Fits the Win Streak rule into <see cref="RuleLines"/> lines: its
+        /// text area first takes the panel's free width at the sides, out to
+        /// <see cref="RuleEdgeInset"/> from the panel's edge, by negative
+        /// margins on its slot, <paramref name="slotWidth"/> wide; then, if it
+        /// still needs more lines, its size steps down, never below
+        /// <see cref="RuleMinFontSize"/>.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The rule needs more lines even at the smallest size; nothing is saved.</exception>
+        private static void FitRule(TMP_Text label, float slotWidth)
+        {
+            var reach = PanelTextSides - RuleEdgeInset;
+            var width = slotWidth + 2f * reach;
+            label.margin = new Vector4(-reach, 0f, -reach, 0f);
+            while (LineCount(label, label.text, width) > RuleLines)
+            {
+                if (label.fontSize - RuleFontStep < RuleMinFontSize)
+                {
+                    throw new InvalidOperationException(
+                        $"The Win Streak rule '{label.text}' needs more than {RuleLines} lines {width} wide even at {label.fontSize}; " +
+                        $"shorten the UI Config's Streak Rule Text. Nothing was saved.");
+                }
+
+                label.fontSize -= RuleFontStep;
+            }
+        }
+
         /// <summary>Draws <paramref name="label"/>'s ink at <see cref="MutedTextAlpha"/>, through a group of its own, so its tint keeps the theme's ink.</summary>
         private static void Mute(TMP_Text label)
         {
@@ -826,7 +928,8 @@ namespace GateRush.UI.Editor
             var popup = BuildPopup(scene, sources, EndOfContentOverlayName, config.EndOfContentTitle, true, PopupWidth, PanelLayout.Default);
             AddCentredIcon(
                 AddSlot(popup.Panel, TrophyName + RowSuffix, EndOfContentTrophySize), TrophyName, sources.RanksTabIcon, EndOfContentTrophySize);
-            AddTextSlot(popup.Panel, sources, LineName, config.EndOfContentLine, EndOfContentLineHeight, EndOfContentLineFontSize, true);
+            var line = AddTextSlot(popup.Panel, sources, LineName, config.EndOfContentLine, EndOfContentLineHeight, EndOfContentLineFontSize, true);
+            BalanceLines(line, PanelTextWidth);
             var restart = AddMainButton(
                 AddButtonRow(popup, RowName, PopupButtonGap), sources, RestartName, config.EndOfContentRestartLabel, PopupPanelWidth(PopupWidth));
 
@@ -848,6 +951,7 @@ namespace GateRush.UI.Editor
             var offerText = StoreTexts.OfferLine(new GoldOffer(ProductIdPlaceholder, GoldPlaceholder, PriceTextPlaceholder), config);
             var offer = AddTextSlot(popup.Panel, sources, OfferName, offerText, OfferHeight, OfferFontSize, false);
             var note = AddTextSlot(popup.Panel, sources, NoteName, config.TestPurchaseNote, NoteHeight, PanelSmallTextFontSize, true);
+            BalanceLines(note, PanelTextWidth);
             Mute(note);
 
             var row = AddButtonRow(popup, RowName, SheetButtonGap);
@@ -982,6 +1086,7 @@ namespace GateRush.UI.Editor
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             var ruleLabel = AddTextSlot(popup.Panel, sources, RuleName, config.StreakRuleText, RuleHeight, RuleFontSize, true);
+            FitRule(ruleLabel, PanelTextWidth);
             Mute(ruleLabel);
 
             var overlay = popup.Root.AddComponent<WinStreakOverlay>();

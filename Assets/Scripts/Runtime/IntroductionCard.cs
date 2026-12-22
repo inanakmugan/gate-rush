@@ -140,7 +140,8 @@ namespace GateRush.Runtime
         /// <summary>
         /// The height of the sentence's box: <see cref="RuntimeConfig.IntroSentenceLines"/>
         /// lines of <paramref name="font"/> at <see cref="RuntimeConfig.IntroSentenceFontSize"/>,
-        /// by the font's own line height.
+        /// by the font's own line height at its face's scale, as TextMeshPro
+        /// advances its lines.
         /// </summary>
         /// <exception cref="ArgumentNullException">An argument is null.</exception>
         public static float SentenceHeight(RuntimeConfig config, TMP_FontAsset font)
@@ -156,7 +157,7 @@ namespace GateRush.Runtime
             }
 
             var face = font.faceInfo;
-            return config.IntroSentenceLines * face.lineHeight / face.pointSize * config.IntroSentenceFontSize;
+            return config.IntroSentenceLines * face.lineHeight * face.scale / face.pointSize * config.IntroSentenceFontSize;
         }
 
         /// <summary>

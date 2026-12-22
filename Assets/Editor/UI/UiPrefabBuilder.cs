@@ -307,11 +307,12 @@ namespace GateRush.UI.Editor
 
         // White text straight on the painting — the Store's section headers
         // and test store line, the Leaderboard's subtitle — uses this material
-        // preset: the button font's own material with the theme's purple outline and a soft dark
-        // underlay a little below the letters. The build creates it in
-        // Assets/Art/Fonts, and Unity makes its .meta. The values stay within
-        // the Fredoka atlas's padding (see WriteOutlinedTextMaterial).
-        private const string OutlinedTextMaterialPath = "Assets/Art/Fonts/Fredoka-Bold SDF - Outline Underlay.mat";
+        // preset: the interface font's own material with the theme's purple
+        // outline and a soft dark underlay a little below the letters. The
+        // build creates it in Assets/Art/Fonts, and Unity makes its .meta. The
+        // values stay within the interface atlas's padding (see
+        // WriteOutlinedTextMaterial).
+        private const string OutlinedTextMaterialPath = "Assets/Art/Fonts/TitanOne-Regular SDF - Outline Underlay.mat";
         private const string OutlineColorProperty = "_OutlineColor";
         private const string OutlineWidthProperty = "_OutlineWidth";
         private const string FaceDilateProperty = "_FaceDilate";
@@ -601,6 +602,7 @@ namespace GateRush.UI.Editor
 
             inputs.AddRange(UiArtCommand.Paths(UiArtCommand.DefaultFolders).All);
             inputs.Add(LogoFont.AssetPath);
+            inputs.Add(InterfaceFont.AssetPath);
             return inputs;
         }
 
@@ -686,7 +688,8 @@ namespace GateRush.UI.Editor
 
             var sources = Sources.Load();
             sources.WriteOutlinedText();
-            var saver = new PrefabSaver(sources, outputFolder);
+            var glyphs = new GlyphCheck(sources.Font);
+            var saver = new PrefabSaver(sources, outputFolder, glyphs);
             var scene = EditorSceneManager.NewPreviewScene();
             try
             {
@@ -728,9 +731,96 @@ namespace GateRush.UI.Editor
             finally
             {
                 EditorSceneManager.ClosePreviewScene(scene);
+                glyphs.Dispose();
+            }
+
+            // Build UI Art collected the texts of the prefabs saved before
+            // this build; the font is settled now on the ones just saved, so
+            // the next Build UI Art finds the same characters and writes
+            // nothing. A build into another folder leaves the project's font.
+            if (string.Equals(outputFolder, MenuOutputFolder, StringComparison.Ordinal))
+            {
+                Debug.Log($"{LogPrefix}: the interface font: {InterfaceFont.Build(null)}");
             }
 
             return saver.Saved;
+        }
+
+        /// <summary>
+        /// Checks every text a prefab holds in the interface font before the
+        /// prefab is saved (Module 50), so one Rebuild All UI is enough even
+        /// when the build writes a text with a character the font asset does
+        /// not hold yet.
+        /// </summary>
+        /// <remarks>
+        /// A character the asset holds, one TextMeshPro draws without a glyph,
+        /// one Titan One has — which the font settled at the end of the build
+        /// adds, from the saved prefabs' texts (<see cref="InterfaceFont.Build"/>)
+        /// — and one only the fallback has, which the fallback draws, all
+        /// pass. One neither font has stops the build, naming the character,
+        /// the prefab and the text.
+        /// </remarks>
+        private sealed class GlyphCheck : IDisposable
+        {
+            private readonly TMP_FontAsset font;
+            private readonly InterfaceFont.Coverage coverage = new InterfaceFont.Coverage();
+
+            public GlyphCheck(TMP_FontAsset font)
+            {
+                this.font = font;
+            }
+
+            /// <summary>Checks the texts under <paramref name="root"/>, which is saved to <paramref name="path"/>.</summary>
+            /// <exception cref="InvalidOperationException">A text holds a character neither font has; the prefab is not saved.</exception>
+            public void Require(GameObject root, string path)
+            {
+                var missing = new List<string>();
+                foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    if (label.font != font)
+                    {
+                        continue;
+                    }
+
+                    foreach (var character in label.text ?? string.Empty)
+                    {
+                        if (!InterfaceFont.NeedsGlyph(character) || font.HasCharacter(character))
+                        {
+                            continue;
+                        }
+
+                        if (!coverage.InterfaceHas(character) && !coverage.FallbackHas(character))
+                        {
+                            missing.Add($"'{character}' ({StaticFontAsset.Codes(character.ToString())}) in {path}, {HierarchyPath(label.transform, root.transform)}");
+                        }
+                    }
+                }
+
+                if (missing.Count > 0)
+                {
+                    throw new InvalidOperationException(
+                        $"Neither {InterfaceFont.SourceFontPath} nor {InterfaceFont.FallbackFontPath} has these characters: {string.Join("; ", new HashSet<string>(missing))}. " +
+                        $"{path} was not saved.");
+                }
+            }
+
+            public void Dispose() => coverage.Dispose();
+
+            private static string HierarchyPath(Transform transform, Transform root)
+            {
+                var names = new List<string>();
+                for (var current = transform; current != null; current = current.parent)
+                {
+                    names.Add(current.name);
+                    if (current == root)
+                    {
+                        break;
+                    }
+                }
+
+                names.Reverse();
+                return string.Join("/", names);
+            }
         }
 
         /// <summary>A prefab <see cref="Build"/> saved, and why.</summary>
@@ -763,13 +853,15 @@ namespace GateRush.UI.Editor
         {
             private readonly Sources sources;
             private readonly string outputFolder;
+            private readonly GlyphCheck glyphs;
             private readonly List<SavedPrefab> saved = new List<SavedPrefab>();
             private readonly HashSet<string> savedPaths = new HashSet<string>(StringComparer.Ordinal);
 
-            public PrefabSaver(Sources sources, string outputFolder)
+            public PrefabSaver(Sources sources, string outputFolder, GlyphCheck glyphs)
             {
                 this.sources = sources;
                 this.outputFolder = outputFolder;
+                this.glyphs = glyphs;
             }
 
             /// <summary>What this build saved, in order.</summary>
@@ -788,6 +880,7 @@ namespace GateRush.UI.Editor
                 try
                 {
                     RequirePressFeedback(root, path);
+                    glyphs.Require(root, path);
                     FitBakedFaces(root, sources);
                     ApplyTints(root, sources);
                     var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -1355,10 +1448,13 @@ namespace GateRush.UI.Editor
         /// </summary>
         /// <remarks>
         /// The values stay within what the atlas's padding supports, so no
-        /// glyph edge clips: Fredoka-Bold SDF is sampled at 94 points with a
-        /// padding of 7, which TMP reads as a range of 1 — outline and face
-        /// dilate with the bold weight come to 0.49, and the underlay's
-        /// offset, dilate and softness to 0.9.
+        /// glyph edge clips: the interface font is sampled at
+        /// <see cref="InterfaceFont.SamplingPointSize"/> points with a padding
+        /// of <see cref="InterfaceFont.Padding"/>, which TMP reads as a range
+        /// of 1 — outline and face dilate with the bold weight come to 0.49,
+        /// and the underlay's offset, dilate and softness to 0.9. At the
+        /// font's scale that padding reaches as far on screen as Fredoka's
+        /// did, so the values draw as they did.
         /// </remarks>
         private static Material WriteOutlinedTextMaterial(TMP_FontAsset font)
         {

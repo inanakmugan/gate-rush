@@ -814,7 +814,7 @@ namespace GateRush.Runtime
         [SerializeField] private float generatorPreviewFadeOutSeconds = 0.12f;
 
         [Header("Introduction cards (canvas units; the popup's shape in the level's theme, Module 50)")]
-        [Tooltip("The font of the card's title, tag, sentence and button: Assets/ThirdParty/Fonts/Fredoka/Fredoka-Bold SDF.asset, whose fallback list holds Nunito for what Fredoka lacks. The illustrations' counts and marks keep Label Font.")]
+        [Tooltip("The font of the card's title, tag, sentence and button: the interface font, Assets/Art/Fonts/TitanOne-Regular SDF.asset, whose fallback list holds Nunito for what Titan One lacks. Gate Rush → UI → Build UI Art makes it and assigns it. The illustrations' counts and marks keep Label Font.")]
         [SerializeField] private TMP_FontAsset introFont;
 
         [Tooltip("The dim behind the card, over the board and the HUD, which swallows presses on them: the level theme's ink at this alpha, as every popup's scrim (the UI Config's Scrim Alpha). The project blends in linear light, so 0.8 dims as about 0.62 would in gamma.")]
@@ -3370,7 +3370,7 @@ namespace GateRush.Runtime
         {
             if (introFont == null)
             {
-                problems.Add($"{name}: Intro Font is not assigned; assign Assets/ThirdParty/Fonts/Fredoka/Fredoka-Bold SDF.asset.");
+                problems.Add($"{name}: Intro Font is not assigned; run Gate Rush → UI → Build UI Art, which makes and assigns Assets/Art/Fonts/TitanOne-Regular SDF.asset.");
             }
 
             if (!(introScrimAlpha >= 0f && introScrimAlpha <= 1f))

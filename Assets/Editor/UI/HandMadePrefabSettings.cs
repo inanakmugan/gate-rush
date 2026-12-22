@@ -230,11 +230,18 @@ namespace GateRush.UI.Editor
                 return refusals;
             }
 
-            Apply(ButtonPrimaryPath, (root, changes) => SetButtonPrimary(root, themes, config, changes), refusals);
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(InterfaceFont.AssetPath);
+            if (font == null)
+            {
+                refusals.Add($"{InterfaceFont.AssetPath} is missing; the labels are drawn in it. Run Gate Rush → UI → Build UI Art. Nothing was applied.");
+                return refusals;
+            }
+
+            Apply(ButtonPrimaryPath, (root, changes) => SetButtonPrimary(root, themes, config, font, changes), refusals);
             Apply(ButtonSecondaryPath, (root, changes) => SetButtonSecondary(root, themes, changes), refusals);
             Apply(ButtonRoundPath, (root, changes) => SetButtonRound(root, themes, config, changes), refusals);
             Apply(ButtonClosePath, (root, changes) => SetButtonClose(root, themes, changes), refusals);
-            Apply(LevelButtonPath, (root, changes) => SetLevelButton(root, themes, config, changes), refusals);
+            Apply(LevelButtonPath, (root, changes) => SetLevelButton(root, themes, config, font, changes), refusals);
             return refusals;
         }
 
@@ -251,7 +258,7 @@ namespace GateRush.UI.Editor
             public IReadOnlyList<string> CheckInputs(Func<string, bool> willExist)
             {
                 var missing = new List<string>();
-                foreach (var path in PrefabPaths.Prepend(ThemeDefaults.ConfigPath).Prepend(UiPrefabBuilder.UiConfigPath))
+                foreach (var path in PrefabPaths.Prepend(InterfaceFont.AssetPath).Prepend(ThemeDefaults.ConfigPath).Prepend(UiPrefabBuilder.UiConfigPath))
                 {
                     if (AssetDatabase.LoadMainAssetAtPath(path) == null && !willExist(path))
                     {
@@ -344,15 +351,17 @@ namespace GateRush.UI.Editor
         /// for a state; and its press. Its label stays white when disabled.
         /// Returns the refusal, or null.
         /// </summary>
-        private static string SetButtonPrimary(GameObject root, ThemeConfig themes, UiConfig config, List<string> changes)
+        private static string SetButtonPrimary(GameObject root, ThemeConfig themes, UiConfig config, TMP_FontAsset font, List<string> changes)
         {
             var button = FindButton(root, ButtonPrimaryRootPath);
             var image = button == null ? null : button.GetComponent<Image>();
             var label = FindLabel(root, ButtonPrimaryLabelPath);
+            var text = label == null ? null : label.GetComponent<TMP_Text>();
             var missing = new List<string>();
             AddIfMissing(missing, button, $"a Button at '{ButtonPrimaryRootPath}'");
             AddIfMissing(missing, image, $"an Image at '{ButtonPrimaryRootPath}'");
             AddIfMissing(missing, label, $"a RectTransform at '{ButtonPrimaryLabelPath}'");
+            AddIfMissing(missing, text, $"a TextMeshPro label at '{ButtonPrimaryLabelPath}'");
             if (missing.Count > 0)
             {
                 return $"it needs {string.Join(", ", missing)}";
@@ -381,6 +390,7 @@ namespace GateRush.UI.Editor
             }
 
             SetLabelRaise(label, PrimaryLabelRaise, ButtonPrimaryLabelPath, changes);
+            SetFont(text, font, ButtonPrimaryLabelPath, changes);
             SetPress(button, ButtonPrimaryRootPath, config, changes);
             return null;
         }
@@ -548,7 +558,7 @@ namespace GateRush.UI.Editor
         /// both, raised onto the face. Then its press (Module 47). Returns the
         /// refusal, or null.
         /// </summary>
-        private static string SetLevelButton(GameObject root, ThemeConfig themes, UiConfig config, List<string> changes)
+        private static string SetLevelButton(GameObject root, ThemeConfig themes, UiConfig config, TMP_FontAsset font, List<string> changes)
         {
             var button = FindButton(root, LevelButtonRootPath);
             var image = button == null ? null : button.GetComponent<Image>();
@@ -628,8 +638,26 @@ namespace GateRush.UI.Editor
             }
 
             SetLabelRaise((RectTransform)number, LevelNumberRaise, LevelButtonNumberPath, changes);
+            SetFont(label, font, LevelButtonNumberPath, changes);
             SetPress(button, LevelButtonRootPath, config, changes);
             return null;
+        }
+
+        /// <summary>
+        /// Gives <paramref name="label"/> the interface font with the font's
+        /// own material, noting a change: the hand-made labels are drawn in it
+        /// as every built one is (Module 50).
+        /// </summary>
+        private static void SetFont(TMP_Text label, TMP_FontAsset font, string path, List<string> changes)
+        {
+            if (label.font == font && label.fontSharedMaterial == font.material)
+            {
+                return;
+            }
+
+            label.font = font;
+            label.fontSharedMaterial = font.material;
+            changes.Add($"{path} in {font.name}");
         }
 
         /// <summary>

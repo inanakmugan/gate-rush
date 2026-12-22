@@ -202,7 +202,13 @@ namespace GateRush.UI.Editor
         // clear of the Store tab's raised tile by StoreNoteTileClearance on
         // both sides, so it keeps clear of the tile at any screen height.
         private const float StoreNoteHeight = 44f;
-        private const float StoreNoteFontSize = 28f;
+
+        /// <summary>
+        /// The test store line's full size: at 27 the line fits its box in
+        /// Titan One (about 474 of 475), so it shrinks only for a longer note.
+        /// Get Gold's note keeps its own size.
+        /// </summary>
+        public const float StoreNoteFontSize = 27f;
         private const float StoreNoteMinFontSize = 22f;
         private const float StoreNoteTileClearance = 8f;
         private const float StoreNoteMiddle = (LivesCardTop + LivesCardHeight + StoreContentHeight) / 2f;

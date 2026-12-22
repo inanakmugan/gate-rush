@@ -3,10 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GateRush.Editor;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.TextCore.LowLevel;
-using Object = UnityEngine.Object;
 
 namespace GateRush.UI.Editor
 {
@@ -33,10 +30,11 @@ namespace GateRush.UI.Editor
     /// which TMP subtracts whether or not the text is bold. So the padding is
     /// the outline's reach and the drop together, in atlas pixels, divided by
     /// what the weight leaves (<see cref="PaddingFor"/>).</para>
-    /// <para>Compared before writing: an asset that already holds the same
-    /// letters, atlas and material is left untouched. One that differs is
-    /// written in place, its texture and material sub-assets kept, so the
-    /// prefabs' references to it stay.</para>
+    /// <para>Made through <see cref="StaticFontAsset"/>, compared before
+    /// writing: an asset that already holds the same letters, atlas and
+    /// material is left untouched. One that differs is written in place, its
+    /// texture and material sub-assets kept, so the prefabs' references to it
+    /// stay. Without kerning, fallbacks or a change to its face.</para>
     /// </remarks>
     public static class LogoFont
     {
@@ -168,87 +166,40 @@ namespace GateRush.UI.Editor
 
         /// <summary>
         /// Makes the font asset at <paramref name="assetPath"/>, or brings the
-        /// one there to what it should hold. Returns whether it was written.
+        /// one there to what it should hold, through <see cref="StaticFontAsset"/>.
+        /// Returns whether it was written.
         /// </summary>
         /// <exception cref="InvalidOperationException">The source font is missing, a letter is not in it, or the asset at the path is not a whole font asset; nothing was written.</exception>
         public static UiArtImport.Outcome Build(string assetPath)
         {
-            var font = AssetDatabase.LoadAssetAtPath<Font>(SourceFontPath);
-            if (font == null)
-            {
-                throw new InvalidOperationException($"{SourceFontPath} is missing; the logo's font is made from it.");
-            }
+            var font = StaticFontAsset.LoadFont(SourceFontPath);
 
-            var built = Create(font);
-            try
-            {
-                var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
-                if (existing == null)
-                {
-                    if (AssetDatabase.LoadMainAssetAtPath(assetPath) != null)
-                    {
-                        throw new InvalidOperationException($"{assetPath} is not a font asset. Nothing was written.");
-                    }
-
-                    Save(built, assetPath);
-                    built = null;
-                    return UiArtImport.Outcome.Written;
-                }
-
-                if (IsSame(existing, built))
-                {
-                    return UiArtImport.Outcome.Unchanged;
-                }
-
-                WriteInto(existing, built);
-                return UiArtImport.Outcome.Written;
-            }
-            finally
-            {
-                if (built != null)
-                {
-                    DestroyCreated(built);
-                }
-            }
-        }
-
-        /// <summary>A static font asset of the logo's letters, its material set, in memory only.</summary>
-        private static TMP_FontAsset Create(Font font)
-        {
             // The face's measures do not depend on the padding, so a first
             // asset made at any padding gives the cap line the padding needs.
-            var probe = TMP_FontAsset.CreateFontAsset(
-                font, SamplingPointSize, AntiAliasMarginPixels, GlyphRenderMode.SDFAA, AtlasSize, AtlasSize, AtlasPopulationMode.Dynamic, false);
-            if (probe == null)
-            {
-                throw new InvalidOperationException($"{SourceFontPath} could not be read as a font face; turn on Include Font Data in its import settings.");
-            }
-
+            var probe = StaticFontAsset.Probe(font, SamplingPointSize, AntiAliasMarginPixels, AtlasSize);
             var face = probe.faceInfo;
             var weightShare = WeightShare(probe.normalStyle, probe.boldStyle);
-            DestroyCreated(probe);
+            StaticFontAsset.Destroy(probe);
 
             var fontSize = FontSize(face.capLine, face.pointSize);
             var padding = PaddingFor(fontSize, weightShare);
-            var asset = TMP_FontAsset.CreateFontAsset(
-                font, SamplingPointSize, padding, GlyphRenderMode.SDFAA, AtlasSize, AtlasSize, AtlasPopulationMode.Dynamic, false);
-            if (!asset.TryAddCharacters(Characters, out var missing) || !string.IsNullOrEmpty(missing))
-            {
-                DestroyCreated(asset);
-                throw new InvalidOperationException($"{SourceFontPath} lacks the logo's characters '{missing}'. Nothing was written.");
-            }
-
-            // Static: the atlas holds the letters added above and never grows,
-            // so the source font is not needed at runtime.
-            asset.atlasPopulationMode = AtlasPopulationMode.Static;
-            var name = System.IO.Path.GetFileNameWithoutExtension(AssetPath);
-            asset.name = name;
-            asset.atlasTextures[0].name = $"{name} Atlas";
-            asset.material.name = $"{name} Material";
-
             var look = MaterialLook.Of(padding, fontSize, weightShare);
-            ApplyLook(asset.material, look);
-            return asset;
+            return StaticFontAsset.Build(new StaticFontSpec
+            {
+                SourceFontPath = SourceFontPath,
+                AssetPath = assetPath,
+                SamplingPointSize = SamplingPointSize,
+                Padding = padding,
+                AtlasSize = AtlasSize,
+                Characters = Characters,
+                ApplyLook = material => ApplyLook(material, look),
+                LookFloats = new[]
+                {
+                    OutlineWidthProperty, FaceDilateProperty, UnderlayOffsetXProperty, UnderlayOffsetYProperty, UnderlayDilateProperty,
+                    UnderlaySoftnessProperty,
+                },
+                LookColors = new[] { OutlineColorProperty, UnderlayColorProperty },
+            });
         }
 
         private static void ApplyLook(Material material, MaterialLook look)
@@ -265,128 +216,6 @@ namespace GateRush.UI.Editor
             material.EnableKeyword(OutlineKeyword);
             material.EnableKeyword(UnderlayKeyword);
             ShaderUtilities.UpdateShaderRatios(material);
-        }
-
-        private static void Save(TMP_FontAsset asset, string path)
-        {
-            AssetDatabase.CreateAsset(asset, path);
-            AssetDatabase.AddObjectToAsset(asset.atlasTextures[0], asset);
-            AssetDatabase.AddObjectToAsset(asset.material, asset);
-            AssetDatabase.SaveAssets();
-        }
-
-        /// <summary>True when <paramref name="existing"/> holds what <paramref name="built"/> holds: the settings, the letters, the atlas's bytes and the material's look.</summary>
-        private static bool IsSame(TMP_FontAsset existing, TMP_FontAsset built)
-        {
-            var existingAtlas = existing.atlasTextures == null || existing.atlasTextures.Length == 0 ? null : existing.atlasTextures[0];
-            if (existingAtlas == null || existing.material == null)
-            {
-                return false;
-            }
-
-            if (existing.atlasPadding != built.atlasPadding || existing.atlasWidth != built.atlasWidth || existing.atlasHeight != built.atlasHeight
-                || existing.atlasRenderMode != built.atlasRenderMode || existing.atlasPopulationMode != built.atlasPopulationMode
-                || !Mathf.Approximately(existing.faceInfo.pointSize, built.faceInfo.pointSize))
-            {
-                return false;
-            }
-
-            var existingLetters = existing.characterTable.Select(c => c.unicode).OrderBy(u => u);
-            var builtLetters = built.characterTable.Select(c => c.unicode).OrderBy(u => u);
-            if (!existingLetters.SequenceEqual(builtLetters))
-            {
-                return false;
-            }
-
-            var builtAtlas = built.atlasTextures[0];
-            if (existingAtlas.width != builtAtlas.width || existingAtlas.height != builtAtlas.height || existingAtlas.format != builtAtlas.format
-                || !existingAtlas.GetRawTextureData<byte>().SequenceEqual(builtAtlas.GetRawTextureData<byte>()))
-            {
-                return false;
-            }
-
-            return HasSameLook(existing.material, built.material);
-        }
-
-        private static bool HasSameLook(Material a, Material b)
-        {
-            if (a.shader != b.shader || !a.shaderKeywords.OrderBy(k => k).SequenceEqual(b.shaderKeywords.OrderBy(k => k)))
-            {
-                return false;
-            }
-
-            foreach (var property in new[]
-                     {
-                         OutlineWidthProperty, FaceDilateProperty, UnderlayOffsetXProperty, UnderlayOffsetYProperty, UnderlayDilateProperty,
-                         UnderlaySoftnessProperty,
-                     })
-            {
-                if (!Mathf.Approximately(a.GetFloat(property), b.GetFloat(property)))
-                {
-                    return false;
-                }
-            }
-
-            return a.GetColor(OutlineColorProperty) == b.GetColor(OutlineColorProperty) && a.GetColor(UnderlayColorProperty) == b.GetColor(UnderlayColorProperty);
-        }
-
-        /// <summary>
-        /// Brings <paramref name="existing"/> to <paramref name="built"/>,
-        /// keeping its own texture and material sub-assets, so every
-        /// reference to the asset and to its material stays.
-        /// </summary>
-        private static void WriteInto(TMP_FontAsset existing, TMP_FontAsset built)
-        {
-            var atlas = existing.atlasTextures == null || existing.atlasTextures.Length == 0 ? null : existing.atlasTextures[0];
-            var material = existing.material;
-            if (atlas == null || material == null)
-            {
-                throw new InvalidOperationException(
-                    $"{AssetPath} has lost its atlas or its material. Delete it, and Build UI Art makes it again. Nothing was written.");
-            }
-
-            var builtAtlas = built.atlasTextures[0];
-            atlas.Reinitialize(builtAtlas.width, builtAtlas.height, builtAtlas.format, false);
-            atlas.SetPixelData(builtAtlas.GetRawTextureData<byte>(), 0);
-            atlas.Apply(false, false);
-
-            material.shader = built.material.shader;
-            material.CopyPropertiesFromMaterial(built.material);
-            material.shaderKeywords = built.material.shaderKeywords;
-            material.SetTexture(ShaderUtilities.ID_MainTex, atlas);
-
-            var name = existing.name;
-            EditorUtility.CopySerialized(built, existing);
-            existing.name = name;
-            existing.atlasTextures = new[] { atlas };
-            existing.material = material;
-            existing.ReadFontAssetDefinition();
-
-            EditorUtility.SetDirty(atlas);
-            EditorUtility.SetDirty(material);
-            EditorUtility.SetDirty(existing);
-            AssetDatabase.SaveAssets();
-        }
-
-        private static void DestroyCreated(TMP_FontAsset asset)
-        {
-            if (asset.atlasTextures != null)
-            {
-                foreach (var texture in asset.atlasTextures)
-                {
-                    if (texture != null)
-                    {
-                        Object.DestroyImmediate(texture);
-                    }
-                }
-            }
-
-            if (asset.material != null)
-            {
-                Object.DestroyImmediate(asset.material);
-            }
-
-            Object.DestroyImmediate(asset);
         }
 
         private static Color ParseColor(string hex)
