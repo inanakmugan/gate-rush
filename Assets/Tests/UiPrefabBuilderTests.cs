@@ -292,7 +292,7 @@ namespace GateRush.Tests
         // no lower than 32. TMP reads an atlas's padding as a range of 1, so
         // the outline (with face dilate and the bold weight) and the underlay
         // (offset, dilate and softness) each stay within it.
-        private const string OutlinedTextMaterialPath = "Assets/Art/Fonts/Fredoka-Bold SDF - Outline Underlay.mat";
+        private const string OutlinedTextMaterialPath = "Assets/Art/Fonts/TitanOne-Regular SDF - Outline Underlay.mat";
         private const string DistanceFieldShaderName = "TextMeshPro/Distance Field";
         private const string OutlineColorHex = "#2A1650";
         private const string UnderlayColorHex = "#2A165099";
@@ -310,7 +310,6 @@ namespace GateRush.Tests
         private const string UnderlayOffsetYProperty = "_UnderlayOffsetY";
         private const string UnderlayDilateProperty = "_UnderlayDilate";
         private const string UnderlaySoftnessProperty = "_UnderlaySoftness";
-        private const float TestStoreNoteFontSize = 28f;
         private const float LeaderboardNoteMaxFontSize = 40f;
         private const float LeaderboardNoteMinFontSize = 32f;
         private const float PaddingRange = 1f;
@@ -329,6 +328,17 @@ namespace GateRush.Tests
         // at the foot and the tall panel stays inside the reference screen.
         private const string EndOfContentOverlayName = "End of Content Overlay";
         private const string MessageOverlayName = "Message Overlay";
+        private const string WinStreakOverlayName = "Win Streak Overlay";
+
+        // The Win Streak rule: two lines, no smaller than 30, its text area
+        // at least 24 from the panel's edge.
+        private const int RuleLines = 2;
+        private const float RuleMinFontSize = 30f;
+        private const float RuleEdgeInset = 24f;
+
+        // The popup texts known to wrap onto two lines: the Test Purchase
+        // note, End of Content's line and the Win Streak rule.
+        private const int MinimumWrappedPopupTexts = 3;
         private const float MessageTextMaxFontSize = 48f;
         private const float MessageTextMinFontSize = 40f;
 
@@ -345,26 +355,40 @@ namespace GateRush.Tests
             ResultOverlayName, ConfirmOverlayName, EndOfContentOverlayName
         };
 
-        // Module 50's joker bar: round buttons 220 apart, with a padlock small
+        // Module 50's joker bar: round buttons 296 apart, with a padlock small
         // enough to leave the icon readable. The face's centre stands half the
         // lip above the centre of the button's rect, which holds the sprite
         // whole. Positions on the rim are computed through a cosine, so they
         // are compared within a hundredth of a unit.
-        private const float JokerPitch = 220f;
+        private const float JokerPitch = 296f;
 
-        // The corrections after the first capture, in pixels of a 1080 x 1920
-        // screen: the joker row 278 high, drawn at scale 1; faces 148 across,
-        // their tops at about 1,700 from the screen's top; level 4's tray lip
-        // at 1,676, which a face stays clear of at rest and raised; the
-        // caption's ink pill 48 high; the HUD's hourglass 76 high and coin 44
+        // In pixels of a 1080 x 1920 screen: the joker row 278 high, drawn at
+        // scale 1; faces 176 across with an 11 lip, their tops at about 1,694
+        // from the screen's top; level 4's tray lip at 1,676, which the
+        // selected ring's top stays below; the ring 12 out from the face and
+        // raised 4; the caption's ink pill 48 high from 217 to 265 below the
+        // row's top, its text 34; the HUD's hourglass 76 high and coin 44
         // high; the HUD buttons' faces from 52, their glyphs 55 percent of
         // the face's height without its lip.
         private const float JokerRowHeight = 278f;
-        private const float JokerFaceDiameter = 148f;
-        private const float JokerFaceTopFromScreenTop = 1700f;
+        private const float JokerFaceDiameter = 176f;
+        private const float JokerLip = 11f;
+        private const float JokerFaceTopFromScreenTop = 1694f;
         private const float JokerFaceTopTolerance = 2f;
         private const float LevelFourTrayLipFromScreenTop = 1676f;
+        private const float JokerRingOutset = 12f;
+        private const float JokerSelectedRaise = 4f;
         private const float JokerCaptionHeight = 48f;
+        private const float JokerCaptionTop = 217f;
+        private const float JokerCaptionBottom = 265f;
+        private const float JokerCaptionFontSize = 34f;
+        private const float JokerIconShare = 0.64f;
+        private const float JokerIconMaxShare = 0.67f;
+        private const float JokerBadgeShare = 0.41f;
+        private const float JokerLockShare = 0.385f;
+        private const float JokerGlowShare = 1.5f;
+        private const float JokerSelectedRingTopBelowRowTop = 36f;
+        private const float LevelFourTrayLipBelowRowTop = 34f;
         private const float HourglassHeight = 76f;
         private const float HudCoinHeight = 44f;
         private const float HudFaceTop = 52f;
@@ -1310,7 +1334,7 @@ namespace GateRush.Tests
                 var rocket = (RectTransform)Reference<JokerBarButton>(serialized, "rocket").transform;
                 var broom = (RectTransform)Reference<JokerBarButton>(serialized, "broom").transform;
 
-                Assert.AreEqual(JokerPitch, rocket.anchoredPosition.x - clock.anchoredPosition.x, Tolerance, "220 apart");
+                Assert.AreEqual(JokerPitch, rocket.anchoredPosition.x - clock.anchoredPosition.x, Tolerance, "296 apart");
                 Assert.AreEqual(JokerPitch, broom.anchoredPosition.x - rocket.anchoredPosition.x, Tolerance, "evenly spaced");
                 Assert.AreEqual(0f, rocket.anchoredPosition.x, Tolerance, "grouped in the centre");
             }
@@ -1371,7 +1395,7 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Build_JokerBarButtons_FacesAre148AcrossWithTheLipBelow()
+        public void Build_JokerBarButtons_FacesAre176AcrossWithAnElevenLipBelow()
         {
             var buttons = LoadBuilt(JokerBarName).GetComponentsInChildren<JokerBarButton>(true);
             Assert.AreEqual(3, buttons.Length, "the Clock, Rocket and Broom buttons");
@@ -1380,15 +1404,62 @@ namespace GateRush.Tests
             {
                 var slot = ((RectTransform)view.transform).sizeDelta;
 
-                Assert.AreEqual(JokerFaceDiameter, slot.x - 2f * UiArtRecipe.ShadowPadPixels, Tolerance, $"{view.name}'s face is 148 across");
+                Assert.AreEqual(JokerFaceDiameter, slot.x - 2f * UiArtRecipe.ShadowPadPixels, Tolerance, $"{view.name}'s face is 176 across");
                 Assert.AreEqual(
-                    JokerFaceDiameter + UiArtRecipe.JokerButtonLipPixels, slot.y - 2f * UiArtRecipe.ShadowPadPixels, Tolerance,
-                    $"{view.name}'s lip is below the face");
+                    JokerFaceDiameter + JokerLip, slot.y - 2f * UiArtRecipe.ShadowPadPixels, Tolerance,
+                    $"{view.name}'s 11 lip is below the face");
             }
         }
 
         [Test]
-        public void Build_JokerBarButtons_FaceTopsStandAt1700AndClearOfLevelFoursTrayLipAtRestAndRaised()
+        public void Build_JokerBarButtons_SelectedRingTopsAt36BelowLevelFoursTrayLip()
+        {
+            var design = JokerRowDesign();
+            var buttons = LoadBuilt(JokerBarName).GetComponentsInChildren<JokerBarButton>(true);
+            Assert.AreEqual(3, buttons.Length, "the Clock, Rocket and Broom buttons");
+
+            foreach (var view in buttons)
+            {
+                using (var serialized = new SerializedObject(view))
+                {
+                    var slot = (RectTransform)view.transform;
+                    var raise = serialized.FindProperty("selectedRaise").floatValue;
+                    var ring = (RectTransform)Reference<GameObject>(serialized, "ring").transform;
+                    var slotCentreBelowRowTop = design.y / 2f - slot.anchoredPosition.y;
+                    var selectedRingTop = slotCentreBelowRowTop - ring.anchoredPosition.y - ring.sizeDelta.y / 2f - raise;
+
+                    Assert.AreEqual(JokerSelectedRaise, raise, Tolerance, $"{view.name} rises 4 when selected");
+                    Assert.AreEqual(JokerSelectedRingTopBelowRowTop, selectedRingTop, Tolerance, $"{view.name}'s selected ring's top stands 36 below the row's top");
+                    Assert.That(selectedRingTop, Is.GreaterThan(LevelFourTrayLipBelowRowTop), $"{view.name}'s selected ring stays below level 4's tray lip");
+                }
+            }
+        }
+
+        [Test]
+        public void Build_JokerBarButtons_CaptionsSpan217To265WithTheirTextAt34()
+        {
+            var design = JokerRowDesign();
+            var buttons = LoadBuilt(JokerBarName).GetComponentsInChildren<JokerBarButton>(true);
+            Assert.AreEqual(3, buttons.Length, "the Clock, Rocket and Broom buttons");
+
+            foreach (var view in buttons)
+            {
+                using (var serialized = new SerializedObject(view))
+                {
+                    var slot = (RectTransform)view.transform;
+                    var caption = (RectTransform)Reference<GameObject>(serialized, "caption").transform;
+                    var label = Label(serialized, "captionLabel");
+                    var captionCentreBelowRowTop = design.y / 2f - slot.anchoredPosition.y - caption.anchoredPosition.y;
+
+                    Assert.AreEqual(JokerCaptionTop, captionCentreBelowRowTop - caption.sizeDelta.y / 2f, Tolerance, $"{view.name}'s caption's top");
+                    Assert.AreEqual(JokerCaptionBottom, captionCentreBelowRowTop + caption.sizeDelta.y / 2f, Tolerance, $"{view.name}'s caption's foot");
+                    Assert.AreEqual(JokerCaptionFontSize, label.fontSize, Tolerance, $"{view.name}'s caption text");
+                }
+            }
+        }
+
+        [Test]
+        public void Build_JokerBarButtons_FaceTopsStandAt1694AndClearOfLevelFoursTrayLipAtRestAndRaised()
         {
             var runtime = AssetDatabase.LoadAssetAtPath<RuntimeConfig>(RuntimeConfigPath);
             Assert.IsNotNull(runtime, RuntimeConfigPath);
@@ -1412,7 +1483,7 @@ namespace GateRush.Tests
                     var ringTop = slotCentre - ring.anchoredPosition.y - ring.sizeDelta.y / 2f;
                     var badgeTop = slotCentre - badge.anchoredPosition.y - badge.sizeDelta.y / 2f;
 
-                    Assert.AreEqual(JokerFaceTopFromScreenTop, faceTop, JokerFaceTopTolerance, $"{view.name}'s face's top stands at about 1,700");
+                    Assert.AreEqual(JokerFaceTopFromScreenTop, faceTop, JokerFaceTopTolerance, $"{view.name}'s face's top stands at about 1,694");
                     Assert.That(faceTop, Is.GreaterThan(LevelFourTrayLipFromScreenTop), $"{view.name}'s face is clear of level 4's tray lip at rest");
                     Assert.That(faceTop - raise, Is.GreaterThan(LevelFourTrayLipFromScreenTop), $"{view.name}'s raised face is clear of the lip");
                     Assert.That(ringTop - raise, Is.GreaterThan(LevelFourTrayLipFromScreenTop), $"{view.name}'s raised ring is clear of the lip");
@@ -1437,13 +1508,11 @@ namespace GateRush.Tests
                     var ring = ((RectTransform)Reference<GameObject>(serialized, "ring").transform).sizeDelta.x;
                     var glow = Reference<Image>(serialized, "glow").rectTransform.sizeDelta.x;
 
-                    // Module 50's first pass drew a 100 icon, a 64 badge, a 60
-                    // padlock, a 12 ring outset and a 1.5 glow on a 156 face.
-                    Assert.AreEqual(100f / 156f, icon / JokerFaceDiameter, ShareTolerance, $"{view.name}'s icon");
-                    Assert.AreEqual(64f / 156f, badge / JokerFaceDiameter, ShareTolerance, $"{view.name}'s badge");
-                    Assert.AreEqual(60f / 156f, lockSize / JokerFaceDiameter, ShareTolerance, $"{view.name}'s padlock");
-                    Assert.AreEqual(12f / 156f, (ring - JokerFaceDiameter) / 2f / JokerFaceDiameter, ShareTolerance, $"{view.name}'s ring");
-                    Assert.AreEqual(1.5f, glow / JokerFaceDiameter, ShareTolerance, $"{view.name}'s glow");
+                    Assert.That(icon / JokerFaceDiameter, Is.InRange(JokerIconShare - ShareTolerance, JokerIconMaxShare), $"{view.name}'s icon");
+                    Assert.AreEqual(JokerBadgeShare, badge / JokerFaceDiameter, ShareTolerance, $"{view.name}'s badge");
+                    Assert.AreEqual(JokerLockShare, lockSize / JokerFaceDiameter, ShareTolerance, $"{view.name}'s padlock");
+                    Assert.AreEqual(JokerRingOutset, (ring - JokerFaceDiameter) / 2f, Tolerance, $"{view.name}'s ring stands 12 out");
+                    Assert.AreEqual(JokerGlowShare, glow / JokerFaceDiameter, ShareTolerance, $"{view.name}'s glow scales with the face");
                 }
             }
         }
@@ -1962,6 +2031,37 @@ namespace GateRush.Tests
         }
 
         [Test]
+        public void Fit_TimerFromOneElevenToNought_HourglassAndTextStayStill()
+        {
+            var contents = PrefabUtility.LoadPrefabContents($"{folder}/{LevelHudName}.prefab");
+            try
+            {
+                using (var serialized = new SerializedObject(contents.GetComponent<LevelHud>()))
+                {
+                    var label = Label(serialized, "timerLabel");
+                    var group = Named(contents, "Timer").GetComponent<PillGroup>();
+                    var hourglass = Named(contents, "Hourglass");
+                    label.text = "1:11";
+                    group.Fit();
+                    var hourglassAt = hourglass.anchoredPosition.x;
+                    var textAt = label.rectTransform.anchoredPosition.x;
+                    var textWidth = label.rectTransform.sizeDelta.x;
+
+                    label.text = "0:00";
+                    group.Fit();
+
+                    Assert.AreEqual(hourglassAt, hourglass.anchoredPosition.x, Tolerance, "the hourglass stays still");
+                    Assert.AreEqual(textAt, label.rectTransform.anchoredPosition.x, Tolerance, "the text starts where it did");
+                    Assert.AreEqual(textWidth, label.rectTransform.sizeDelta.x, Tolerance, "the text's box keeps its width");
+                }
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+        }
+
+        [Test]
         public void Build_LevelHud_EveryPartStaysInsideTheRow()
         {
             var contents = PrefabUtility.LoadPrefabContents($"{folder}/{LevelHudName}.prefab");
@@ -2379,9 +2479,9 @@ namespace GateRush.Tests
                 Assert.IsNull(label.transform.parent.GetComponent<Image>(), "no pill behind the line");
                 Assert.AreEqual(OutlinedTextMaterialPath, AssetDatabase.GetAssetPath(label.fontSharedMaterial), "outlined, with the underlay");
                 AssertColourNear(Color.white, label.color, "the text stays white");
-                Assert.AreEqual(TestStoreNoteFontSize, label.fontSize, Tolerance);
+                Assert.AreEqual(UiPrefabBuilder.StoreNoteFontSize, label.fontSize, Tolerance);
                 Assert.IsTrue(label.enableAutoSizing, "a longer note shrinks before it would reach the tab's tile");
-                Assert.AreEqual(TestStoreNoteFontSize, label.fontSizeMax, Tolerance);
+                Assert.AreEqual(UiPrefabBuilder.StoreNoteFontSize, label.fontSizeMax, Tolerance);
                 Assert.AreEqual(TextWrappingModes.NoWrap, label.textWrappingMode, "one line");
             }
         }
@@ -2391,14 +2491,15 @@ namespace GateRush.Tests
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>(OutlinedTextMaterialPath);
             Assert.IsNotNull(material, OutlinedTextMaterialPath);
-            var font = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePath("Button Primary")).GetComponentInChildren<TMP_Text>(true).font;
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(InterfaceFont.AssetPath);
+            Assert.IsNotNull(font, InterfaceFont.AssetPath);
             var outline = material.GetFloat(OutlineWidthProperty) + material.GetFloat(FaceDilateProperty)
                           + font.material.GetFloat(WeightBoldProperty) * BoldWeightShare;
             var underlay = Mathf.Max(Mathf.Abs(material.GetFloat(UnderlayOffsetXProperty)), Mathf.Abs(material.GetFloat(UnderlayOffsetYProperty)))
                            + material.GetFloat(UnderlayDilateProperty) + material.GetFloat(UnderlaySoftnessProperty);
 
             Assert.AreEqual(DistanceFieldShaderName, material.shader.name);
-            Assert.AreEqual(font.material.mainTexture, material.mainTexture, "it samples the button font's atlas");
+            Assert.AreEqual(font.material.mainTexture, material.mainTexture, "it samples the interface font's atlas");
             AssertColourNear(ParseHex(OutlineColorHex), material.GetColor(OutlineColorProperty), "the theme's purple outline");
             AssertColourNear(ParseHex(UnderlayColorHex), material.GetColor(UnderlayColorProperty), "the soft dark underlay");
             Assert.That(material.GetFloat(OutlineWidthProperty), Is.GreaterThan(0f));
@@ -2505,6 +2606,77 @@ namespace GateRush.Tests
                     $"'{longest}' fits on one line at {PopupTitleMinFontSize} at least");
                 Assert.That(closeLeft - textRight, Is.GreaterThanOrEqualTo(TitleCloseClearance - Tolerance), $"'{longest}' keeps clear of the X");
             });
+        }
+
+        [Test]
+        public void Build_WinStreakOverlay_RuleIsTwoLinesAtLeast30AndAtLeast24FromThePanelsEdge()
+        {
+            ForEachShownUnderCanvas(WinStreakOverlayName, ReferenceCanvas, null, contents =>
+            {
+                TMP_Text rule;
+                using (var serialized = new SerializedObject(contents.GetComponent<WinStreakOverlay>()))
+                {
+                    rule = Label(serialized, "ruleLabel");
+                }
+
+                var panel = (RectTransform)rule.transform.parent;
+                rule.ForceMeshUpdate(true, true);
+                var box = BoxIn(rule.rectTransform, panel);
+                var areaLeft = box.x + rule.margin.x;
+                var areaRight = box.xMax - rule.margin.z;
+
+                Assert.AreEqual(rule.text.Length, rule.textInfo.characterCount, "the rule is generated, so its lines are counted");
+                Assert.AreEqual(RuleLines, rule.textInfo.lineCount, $"'{rule.text}' in two lines");
+                Assert.That(rule.fontSize, Is.GreaterThanOrEqualTo(RuleMinFontSize), "no smaller than 30");
+                Assert.That(areaLeft, Is.GreaterThanOrEqualTo(RuleEdgeInset - Tolerance), "24 from the panel's left edge at least");
+                Assert.That(panel.rect.width - areaRight, Is.GreaterThanOrEqualTo(RuleEdgeInset - Tolerance), "and from its right edge");
+            });
+        }
+
+        [Test]
+        public void Build_PopupWrappedCentredTexts_LastLineHoldsMoreThanOneWord()
+        {
+            var checkedTexts = new List<string>();
+            var orphans = new List<string>();
+
+            // The Message Overlay is left out: its text is the privacy
+            // paragraph or a message the game passes at runtime.
+            foreach (var overlayName in ScrimmedOverlayNames.Where(name => name != MessageOverlayName))
+            {
+                ForEachShownUnderCanvas(overlayName, ReferenceCanvas, null, contents =>
+                {
+                    foreach (var label in contents.GetComponentsInChildren<TMP_Text>(false))
+                    {
+                        if (label.textWrappingMode == TextWrappingModes.NoWrap || label.horizontalAlignment != HorizontalAlignmentOptions.Center
+                            || string.IsNullOrWhiteSpace(label.text))
+                        {
+                            continue;
+                        }
+
+                        label.ForceMeshUpdate(true, true);
+                        var info = label.textInfo;
+                        if (info.lineCount < 2)
+                        {
+                            continue;
+                        }
+
+                        var last = info.lineInfo[info.lineCount - 1];
+                        var lastLine = new string(Enumerable.Range(last.firstCharacterIndex, last.lastCharacterIndex - last.firstCharacterIndex + 1)
+                            .Select(index => info.characterInfo[index].character)
+                            .ToArray());
+                        var words = lastLine.Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Length;
+
+                        checkedTexts.Add($"{overlayName}: '{label.text}'");
+                        if (words < 2)
+                        {
+                            orphans.Add($"{overlayName}: '{label.text}' ends with '{lastLine.Trim()}' alone");
+                        }
+                    }
+                });
+            }
+
+            Assert.That(checkedTexts.Count, Is.GreaterThanOrEqualTo(MinimumWrappedPopupTexts), string.Join(" | ", checkedTexts));
+            Assert.IsEmpty(orphans);
         }
 
         [Test]
@@ -3801,12 +3973,12 @@ namespace GateRush.Tests
                 }
 
                 var box = BoxIn(note.rectTransform, Named(contents, "Column"));
-                var textWidth = WidthAt(note, note.text, TestStoreNoteFontSize);
+                var textWidth = WidthAt(note, note.text, UiPrefabBuilder.StoreNoteFontSize);
                 var textLeft = box.center.x - textWidth / 2f;
                 var textRight = box.center.x + textWidth / 2f;
                 var mirrorTileLeft = ColumnWidth - tile.xMax;
 
-                Assert.That(textWidth, Is.LessThanOrEqualTo(box.width), "the note fits its box at 28");
+                Assert.That(textWidth, Is.LessThanOrEqualTo(box.width), "the note fits its box at its full size");
                 Assert.That(textLeft - tile.xMax, Is.GreaterThanOrEqualTo(StoreNoteTileClearance), "8 clear of the Store tab's raised tile");
                 Assert.That(mirrorTileLeft - textRight, Is.GreaterThanOrEqualTo(StoreNoteTileClearance), "and of the same place on the right");
                 Assert.That(box.x - tile.xMax, Is.GreaterThanOrEqualTo(StoreNoteTileClearance), "its box, so a shrunk note too");

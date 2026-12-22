@@ -104,7 +104,7 @@ namespace GateRush.Tests
         public void SentenceHeight_ProjectConfig_HoldsItsLinesAtTheLargestSize()
         {
             var face = config.IntroFont.faceInfo;
-            var line = face.lineHeight / face.pointSize * config.IntroSentenceFontSize;
+            var line = face.lineHeight * face.scale / face.pointSize * config.IntroSentenceFontSize;
 
             var height = IntroductionCard.SentenceHeight(config, config.IntroFont);
 

@@ -45,7 +45,7 @@ a file that starts needing Unity fails loudly in CI instead of vanishing.
 
 ## Files left out
 
-160 of the 215 files in `Assets/Tests` cannot build without Unity: each
+161 of the 216 files in `Assets/Tests` cannot build without Unity: each
 references `UnityEngine`/`UnityEditor` directly, or tests an assembly that
 does (`GateRush.Runtime`, `GateRush.Serialization`, `GateRush.Editor`,
 `GateRush.UI`, `GateRush.UI.Editor`, `GateRush.Capture.Editor`). `GateRush.Serialization` alone would
@@ -117,6 +117,7 @@ against an imitation. They keep running there.
 | `HandMadePrefabSettingsTests.cs` | tests GateRush.UI, GateRush.UI.Editor (references UnityEngine); uses TMPro, UnityEditor, UnityEngine, UnityEngine.UI |
 | `HomeTextsTests.cs` | tests GateRush.UI (references UnityEngine); uses UnityEditor, UnityEngine |
 | `InterfaceArtImportRulesTests.cs` | tests GateRush.UI.Editor (references UnityEngine); uses UnityEditor, UnityEngine |
+| `InterfaceFontTests.cs` | tests GateRush.UI.Editor, GateRush.Runtime (references UnityEngine); uses TMPro, UnityEditor, UnityEngine |
 | `IntroductionCardTests.cs` | tests GateRush.Runtime (references UnityEngine); uses TMPro, UnityEditor, UnityEngine, UnityEngine.UI |
 | `JokerButtonsTests.cs` | tests GateRush.Runtime (references UnityEngine) |
 | `JokerIconsTests.cs` | tests GateRush.Runtime (references UnityEngine); uses UnityEditor, UnityEngine |

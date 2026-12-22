@@ -39,6 +39,7 @@ namespace GateRush.Tests
             "Assets/ThirdParty/Kenney/UIPack/License.txt",
             "Assets/ThirdParty/Fonts/Fredoka/OFL.txt",
             "Assets/ThirdParty/Fonts/Nunito/OFL.txt",
+            "Assets/ThirdParty/Fonts/TitanOne/OFL.txt",
         };
 
         // The deleted files and Lilita One's old paths, built once per fixture.
