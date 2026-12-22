@@ -28,8 +28,16 @@ namespace GateRush.Capture.Editor
             AddIfAny("Home and Settings for a new player", HomeAndSettings, Shots.HomeNewPlayer, Shots.Settings, Shots.Privacy, Shots.Levels);
             AddIfAny("Lives, Win Streak and Profile", LivesStreakAndProfile, Shots.LivesFull, Shots.WinStreak, Shots.Profile, Shots.NameRefused);
             AddIfAny("the Store", Store, Shots.StoreTop, Shots.StoreEnd);
-            AddIfAny("the Leaderboard", Leaderboard, Shots.LeaderboardPlayer, Shots.LeaderboardTop);
+            AddIfAny("the Leaderboard", Leaderboard, Shots.LeaderboardTop, Shots.LeaderboardPlayer);
             AddIfAny("Home mid-campaign", () => HomeOnly(seeds.MidCampaign, Shots.HomeMidCampaign), Shots.HomeMidCampaign);
+            AddIfAny(
+                "Home with every streak marker collected",
+                () => HomeOnly(seeds.StreakAllCollected, Shots.HomeStreakAllCollected),
+                Shots.HomeStreakAllCollected);
+            AddIfAny(
+                "Home with the streak past the last marker",
+                () => HomeOnly(seeds.StreakPastLast, Shots.HomeStreakPastLast),
+                Shots.HomeStreakPastLast);
             foreach (var start in list.PaintingLevels)
             {
                 var level = start;
@@ -171,12 +179,12 @@ namespace GateRush.Capture.Editor
             yield return Until("the Leaderboard's rows", () => rows.childCount > 0);
             yield return Frames(choices.SettleFrames);
 
-            // The page scrolls to the player's row by itself.
-            yield return Shot(Shots.LeaderboardPlayer);
-
-            parts.FrontEnd<ScrollRect>(FrontEndPaths.LeaderboardScroll).verticalNormalizedPosition = ScrollTop;
-            yield return Frames(choices.SettleFrames);
+            // The list opens at its top; the player's own row is fixed under it.
             yield return Shot(Shots.LeaderboardTop);
+
+            parts.FrontEnd<ScrollRect>(FrontEndPaths.LeaderboardScroll).verticalNormalizedPosition = ScrollBottom;
+            yield return Frames(choices.SettleFrames);
+            yield return Shot(Shots.LeaderboardPlayer);
         }
 
         private IEnumerator HomeOnly(CaptureSeed seed, string shot)
