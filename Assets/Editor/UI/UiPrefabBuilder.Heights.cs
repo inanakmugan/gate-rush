@@ -32,12 +32,18 @@ namespace GateRush.UI.Editor
         /// </summary>
         public static readonly float PodiumTuck = PodiumFootTuck();
 
-        /// <summary>The heights the main button is drawn at, each its face and lip: Play, the hand-made Button Primary, a result or a sheet button, a gold card's price and the lives card's.</summary>
+        /// <summary>The heights the main button is drawn at, each its face and lip: Play, the hand-made Button Primary, a popup's button, a gold card's price and the lives card's.</summary>
         public static IReadOnlyList<int> MainButtonHeights => Whole(
-            PlayHeight, HandMadePrefabSettings.ButtonHeight, ResultButtonHeight, SheetButtonHeight, CardButtonHeight, LivesButtonHeight);
+            PlayHeight, HandMadePrefabSettings.ButtonHeight, PopupButtonHeight, CardButtonHeight, LivesButtonHeight);
 
-        /// <summary>The heights the secondary button is drawn at: the hand-made Button Secondary, and a result or a sheet button.</summary>
-        public static IReadOnlyList<int> SecondaryButtonHeights => Whole(HandMadePrefabSettings.ButtonHeight, ResultButtonHeight, SheetButtonHeight);
+        /// <summary>The heights the secondary button is drawn at: the hand-made Button Secondary, and a popup's button.</summary>
+        public static IReadOnlyList<int> SecondaryButtonHeights => Whole(HandMadePrefabSettings.ButtonHeight, PopupButtonHeight);
+
+        /// <summary>The red destructive button's one height: the confirmation's Leave or Restart.</summary>
+        public static int RedButtonHeight => Whole(PopupRedButtonHeight)[0];
+
+        /// <summary>The level button's one height: the hand-made Level Button's side.</summary>
+        public static int LevelButtonHeight => Whole(HandMadePrefabSettings.LevelButtonSize)[0];
 
         /// <summary>
         /// The heights the card is drawn at, each its face and lip without
@@ -94,9 +100,9 @@ namespace GateRush.UI.Editor
         }
 
         /// <summary>
-        /// Gives every main button and every sized theme surface under
-        /// <paramref name="root"/> the sprite baked for the height it is
-        /// drawn at (<see cref="FitThemeSprite"/> for the surfaces), keeping
+        /// Gives every main button, its disabled look included, and every
+        /// sized theme surface under <paramref name="root"/> the sprite baked
+        /// for the height it is drawn at (<see cref="FitThemeSprite"/> for the surfaces), keeping
         /// each change to a nested instance as its override. A resized nested
         /// Button Primary or Button Secondary takes its new height's sprite
         /// here, after the build has placed it.
@@ -105,6 +111,7 @@ namespace GateRush.UI.Editor
         private static void FitBakedFaces(GameObject root, Sources sources)
         {
             var mainButtons = new HashSet<Sprite>(sources.Themes.MainButtons.Select(sized => sized.Sprite));
+            var disabledButtons = new HashSet<Sprite>(sources.Themes.DisabledMainButtons.Select(sized => sized.Sprite));
             foreach (var image in root.GetComponentsInChildren<Image>(true))
             {
                 if (image.sprite == null || !mainButtons.Contains(image.sprite))
@@ -112,11 +119,26 @@ namespace GateRush.UI.Editor
                     continue;
                 }
 
-                var sprite = sources.Themes.MainButtonOf(DrawnHeight(image));
+                var height = DrawnHeight(image);
+                var sprite = sources.Themes.MainButtonOf(height);
                 if (image.sprite != sprite)
                 {
                     image.sprite = sprite;
                     RecordIfNested(image);
+                }
+
+                // Its disabled look, where it has one, is baked for the same height.
+                var button = image.GetComponent<Button>();
+                if (button != null && disabledButtons.Contains(button.spriteState.disabledSprite))
+                {
+                    var disabled = sources.Themes.DisabledMainButtonOf(height);
+                    if (button.spriteState.disabledSprite != disabled)
+                    {
+                        var states = button.spriteState;
+                        states.disabledSprite = disabled;
+                        button.spriteState = states;
+                        RecordIfNested(button);
+                    }
                 }
             }
 

@@ -233,8 +233,9 @@ namespace GateRush.UI.Editor
 
         /// <summary>
         /// A Button Round under <paramref name="parent"/>, named
-        /// <paramref name="name"/>, wearing the theme's square icon button
-        /// (Module 50) with its own icon showing <paramref name="icon"/> at
+        /// <paramref name="name"/>: its face is the theme's square icon button,
+        /// which Apply Hand-Made Prefab Settings gives Button Round itself
+        /// (Module 50). Its own icon shows <paramref name="icon"/> at
         /// <paramref name="iconSize"/>, centred <paramref name="iconCentre"/>
         /// from the button's centre: overrides of this instance only, so
         /// Button Round's file stays unwritten. The caller places it, its rect
@@ -248,7 +249,6 @@ namespace GateRush.UI.Editor
             var button = Nest(sources.ButtonRound, parent);
             button.name = name;
             Record(button.gameObject);
-            WearThemeSurface(Single<Button>(button.gameObject, ButtonRoundName), sources, ThemeSurface.IconButton);
             SetRoundIcon(button, icon);
 
             var glyph = (RectTransform)button.Find(ButtonRoundIconName);

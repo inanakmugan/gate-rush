@@ -22,13 +22,7 @@ namespace GateRush.UI.Editor
 
         // Module 45 (D77): the owner's generated interface art. Every sprite
         // here is drawn in its own colours, so it is drawn white and never
-        // tinted; the sliced ones take their borders from
-        // InterfaceArtImportRules.
-        private const string PanelSpritePath = "Assets/Art/Sprites/UI/panel.png";
-        private const string PillSpritePath = "Assets/Art/Sprites/UI/pill.png";
-        private const string RibbonSpritePath = "Assets/Art/Sprites/UI/ribbon.png";
-        private const string BarTrackSpritePath = "Assets/Art/Sprites/UI/bar_track.png";
-        private const string RedButtonSpritePath = "Assets/Art/Sprites/UI/button_rect_red.png";
+        // tinted.
         private const string CoinSpritePath = "Assets/Art/Sprites/UI/coin.png";
         private const string CoinStackSpritePath = "Assets/Art/Sprites/UI/coins.png";
         private const string HeartSpritePath = "Assets/Art/Sprites/UI/heart.png";
@@ -39,17 +33,11 @@ namespace GateRush.UI.Editor
         private const string SilverMedalSpritePath = "Assets/Art/Sprites/UI/medal_silver.png";
         private const string BronzeMedalSpritePath = "Assets/Art/Sprites/UI/medal_bronze.png";
         private const string RingSelectSpritePath = "Assets/Art/Sprites/UI/ring_select.png";
-        private const string MarkerBaseSpritePath = "Assets/Art/Sprites/UI/button_round_blue.png";
 
         // The tabs' icons (Module 50).
         private const string StoreTabSpritePath = "Assets/Art/Sprites/UI/shop.png";
         private const string HomeTabSpritePath = "Assets/Art/Sprites/UI/home.png";
         private const string RanksTabSpritePath = "Assets/Art/Sprites/UI/trophy.png";
-
-        // The game's own white rounded rectangle (D46), sliced: the plain
-        // shape behind a tinted highlight, ring or selection, which
-        // none of the outlined pieces can be.
-        private const string PlainSpritePath = "Assets/Art/Generated/RoundedRect.png";
 
         // The game's own round glow (Gate Rush > Art > Generate Art), white, opaque
         // in its middle and clear at its rim: behind a marked joker button.
@@ -61,13 +49,9 @@ namespace GateRush.UI.Editor
         private const string RestartSpritePath = "Assets/Art/Generated/Restart.png";
 
         // The white Kenney glyphs that stay on the new buttons (Module 45):
-        // the sound looks, the phone and its cross, the marker's check, and
-        // the HUD's and the result panel's Menu (home).
-        private const string SoundOnSpritePath = "Assets/ThirdParty/Kenney/GameIcons/audioOn.png";
-        private const string SoundOffSpritePath = "Assets/ThirdParty/Kenney/GameIcons/audioOff.png";
+        // the marker's check, and the HUD's and the result panel's Menu
+        // (home). Settings' tiles wear the Theme Config's own glyphs.
         private const string CheckSpritePath = "Assets/ThirdParty/Kenney/UIPack/Green/icon_checkmark.png";
-        private const string PhoneSpritePath = "Assets/ThirdParty/Kenney/GameIcons/phone.png";
-        private const string CrossSpritePath = "Assets/ThirdParty/Kenney/GameIcons/cross.png";
         private const string HomeSpritePath = "Assets/ThirdParty/Kenney/GameIcons/home.png";
 
         // The plus on the top bar's green discs.
@@ -82,30 +66,15 @@ namespace GateRush.UI.Editor
 
             /// <summary>The outlined text material, written by <see cref="WriteOutlinedText"/> once every input has loaded.</summary>
             public Material OutlinedText { get; private set; }
-            /// <summary>The light pop-up panel, 9-sliced: overlays, cards, rows, the streak bar and its marker discs.</summary>
-            public Sprite Panel { get; private set; }
-
-            /// <summary>The dark counter, 9-sliced: the HUD's timer, gold and lives.</summary>
-            public Sprite Pill { get; private set; }
-
-            /// <summary>The game's own white rounded rectangle, 9-sliced: every tinted plain shape.</summary>
-            public Sprite Plain { get; private set; }
 
             /// <summary>The game's own round glow, white, clear at its rim: a marked joker's glow (Module 43).</summary>
             public Sprite RoundGlow { get; private set; }
 
-            public Sprite Ribbon { get; private set; }
-            public Sprite BarTrack { get; private set; }
-
-            public Sprite SoundOn { get; private set; }
-            public Sprite SoundOff { get; private set; }
             public Sprite Heart { get; private set; }
             public Sprite Coin { get; private set; }
             public Sprite CoinStack { get; private set; }
             public Sprite Fire { get; private set; }
             public Sprite Check { get; private set; }
-            public Sprite Phone { get; private set; }
-            public Sprite Cross { get; private set; }
             public Sprite GoldMedal { get; private set; }
             public Sprite SilverMedal { get; private set; }
             public Sprite BronzeMedal { get; private set; }
@@ -113,18 +82,12 @@ namespace GateRush.UI.Editor
             /// <summary>The gold ring over the chosen avatar's disc, drawn in its own colours.</summary>
             public Sprite RingSelect { get; private set; }
 
-            /// <summary>The round base of every streak marker: the theme's blue round button.</summary>
-            public Sprite MarkerBase { get; private set; }
-
             public Sprite Home { get; private set; }
 
             /// <summary>The HUD's Restart glyph, the game's own round arrow (Module 50).</summary>
             public Sprite Restart { get; private set; }
 
             public Sprite Hourglass { get; private set; }
-
-            /// <summary>The red face of the confirmation's Lose a life, 9-sliced.</summary>
-            public Sprite RedButton { get; private set; }
 
             /// <summary>
             /// The theme a prefab is saved in (Module 50): the first. Each
@@ -215,30 +178,19 @@ namespace GateRush.UI.Editor
                     Layer = layer,
                     Font = font,
                     Config = config,
-                    Panel = LoadSlicedSprite(PanelSpritePath),
-                    Pill = LoadSlicedSprite(PillSpritePath),
-                    Plain = LoadSlicedSprite(PlainSpritePath),
                     RoundGlow = LoadSprite(RoundGlowSpritePath),
-                    Ribbon = LoadSlicedSprite(RibbonSpritePath),
-                    BarTrack = LoadSlicedSprite(BarTrackSpritePath),
-                    SoundOn = LoadSprite(SoundOnSpritePath),
-                    SoundOff = LoadSprite(SoundOffSpritePath),
                     Heart = LoadSprite(HeartSpritePath),
                     Coin = LoadSprite(CoinSpritePath),
                     CoinStack = LoadSprite(CoinStackSpritePath),
                     Fire = LoadSprite(FireSpritePath),
                     Check = LoadSprite(CheckSpritePath),
-                    Phone = LoadSprite(PhoneSpritePath),
-                    Cross = LoadSprite(CrossSpritePath),
                     GoldMedal = LoadSprite(GoldMedalSpritePath),
                     SilverMedal = LoadSprite(SilverMedalSpritePath),
                     BronzeMedal = LoadSprite(BronzeMedalSpritePath),
                     RingSelect = LoadSprite(RingSelectSpritePath),
-                    MarkerBase = LoadSprite(MarkerBaseSpritePath),
                     Home = LoadSprite(HomeSpritePath),
                     Restart = LoadSprite(RestartSpritePath),
                     Hourglass = LoadSprite(HourglassSpritePath),
-                    RedButton = LoadSlicedSprite(RedButtonSpritePath),
                     Lock = LoadSprite(LockSpritePath),
                     JokerIcons = LoadJokerIcons(),
                     AvatarCatalog = LoadAvatarCatalog(),
@@ -266,6 +218,9 @@ namespace GateRush.UI.Editor
                 RequireSliced(themes.GoldFill, "the Theme Config's Gold Fill");
                 RequireSliced(themes.HighlightRow, "the Theme Config's Highlight Row");
                 RequireSliced(themes.LightPanel, "the Theme Config's Light Panel");
+                RequireSliced(themes.RedButton, "the Theme Config's Red Button");
+                RequireSliced(themes.SwitchOnTrack, "the Theme Config's Switch On Track");
+                RequireSliced(themes.SwitchOffTrack, "the Theme Config's Switch Off Track");
                 RequireUsableTints(
                     sources.ButtonClose, sources.ButtonPrimary, sources.ButtonRound, sources.ButtonSecondary, sources.LevelButton.gameObject);
                 RequireHandMadePresses(

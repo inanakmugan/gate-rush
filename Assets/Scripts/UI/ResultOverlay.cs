@@ -9,23 +9,28 @@ using UnityEngine.UI;
 namespace GateRush.UI
 {
     /// <summary>
-    /// The result panel over a level (Module 41): the title, the gold a
-    /// campaign win paid beside the coin, the closing message after the last
-    /// campaign level, and the buttons the <see cref="LevelResult"/> offers —
-    /// Next (green), Restart (blue after a free-play win, green after a
-    /// loss) and Menu (round, home icon). After a loss the middle shows a
-    /// large hourglass and, when the loss cost a life, a heart with "-1"
-    /// under it (the Module 45 follow-up). It has no close button: the
-    /// buttons are the way out, and Back does nothing here.
+    /// The result panel over a level (Module 41, Module 50): the title on the
+    /// popup's body, and in its light panel the gold a campaign win paid,
+    /// under the coin and its rays, the closing message after the last
+    /// campaign level, the trophy after a win with neither, and after a loss a
+    /// large hourglass with, when the loss cost a life, a heart with "-1"
+    /// beside it in the same row and "You lost a life" under them. Under the
+    /// panel, the buttons the <see cref="LevelResult"/> offers: Next (green),
+    /// Restart (the theme's secondary after a free-play win, green after a
+    /// loss) and the small home button, or the wide green Home alone when
+    /// nothing else is offered. It has no close button: the buttons are the
+    /// way out, and Back does nothing here.
     /// </summary>
     /// <remarks>
     /// <para>It holds no rules: which buttons show is the bootstrap's,
     /// decided in the result it is given.</para>
-    /// <para><b>Size.</b> The panel takes the size the UI builder wrote for
-    /// the result's <see cref="ResultPanelShape"/> (the UI polish pass): the
-    /// middle sits the same gap under the title and over the buttons, and a
-    /// win with nothing in its middle has a short panel wide enough for all
-    /// three buttons.</para>
+    /// <para><b>Size.</b> The popup's body and panel are laid out from what
+    /// shows: a hidden part takes no room, so the panel is as tall as its
+    /// content and what shows stays centred in it. The buttons stand in two
+    /// rows: Next in the first, the Restarts in the second. The home button
+    /// sits beside Restart when a Restart shows, and beside Next otherwise;
+    /// Next is as wide as the panel when it stands alone and narrower when the
+    /// home button is beside it. A row with nothing in it is hidden.</para>
     /// <para><b>Open and closed.</b> It opens and closes with every overlay's
     /// motion (<see cref="OverlayMotion"/>, Module 47): <see cref="Show"/> pops
     /// it in, <see cref="Hide"/> closes it with the short reverse, taking no
@@ -38,60 +43,71 @@ namespace GateRush.UI
         [Tooltip("On the overlay's root: its shared open and close (Module 47).")]
         [SerializeField] private OverlayMotion motion;
 
-        [Tooltip("The grey panel, sized by the result's shape.")]
-        [SerializeField] private RectTransform panel;
-
         [SerializeField] private TMP_Text titleLabel;
 
-        [Tooltip("The coin and the gold earned: shown after a campaign win that paid.")]
+        [Tooltip("The rays, the coin and the gold earned: shown after a campaign win that paid.")]
         [SerializeField] private GameObject goldRow;
 
         [SerializeField] private TMP_Text goldLabel;
 
-        [Tooltip("The gold row's coin: spins in on a win, and is where a campaign win's coins fly from (Module 47).")]
+        [Tooltip("The large coin: spins in on a win, and is where a campaign win's coins fly from (Module 47).")]
         [SerializeField] private RectTransform goldCoin;
 
         [Tooltip("The closing message: shown after the last campaign level.")]
         [SerializeField] private TMP_Text messageLabel;
 
-        [Tooltip("The large hourglass in the panel's middle: shown after a loss.")]
+        [Tooltip("The trophy: shown after a win with no gold and no closing message, so the panel is never empty.")]
+        [SerializeField] private GameObject trophy;
+
+        [Tooltip("The row of the large hourglass, and the heart beside it: shown after a loss.")]
         [SerializeField] private GameObject lossArt;
 
-        [Tooltip("The heart with '-1' under the hourglass: shown after a loss that cost a life, in the campaign (D57).")]
+        [Tooltip("The heart with '-1', beside the hourglass in its row: shown after a loss that cost a life, in the campaign (D57).")]
         [SerializeField] private GameObject lifeLost;
 
         [Tooltip("The '-1' beside the heart.")]
         [SerializeField] private TMP_Text lifeLostLabel;
 
-        [Tooltip("The green Button Primary: shown when a level follows.")]
+        [Tooltip("The row of 'You lost a life', under the hourglass: shown with the heart.")]
+        [SerializeField] private GameObject lifeLostLine;
+
+        [Tooltip("'You lost a life', under the hourglass and the heart.")]
+        [SerializeField] private TMP_Text lifeLostLineLabel;
+
+        [Tooltip("The first row of buttons: Next, and the home button when no Restart shows.")]
+        [SerializeField] private RectTransform firstRow;
+
+        [Tooltip("The second row of buttons: the Restarts, and the home button beside them.")]
+        [SerializeField] private RectTransform secondRow;
+
+        [Tooltip("The green Next: shown when a level follows.")]
         [SerializeField] private Button nextButton;
 
         [SerializeField] private TMP_Text nextLabel;
 
-        [Tooltip("The blue Button Secondary: Restart after a free-play win.")]
+        [Tooltip("Next's width alone in its row, in canvas units; written by the UI builder.")]
+        [SerializeField] private float nextWideWidth;
+
+        [Tooltip("Next's width with the home button beside it, in canvas units; written by the UI builder.")]
+        [SerializeField] private float nextNarrowWidth;
+
+        [Tooltip("The theme's secondary button: Restart after a free-play win.")]
         [SerializeField] private Button winRestartButton;
 
         [SerializeField] private TMP_Text winRestartLabel;
 
-        [Tooltip("The green Button Primary: Restart after a loss.")]
+        [Tooltip("The green button: Restart after a loss.")]
         [SerializeField] private Button lossRestartButton;
 
         [SerializeField] private TMP_Text lossRestartLabel;
 
-        [Tooltip("The blue Button Round with the home icon: always shown.")]
+        [Tooltip("The small home button: shown beside Next or a Restart, in the row the result's buttons leave it.")]
         [SerializeField] private Button menuButton;
 
-        [Tooltip("The panel's size for a win with the gold row or the closing message, in canvas units; written by the UI builder.")]
-        [SerializeField] private Vector2 rewardPanelSize;
+        [Tooltip("The green Home, as wide as the panel: shown in place of the small home button when it would stand alone, after the campaign's last level.")]
+        [SerializeField] private Button homeButton;
 
-        [Tooltip("The panel's size for a win with nothing in the middle, wide enough for Next, Restart and Menu; written by the UI builder.")]
-        [SerializeField] private Vector2 compactPanelSize;
-
-        [Tooltip("The panel's size for a loss that cost nothing, the hourglass in the middle; written by the UI builder.")]
-        [SerializeField] private Vector2 lossPanelSize;
-
-        [Tooltip("The panel's size for a loss that cost a life, the hourglass and the heart in the middle; written by the UI builder.")]
-        [SerializeField] private Vector2 lifeLostPanelSize;
+        [SerializeField] private TMP_Text homeLabel;
 
         /// <summary>Raised when Next is pressed.</summary>
         public event Action NextRequested;
@@ -99,19 +115,18 @@ namespace GateRush.UI
         /// <summary>Raised when either Restart is pressed.</summary>
         public event Action RestartRequested;
 
-        /// <summary>Raised when Menu is pressed.</summary>
+        /// <summary>Raised when the small home button or the wide Home is pressed.</summary>
         public event Action MenuRequested;
 
         /// <summary>True from <see cref="Show"/> until <see cref="Hide"/> or <see cref="HideNow"/>; false from the start of a close.</summary>
         public bool IsOpen => motion != null && motion.IsOpen;
 
-        /// <summary>The gold row's coin: where a campaign win's coins fly from.</summary>
+        /// <summary>The large coin: where a campaign win's coins fly from.</summary>
         public RectTransform GoldCoin => goldCoin;
 
-        /// <summary>Opens the panel showing <paramref name="result"/>, at its shape's size, with the pop.</summary>
+        /// <summary>Opens the panel showing <paramref name="result"/>, with the pop.</summary>
         public void Show(LevelResult result, UiConfig config)
         {
-            panel.sizeDelta = SizeOf(ResultPanelShapes.ShapeOf(result));
             titleLabel.text = LevelPanelTexts.ResultTitle(result, config);
 
             goldRow.SetActive(result.GoldEarned.HasValue);
@@ -122,17 +137,24 @@ namespace GateRush.UI
 
             messageLabel.text = config.ClosingMessage;
             messageLabel.gameObject.SetActive(result.HasClosingMessage);
+            trophy.SetActive(ResultPanelShapes.ShapeOf(result) == ResultPanelShape.Compact);
 
             lossArt.SetActive(!result.IsWin);
             lifeLostLabel.text = config.LifeLostLabel;
+            lifeLostLineLabel.text = config.LifeLostLine;
             lifeLost.SetActive(result.LostLife);
+            lifeLostLine.SetActive(result.LostLife);
 
             nextLabel.text = config.NextButtonLabel;
+            homeLabel.text = config.ResultHomeLabel;
             winRestartLabel.text = config.RestartButtonLabel;
             lossRestartLabel.text = config.RestartButtonLabel;
+            var showsWinRestart = result.IsWin && result.HasRestart;
+            var showsLossRestart = !result.IsWin && result.HasRestart;
             nextButton.gameObject.SetActive(result.HasNext);
-            winRestartButton.gameObject.SetActive(result.IsWin && result.HasRestart);
-            lossRestartButton.gameObject.SetActive(!result.IsWin && result.HasRestart);
+            winRestartButton.gameObject.SetActive(showsWinRestart);
+            lossRestartButton.gameObject.SetActive(showsLossRestart);
+            PlaceButtons(result.HasNext, showsWinRestart || showsLossRestart);
 
             StopWinPops();
             motion.Open(config);
@@ -159,6 +181,35 @@ namespace GateRush.UI
         {
             StopWinPops();
             motion.ShowAt(false);
+        }
+
+        /// <summary>
+        /// Puts the home button beside the Restart that shows, or beside Next
+        /// when none does; shows the wide Home in its place when neither
+        /// does, so no small button stands alone; gives Next its width for the
+        /// room the home button leaves it, and hides a row with nothing in it.
+        /// </summary>
+        private void PlaceButtons(bool hasNext, bool hasRestart)
+        {
+            var isHomeAlone = !hasNext && !hasRestart;
+            homeButton.gameObject.SetActive(isHomeAlone);
+            menuButton.gameObject.SetActive(!isHomeAlone);
+
+            var homeRow = hasRestart ? secondRow : firstRow;
+            var home = (RectTransform)menuButton.transform;
+            if (home.parent != homeRow)
+            {
+                home.SetParent(homeRow, false);
+            }
+
+            home.SetAsLastSibling();
+
+            var next = (RectTransform)nextButton.transform;
+            var nextWidth = hasRestart ? nextWideWidth : nextNarrowWidth;
+            next.sizeDelta = new Vector2(nextWidth, next.sizeDelta.y);
+
+            firstRow.gameObject.SetActive(hasNext || !hasRestart);
+            secondRow.gameObject.SetActive(hasRestart);
         }
 
         /// <summary>Stops a win's pops and leaves the title and the coin at rest.</summary>
@@ -223,7 +274,7 @@ namespace GateRush.UI
             }
         }
 
-        /// <summary>Adds each unassigned part to <paramref name="missing"/>.</summary>
+        /// <summary>Adds each unassigned part, and each width the builder has not written, to <paramref name="missing"/>.</summary>
         public void AddMissing(List<string> missing)
         {
             UiParts.AddIfMissing(missing, motion, nameof(ResultOverlay), nameof(motion));
@@ -232,15 +283,19 @@ namespace GateRush.UI
                 motion.AddMissing(missing);
             }
 
-            UiParts.AddIfMissing(missing, panel, nameof(ResultOverlay), nameof(panel));
             UiParts.AddIfMissing(missing, titleLabel, nameof(ResultOverlay), nameof(titleLabel));
             UiParts.AddIfMissing(missing, goldRow, nameof(ResultOverlay), nameof(goldRow));
             UiParts.AddIfMissing(missing, goldLabel, nameof(ResultOverlay), nameof(goldLabel));
             UiParts.AddIfMissing(missing, goldCoin, nameof(ResultOverlay), nameof(goldCoin));
             UiParts.AddIfMissing(missing, messageLabel, nameof(ResultOverlay), nameof(messageLabel));
+            UiParts.AddIfMissing(missing, trophy, nameof(ResultOverlay), nameof(trophy));
             UiParts.AddIfMissing(missing, lossArt, nameof(ResultOverlay), nameof(lossArt));
             UiParts.AddIfMissing(missing, lifeLost, nameof(ResultOverlay), nameof(lifeLost));
             UiParts.AddIfMissing(missing, lifeLostLabel, nameof(ResultOverlay), nameof(lifeLostLabel));
+            UiParts.AddIfMissing(missing, lifeLostLine, nameof(ResultOverlay), nameof(lifeLostLine));
+            UiParts.AddIfMissing(missing, lifeLostLineLabel, nameof(ResultOverlay), nameof(lifeLostLineLabel));
+            UiParts.AddIfMissing(missing, firstRow, nameof(ResultOverlay), nameof(firstRow));
+            UiParts.AddIfMissing(missing, secondRow, nameof(ResultOverlay), nameof(secondRow));
             UiParts.AddIfMissing(missing, nextButton, nameof(ResultOverlay), nameof(nextButton));
             UiParts.AddIfMissing(missing, nextLabel, nameof(ResultOverlay), nameof(nextLabel));
             UiParts.AddIfMissing(missing, winRestartButton, nameof(ResultOverlay), nameof(winRestartButton));
@@ -248,36 +303,14 @@ namespace GateRush.UI
             UiParts.AddIfMissing(missing, lossRestartButton, nameof(ResultOverlay), nameof(lossRestartButton));
             UiParts.AddIfMissing(missing, lossRestartLabel, nameof(ResultOverlay), nameof(lossRestartLabel));
             UiParts.AddIfMissing(missing, menuButton, nameof(ResultOverlay), nameof(menuButton));
-            AddIfUnsized(missing, rewardPanelSize, nameof(rewardPanelSize));
-            AddIfUnsized(missing, compactPanelSize, nameof(compactPanelSize));
-            AddIfUnsized(missing, lossPanelSize, nameof(lossPanelSize));
-            AddIfUnsized(missing, lifeLostPanelSize, nameof(lifeLostPanelSize));
-        }
+            UiParts.AddIfMissing(missing, homeButton, nameof(ResultOverlay), nameof(homeButton));
+            UiParts.AddIfMissing(missing, homeLabel, nameof(ResultOverlay), nameof(homeLabel));
 
-        // A size the builder has not written yet: a prefab built before the
-        // sizes existed would otherwise open as an empty panel.
-        private static void AddIfUnsized(List<string> missing, Vector2 size, string field)
-        {
-            if (!(size.x > 0f && size.y > 0f))
+            // A width the builder has not written yet: a prefab built before
+            // the widths existed would otherwise draw Next with no width.
+            if (!(nextWideWidth > 0f && nextNarrowWidth > 0f))
             {
-                missing.Add($"{nameof(ResultOverlay)}.{field}");
-            }
-        }
-
-        private Vector2 SizeOf(ResultPanelShape shape)
-        {
-            switch (shape)
-            {
-                case ResultPanelShape.Reward:
-                    return rewardPanelSize;
-                case ResultPanelShape.Compact:
-                    return compactPanelSize;
-                case ResultPanelShape.Loss:
-                    return lossPanelSize;
-                case ResultPanelShape.LifeLost:
-                    return lifeLostPanelSize;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(shape), shape, "Not a result panel shape.");
+                missing.Add($"{nameof(ResultOverlay)}.{nameof(nextWideWidth)} and {nameof(nextNarrowWidth)}");
             }
         }
 
@@ -287,6 +320,7 @@ namespace GateRush.UI
             UiParts.Listen(winRestartButton, OnRestartClicked);
             UiParts.Listen(lossRestartButton, OnRestartClicked);
             UiParts.Listen(menuButton, OnMenuClicked);
+            UiParts.Listen(homeButton, OnMenuClicked);
         }
 
         private void OnDisable()
@@ -296,6 +330,7 @@ namespace GateRush.UI
             UiParts.Unlisten(winRestartButton, OnRestartClicked);
             UiParts.Unlisten(lossRestartButton, OnRestartClicked);
             UiParts.Unlisten(menuButton, OnMenuClicked);
+            UiParts.Unlisten(homeButton, OnMenuClicked);
         }
 
         private void OnDestroy()

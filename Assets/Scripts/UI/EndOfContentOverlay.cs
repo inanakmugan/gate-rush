@@ -17,7 +17,7 @@ namespace GateRush.UI
         [Tooltip("The red close button in the panel's corner.")]
         [SerializeField] private Button closeButton;
 
-        [Tooltip("'You finished every level!', from the UI Config.")]
+        [Tooltip("'All levels complete!', from the UI Config.")]
         [SerializeField] private TMP_Text titleLabel;
 
         [Tooltip("Plays level 1 in free play (D58); nothing in the save changes.")]

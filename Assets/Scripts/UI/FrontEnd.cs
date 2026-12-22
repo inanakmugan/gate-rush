@@ -406,7 +406,7 @@ namespace GateRush.UI
             store.Show(state, config, appliedTheme);
             settings.Show(state, config);
             profile.Show(state, config, avatarCatalog);
-            levels.Show(state.Levels ?? Array.Empty<LevelEntry>(), config);
+            levels.Show(state.Levels ?? Array.Empty<LevelEntry>(), config, appliedTheme);
             lives.Show(state, config);
             streakBar.Show(state, config, jokerIcons, appliedTheme);
             winStreak.Show(state, config, jokerIcons);

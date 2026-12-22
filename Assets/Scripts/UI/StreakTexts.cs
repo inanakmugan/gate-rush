@@ -87,7 +87,7 @@ namespace GateRush.UI
             return Format(config.RewardHeadlineFormat, latestStreak);
         }
 
-        /// <summary>A line of the Streak Reward overlay: "+1 Rocket" by default.</summary>
+        /// <summary>A Streak Reward prize's name: "+1 Rocket" by default.</summary>
         /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
         public static string Prize(JokerPrize prize, UiConfig config)
         {
@@ -96,15 +96,15 @@ namespace GateRush.UI
         }
 
         /// <summary>
-        /// A line of the Streak Reward overlay for a joker still locked (D76),
-        /// with the level it opens at: "+1 Rocket, opens at Level 10" by
+        /// The line under a Streak Reward prize's name for a joker still
+        /// locked (D76), with the level it opens at: "Opens at Level 10" by
         /// default.
         /// </summary>
         /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
-        public static string LockedPrize(JokerPrize prize, int unlockLevel, UiConfig config)
+        public static string PrizeUnlock(int unlockLevel, UiConfig config)
         {
             Require(config);
-            return Format(config.LockedPrizeFormat, prize.Count, config.JokerName(prize.Joker), unlockLevel);
+            return Format(config.PrizeUnlockFormat, unlockLevel);
         }
 
         private static string Format(string format, params object[] arguments) =>

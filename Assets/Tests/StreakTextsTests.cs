@@ -124,28 +124,27 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void LockedPrize_DefaultFormat_ReadsTheLevelItOpensAt()
+        public void PrizeUnlock_DefaultFormat_ReadsTheLevelItOpensAtAlone()
         {
-            var text = StreakTexts.LockedPrize(new JokerPrize(JokerKind.Rocket, 1), 10, config);
+            var text = StreakTexts.PrizeUnlock(10, config);
 
-            Assert.AreEqual("+1 Rocket, opens at Level 10", text);
+            Assert.AreEqual("Opens at Level 10", text);
         }
 
         [Test]
-        public void LockedPrize_OwnFormatAndName_AreUsed()
+        public void PrizeUnlock_OwnFormat_IsUsed()
         {
-            SetString("lockedPrizeFormat", "{1} x{0} (Lv {2})");
-            SetString("broomName", "Sweeper");
+            SetString("prizeUnlockFormat", "Lv {0}");
 
-            var text = StreakTexts.LockedPrize(new JokerPrize(JokerKind.Broom, 2), 15, config);
+            var text = StreakTexts.PrizeUnlock(15, config);
 
-            Assert.AreEqual("Sweeper x2 (Lv 15)", text);
+            Assert.AreEqual("Lv 15", text);
         }
 
         [Test]
-        public void LockedPrize_NullConfig_Throws()
+        public void PrizeUnlock_NullConfig_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => StreakTexts.LockedPrize(new JokerPrize(JokerKind.Clock, 1), 5, null));
+            Assert.Throws<ArgumentNullException>(() => StreakTexts.PrizeUnlock(5, null));
         }
 
         private void SetString(string field, string value)

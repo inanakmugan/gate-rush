@@ -10,10 +10,11 @@ namespace GateRush.UI
     /// <summary>
     /// The confirmation before a lost life, over a level (Modules 32 and 41,
     /// D57, D74): "Leave level?" or "Restart level?", the line saying a life
-    /// will be lost — and the win streak with it when there is one — and two
-    /// buttons, "Lose a life" (red) and "Keep playing" (green). It has no
-    /// close button; Back counts as Keep playing, which the level's interface
-    /// reads.
+    /// will be lost — and the win streak with it when there is one — under a
+    /// heart with "-1", and two buttons: "Keep playing" (green) on top and,
+    /// under it, the red one named for what it does, "Leave" or "Restart"
+    /// (Module 50). It has no close button; Back counts as Keep playing, which
+    /// the level's interface reads.
     /// </summary>
     /// <remarks>
     /// <para>It holds no rules: the bootstrap opens it, stops and resumes the
@@ -35,9 +36,10 @@ namespace GateRush.UI
         [Tooltip("'You will lose a life.', with the streak when there is one.")]
         [SerializeField] private TMP_Text lineLabel;
 
-        [Tooltip("The red Button Primary: loses a life, then leaves or restarts.")]
+        [Tooltip("The red button under Keep playing: loses a life, then leaves or restarts.")]
         [SerializeField] private Button loseLifeButton;
 
+        [Tooltip("The red button's label: Leave or Restart, by the kind.")]
         [SerializeField] private TMP_Text loseLifeLabel;
 
         [Tooltip("The green Button Primary: closes the confirmation and resumes the countdown.")]
@@ -45,7 +47,7 @@ namespace GateRush.UI
 
         [SerializeField] private TMP_Text keepPlayingLabel;
 
-        /// <summary>Raised when "Lose a life" is pressed.</summary>
+        /// <summary>Raised when the red button, Leave or Restart, is pressed.</summary>
         public event Action LoseLifeRequested;
 
         /// <summary>Raised when "Keep playing" is pressed.</summary>
@@ -62,7 +64,7 @@ namespace GateRush.UI
         {
             titleLabel.text = LevelPanelTexts.ConfirmTitle(kind, config);
             lineLabel.text = LevelPanelTexts.ConfirmLine(streakAtRisk, config);
-            loseLifeLabel.text = config.LoseLifeLabel;
+            loseLifeLabel.text = LevelPanelTexts.ConfirmAction(kind, config);
             keepPlayingLabel.text = config.KeepPlayingLabel;
 
             motion.Open(config);

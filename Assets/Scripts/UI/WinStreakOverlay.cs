@@ -17,7 +17,9 @@ namespace GateRush.UI
     /// The rows are created from <c>rowPrefab</c> under <c>rows</c> the first
     /// time the table is shown, and again only when its length changes; every
     /// later show updates them in place. Nothing in the prefab fixes how many
-    /// there are.
+    /// there are. The ladder's slot is as tall as its rows, so the popup's
+    /// panel follows them (Module 50), up to <c>maxLadderHeight</c>; a longer
+    /// ladder scrolls inside it.
     /// </remarks>
     public sealed class WinStreakOverlay : MonoBehaviour
     {
@@ -39,6 +41,12 @@ namespace GateRush.UI
         [Tooltip("The rule at the bottom.")]
         [SerializeField] private TMP_Text ruleLabel;
 
+        [Tooltip("The ladder's slot in the panel: its preferred height is the ladder's, up to Max Ladder Height.")]
+        [SerializeField] private LayoutElement ladderSlot;
+
+        [Tooltip("The ladder's tallest height, in canvas units, so the panel stays within its tallest; a longer ladder scrolls. Written by the UI builder.")]
+        [SerializeField] private float maxLadderHeight;
+
         private readonly List<StreakLadderRow> shownRows = new List<StreakLadderRow>();
 
         /// <summary>Raised when the close button is pressed.</summary>
@@ -56,6 +64,9 @@ namespace GateRush.UI
             if (shownRows.Count != rewards.Count)
             {
                 UiParts.Respawn(shownRows, rewards.Count, rowPrefab, rows, config);
+                var rowHeight = rowPrefab.GetComponent<LayoutElement>().preferredHeight;
+                var spacing = rows.GetComponent<VerticalLayoutGroup>().spacing;
+                ladderSlot.preferredHeight = LadderHeight(rewards.Count, rowHeight, spacing, maxLadderHeight);
             }
 
             for (var i = 0; i < shownRows.Count; i++)
@@ -65,8 +76,24 @@ namespace GateRush.UI
                     icons.IconOf(reward.Joker),
                     StreakTexts.LadderWins(reward.Wins, config),
                     StreakTexts.LadderReward(reward, config),
-                    StreakTexts.LadderState(progress.States[i], config));
+                    StreakTexts.LadderState(progress.States[i], config),
+                    progress.States[i] == StreakRewardState.Next);
             }
+        }
+
+        /// <summary>
+        /// The ladder's height: <paramref name="count"/> rows of
+        /// <paramref name="rowHeight"/>, <paramref name="spacing"/> apart, at
+        /// most <paramref name="max"/>; nothing with no rows.
+        /// </summary>
+        public static float LadderHeight(int count, float rowHeight, float spacing, float max)
+        {
+            if (count <= 0)
+            {
+                return 0f;
+            }
+
+            return Mathf.Min(count * rowHeight + (count - 1) * spacing, max);
         }
 
         /// <summary>Adds each unassigned part, the row prefab's own included, to <paramref name="missing"/>.</summary>
@@ -78,8 +105,24 @@ namespace GateRush.UI
             UiParts.AddIfMissing(missing, rows, nameof(WinStreakOverlay), nameof(rows));
             UiParts.AddIfMissing(missing, rowPrefab, nameof(WinStreakOverlay), nameof(rowPrefab));
             UiParts.AddIfMissing(missing, ruleLabel, nameof(WinStreakOverlay), nameof(ruleLabel));
+            UiParts.AddIfMissing(missing, ladderSlot, nameof(WinStreakOverlay), nameof(ladderSlot));
+            if (!(maxLadderHeight > 0f))
+            {
+                missing.Add($"{nameof(WinStreakOverlay)}.{nameof(maxLadderHeight)}");
+            }
+
             if (rowPrefab != null)
             {
+                if (rowPrefab.GetComponent<LayoutElement>() == null)
+                {
+                    missing.Add($"{nameof(WinStreakOverlay)}.{nameof(rowPrefab)}'s LayoutElement");
+                }
+
+                if (rows != null && rows.GetComponent<VerticalLayoutGroup>() == null)
+                {
+                    missing.Add($"{nameof(WinStreakOverlay)}.{nameof(rows)}'s VerticalLayoutGroup");
+                }
+
                 rowPrefab.AddMissing(missing);
                 UiParts.AddMissingTints(missing, rowPrefab);
             }

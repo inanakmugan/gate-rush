@@ -266,15 +266,6 @@ namespace GateRush.UI.Editor
         private const float RowScoreMaxFontSize = 44f;
         private const float RowScoreMinFontSize = 36f;
 
-        // Gold Packs overlay: the Store's cards three in a row, scaled down.
-        private const float GoldPacksScale = 0.9f;
-        private const float GoldPacksWideWidth = 984f;
-        private const float GoldPacksWideHeight = 760f;
-        private const float GoldPacksTop = 190f;
-        private const float GoldPacksNoteFoot = 40f;
-        private const float GoldPacksNoteBoxHeight = 100f;
-        private const float GoldPacksNoteInset = 40f;
-
         // Child objects of the parts built here.
         private const string ColumnName = "Column";
         private const string SurfaceName = "Surface";
@@ -1278,38 +1269,6 @@ namespace GateRush.UI.Editor
             var component = place.gameObject.AddComponent<LeaderboardPlace>();
             SetReferences(component, (AvatarField, avatarImage), (NameLabelField, nameLabel), (ScoreLabelField, scoreLabel));
             return component;
-        }
-
-        /// <summary>
-        /// The gold packs over a level (Module 40): the overlay frame with its
-        /// close button, the Store's cards three in a row at
-        /// <see cref="GoldPacksScale"/>, created at runtime under the row, and
-        /// the test store line at the bottom.
-        /// </summary>
-        private static GameObject BuildGoldPacksOverlay(Scene scene, Sources sources, GameObject goldPackCardAsset)
-        {
-            var config = sources.Config;
-            var frame = BuildOverlayFrame(
-                scene, sources, GoldPacksOverlayName, config.GoldPacksTitle, GoldPacksWideWidth, GoldPacksWideHeight, true);
-
-            var packs = UiBuilder.CreateRect(PacksName, frame.Panel);
-            UiBuilder.Place(packs, new Vector2(AnchorMid, AnchorHigh), new Vector2(0f, -GoldPacksTop), new Vector2(StreakPanelWidth, StoreCardHeight));
-            packs.localScale = Vector3.one * GoldPacksScale;
-            AddCardRow(packs);
-
-            var note = UiBuilder.CreateRect(NoteName, frame.Panel);
-            BottomStretch(note, GoldPacksNoteInset, GoldPacksNoteFoot, GoldPacksNoteBoxHeight);
-            var noteLabel = AddWrappingText(note, sources, config.TestStoreNote, GoldPacksNoteFontSize, OverlayTextColorHex);
-
-            var overlay = frame.Root.AddComponent<GoldPacksOverlay>();
-            SetReferences(
-                overlay,
-                (CloseButtonField, frame.Close),
-                (TitleLabelField, frame.Title),
-                (NoteLabelField, noteLabel),
-                (PacksField, packs),
-                (GoldPackCardPrefabField, Single<GoldPackCard>(goldPackCardAsset, GoldPackCardName)));
-            return frame.Root;
         }
 
         /// <summary>

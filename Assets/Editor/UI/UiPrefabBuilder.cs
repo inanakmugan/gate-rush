@@ -128,8 +128,6 @@ namespace GateRush.UI.Editor
         private const string PanelName = "Panel";
         private const string SoundRowName = "Sound Row";
         private const string SoundLabelName = "Label";
-        private const string SoundOnLookName = "Sound On Look";
-        private const string SoundOffLookName = "Sound Off Look";
         private const string ScrollViewName = "Scroll View";
         private const string ViewportName = "Viewport";
         private const string ContentName = "Content";
@@ -179,14 +177,11 @@ namespace GateRush.UI.Editor
         private const string StreakName = "Streak";
         private const string BestName = "Best";
         private const string RuleName = "Rule";
-        private const string HeadlineName = "Headline";
         private const string PrizesName = "Prizes";
         private const string PrizeLabelName = "Label";
+        private const string PrizeUnlockName = "Unlock";
         private const string HapticsRowName = "Haptics Row";
-        private const string HapticsOnLookName = "Haptics On Look";
-        private const string HapticsOffLookName = "Haptics Off Look";
         private const string PrivacyRowName = "Privacy Row";
-        private const string CrossName = "Cross";
         private const string SelectedName = "Selected";
         private const string AvatarName = "Avatar";
         private const string NameFieldName = "Name Field";
@@ -234,7 +229,6 @@ namespace GateRush.UI.Editor
         private const string NextName = "Next";
         private const string WinRestartName = "Win Restart";
         private const string LossRestartName = "Loss Restart";
-        private const string LoseLifeName = "Lose a life";
         private const string KeepPlayingName = "Keep playing";
 
         // Texts. Labels the game overwrites from the state only show in the
@@ -255,7 +249,6 @@ namespace GateRush.UI.Editor
         private const string BuyText = "Buy";
         private const string CancelText = "Cancel";
         private const string WinStreakTitle = "Win Streak";
-        private const string StreakRewardTitle = "Streak Reward";
         private const string CollectText = "Collect";
 
         // Placeholders for the Store's numbers, from the defaults of D72.
@@ -305,25 +298,12 @@ namespace GateRush.UI.Editor
         private const string ViewportColorHex = "#FFFFFF00";
         private const string PanelColorHex = "#FFFFFF";
 
-        // The cross over the haptics phone: red, since a white cross would not
-        // show on the white phone.
-        private const string HapticsCrossColorHex = "#E8384F";
-
-        // Under Profile's name field, on the light panel: the muted hint and
-        // the refusal line, dark enough to read there (the Module 45
-        // follow-up).
-        private const string NameHintColorHex = "#5B4A85";
-        private const string NameRefusalColorHex = "#C62838";
-
-        // In Profile's name field, on the dark pill: the white name and
+        // In Profile's name field, on the theme's deep: the white name and
         // caret, and the selection in the theme's blue, under which the
         // white name still reads.
         private const string NameTextColorHex = "#FFFFFF";
         private const string NameCaretColorHex = "#FFFFFF";
         private const string NameSelectionColorHex = "#36A3F099";
-
-        // The "-1" beside the heart on the result panel after a campaign loss.
-        private const string LifeLostColorHex = "#E8384F";
 
         // White text straight on the painting — the Store's section headers
         // and test store line, the Leaderboard's subtitle — uses this material
@@ -364,20 +344,6 @@ namespace GateRush.UI.Editor
         // image changes none of them.
         private const string OwnColorsHex = "#FFFFFF";
 
-        // Module 45: each sliced image's Pixels Per Unit Multiplier, so the
-        // sprite's borders (InterfaceArtImportRules, at 100 pixels a unit)
-        // are drawn at a size that reads on the image and fits it: a
-        // border is its pixels divided by the multiplier, in canvas units,
-        // and a border pair must stay within the image's side.
-        // The overlay panels, 820 to 900 wide: corners about 68 units.
-        private const float OverlayPanelPixelsPerUnitMultiplier = 0.8f;
-
-        // The panel on cards and rows 120 to 200 units tall: 109 of border.
-        private const float CardPanelPixelsPerUnitMultiplier = 1f;
-
-        // Profile's name field, the pill 120 tall: 111 units of border.
-        private const float NameFieldPixelsPerUnitMultiplier = 1.1f;
-
         // Anchor and pivot coordinates: a parent's low edge, middle and high edge.
         private const float AnchorLow = 0f;
         private const float AnchorMid = 0.5f;
@@ -399,48 +365,7 @@ namespace GateRush.UI.Editor
         // The gap between the items of a column (AddColumn).
         private const float StoreSpacing = 24f;
 
-        // Every overlay.
-        private const float OverlayTitleFontSize = 80f;
-        private const float OverlayTitlePosY = -30f;
-        private const float OverlayTitleHeight = 110f;
-        // The close button fully inside the panel, this far in from its
-        // top-right corner at every panel size: the introduction card's
-        // placement (RuntimeConfig's Intro Panel Padding Units). The title
-        // keeps TitleCloseGap clear of it and shrinks no further than
-        // OverlayTitleMinFontSize to fit.
-        private const float CloseButtonInset = 40f;
-        private const float TitleCloseGap = 10f;
-        private const float OverlayTitleMinFontSize = 56f;
-        private const float PanelButtonPosY = 70f;
-        private const float OverlayTextInset = 60f;
-
-        // Settings overlay: the Haptics row under the Sound row, and the
-        // Privacy row (Module 49) under that, each one row height and a gap
-        // lower. The panel grew by one row and a gap for Privacy, so Levels
-        // at its foot keeps the room it had under Haptics.
-        private const float SettingsPanelWidth = 820f;
-        private const float SoundRowInset = 80f;
-        private const float SoundRowPosY = -200f;
-        private const float SoundRowHeight = 140f;
-        private const float SettingsRowSpacing = 40f;
-        private const float HapticsRowPosY = SoundRowPosY - SoundRowHeight - SettingsRowSpacing;
-        private const float PrivacyRowPosY = HapticsRowPosY - SoundRowHeight - SettingsRowSpacing;
-        private const float SettingsPanelHeight = 880f + SoundRowHeight + SettingsRowSpacing;
-        private const float SoundLabelWidthFraction = 0.5f;
-        private const float SoundLabelFontSize = 64f;
-
-        // Each Settings look's glyph box moved right by this share of the
-        // button's width, so its drawn shape is centred: Button Round's glyph
-        // box is tuned for plus.png, whose opaque bounds centre at 0.52 of the
-        // file, against audioOn's 0.50, audioOff's 0.38 (the speaker alone)
-        // and phone's 0.49. The haptics cross moves with its phone.
-        private const float SoundOnGlyphShift = 0.015f;
-        private const float SoundOffGlyphShift = 0.105f;
-        private const float PhoneGlyphShift = 0.0225f;
-
-        // The cross over the haptics phone: inset by this fraction of the
-        // icon on every side, so it covers its middle 70%.
-        private const float HapticsCrossInset = 0.15f;
+        // The popups' measures are in UiPrefabBuilder.Popups.cs.
 
         // Avatar Button, one cell of Profile's grid. The grid sets its size;
         // this one is the prefab's own, the same, for the Editor.
@@ -452,158 +377,6 @@ namespace GateRush.UI.Editor
         // and the ring shows outside it, within the grid's 20-unit gaps.
         private const float AvatarSelectedOutset = 10f;
 
-        // Profile overlay.
-        private const float ProfilePanelWidth = 900f;
-        private const float ProfilePanelHeight = 1600f;
-        private const float ProfileAvatarSize = 260f;
-        private const float ProfileAvatarPosY = -160f;
-        private const float NameFieldWidth = 640f;
-        private const float NameFieldHeight = 120f;
-        private const float NameFieldPosY = -440f;
-        private const float NameFieldTextInset = 24f;
-        private const float NameFontSize = 64f;
-        private const float NameHintPosY = -570f;
-        private const float NameRefusalPosY = -620f;
-        private const float NameLineHeight = 50f;
-        private const float NameLineFontSize = 36f;
-        private const float ProfileGridTop = 690f;
-        private const float ProfileGridBottom = 420f;
-        private const int ProfileGridColumns = 5;
-        private const float StatisticsInset = 40f;
-        private const float StatisticsPosY = 40f;
-        private const float StatisticsHeight = 340f;
-        private const float StatisticLabelFontSize = 40f;
-        private const float StatisticValueFontSize = 60f;
-
-        // Levels overlay.
-        private const float LevelsPanelWidth = 900f;
-        private const float LevelsPanelHeight = 1400f;
-        private const float ScrollInset = 40f;
-        private const float ScrollTop = 160f;
-        private const int LevelGridColumns = 4;
-
-        // Lives overlay. Every PosY is a top edge, down from the panel's top:
-        // the heart spans 160 to 310 (its width the sprite's own aspect, so
-        // Preserve Aspect leaves no room around it; the count scaled with it,
-        // 48 in a 120 heart), "Next life in" 330 to 390 and the wait 410 to
-        // 500, all clear of the title above and of Refill at the foot, whose
-        // top is 580.
-        private const float LivesPanelWidth = 820f;
-        private const float LivesPanelHeight = 800f;
-        private const float HeartHeight = 150f;
-        private const float HeartPosY = -160f;
-        private const float LivesOverlayCountFontSize = 60f;
-        private const float NextLifePosY = -330f;
-        private const float NextLifeHeight = 60f;
-        private const float NextLifeFontSize = 44f;
-        private const float StatusPosY = -410f;
-        private const float StatusHeight = 90f;
-        private const float StatusFontSize = 56f;
-
-        // Message overlay. A short message, a failed purchase, at the short
-        // size; a long one, the privacy text (Module 49), at the tall size:
-        // the text box and the panel taller by the same amount, so OK stays
-        // at the foot. The privacy text measures 14 lines (about 813 units)
-        // at 48 in the 700-unit box with Fredoka Bold's advances, and 12
-        // lines (581) at 40; the box holds 14 lines with room for kerning.
-        // The text shrinks toward the minimum only when it would not fit.
-        private const float MessagePanelWidth = 820f;
-        private const float MessagePanelHeight = 620f;
-        private const float MessageTextPosY = -170f;
-        private const float MessageTextHeight = 240f;
-        private const float MessageTextFontSize = 48f;
-        private const float MessageTextMinFontSize = 40f;
-        private const float MessageLongTextHeight = 880f;
-        private const float MessageLongPanelHeight = MessagePanelHeight + MessageLongTextHeight - MessageTextHeight;
-
-        // End of Content overlay (Module 49), in the shared frame with its
-        // close button. Its title, "You finished every level!", is 629 units
-        // wide at the frame's 56 minimum, wider than the 560 the close button
-        // leaves it on a 900 panel, so here it wraps onto two lines in a
-        // taller title box, and Restart sits at the foot. The panel keeps
-        // the result panel's gap, PanelButtonPosY, between the two: the
-        // title's foot is 30 + 160 = 190 down and Restart's top, Button
-        // Primary being 150 tall, 70 + 150 = 220 up, so the panel is
-        // 190 + 70 + 220 = 480.
-        private const float EndOfContentPanelWidth = 900f;
-        private const float EndOfContentPanelHeight = 480f;
-        private const float EndOfContentTitleHeight = 160f;
-
-        // Not Enough Gold overlay.
-        private const float NotEnoughGoldPanelWidth = 820f;
-        private const float NotEnoughGoldPanelHeight = 800f;
-        private const float CoinStackSize = 220f;
-        private const float CoinStackPosY = -150f;
-        private const float ShortfallPosY = -400f;
-        private const float ShortfallHeight = 140f;
-        private const float ShortfallFontSize = 52f;
-
-        // Test Purchase overlay.
-        private const float TestPurchasePanelWidth = 860f;
-        private const float TestPurchasePanelHeight = 780f;
-        private const float OfferPosY = -170f;
-        private const float OfferHeight = 110f;
-        private const float OfferFontSize = 56f;
-        private const float NotePosY = -300f;
-        private const float NoteHeight = 200f;
-        private const float NoteFontSize = 44f;
-        private const float SheetButtonWidth = 340f;
-        private const float SheetButtonHeight = 140f;
-        private const float SheetButtonOffsetX = 200f;
-
-        // The streak panel's and its markers' measures are in
-        // UiPrefabBuilder.FrontEnd.cs.
-
-        // Streak Ladder Row. Its width is the ladder's; this one is the
-        // prefab's own, for the Editor.
-        private const float LadderRowPreviewWidth = 780f;
-        private const float LadderRowHeight = 140f;
-        private const float LadderWinsLeft = 30f;
-        private const float LadderWinsWidth = 200f;
-        private const float LadderIconLeft = 240f;
-        private const float LadderIconSize = 90f;
-        private const float LadderRewardLeft = 350f;
-        private const float LadderRewardRight = 230f;
-        private const float LadderStateInset = 30f;
-        private const float LadderStateWidth = 200f;
-        private const float LadderFontSize = 48f;
-        private const float LadderStateFontSize = 44f;
-
-        // Win Streak overlay. The Module 45 follow-up sizes the panel to the
-        // default reward table, so the rule sits LadderRuleGap under the last
-        // ladder row; a longer table scrolls.
-        private const float WinStreakPanelWidth = 900f;
-        private const float StreakLinePosY = -160f;
-        private const float StreakLineHeight = 80f;
-        private const float StreakLineFontSize = 56f;
-        private const float LadderTop = 270f;
-        private const float LadderSpacing = 20f;
-        private const float RulePosY = 50f;
-        private const float RuleHeight = 160f;
-        private const float RuleFontSize = 40f;
-        private const float LadderRuleGap = 20f;
-        private const float LadderBottom = RulePosY + RuleHeight + LadderRuleGap;
-
-        // Streak Prize. Its width is the column's; this one is the prefab's
-        // own, for the Editor. The icon and the label are centred as a group,
-        // PrizeSpacing apart.
-        private const float PrizePreviewWidth = 700f;
-        private const float PrizeHeight = 110f;
-        private const float PrizeIconSize = 90f;
-        private const float PrizeSpacing = 20f;
-        private const float PrizeFontSize = 56f;
-
-        // Streak Reward overlay: tall enough for one line per joker kind
-        // between the headline and Collect.
-        private const float StreakRewardPanelWidth = 820f;
-        private const float StreakRewardPanelHeight = 1040f;
-        private const float RewardFireSize = 140f;
-        private const float RewardFirePosY = -140f;
-        private const float HeadlinePosY = -300f;
-        private const float HeadlineHeight = 90f;
-        private const float HeadlineFontSize = 56f;
-        private const float PrizesPosY = -410f;
-
         // The Ranks page's status line and Retry, in the page's middle; the
         // rest of its measures, the Store's, the bars' and Home's are in
         // UiPrefabBuilder.FrontEnd.cs.
@@ -612,78 +385,11 @@ namespace GateRush.UI.Editor
         private const float LeaderboardStatusFontSize = 52f;
         private const float LeaderboardRetryPosY = -180f;
 
-        // Module 40: the in-level gold packs' test store line.
-        private const float GoldPacksNoteFontSize = 40f;
-
         // The level HUD's and the joker bar's measures are in
         // UiPrefabBuilder.Level.cs.
 
         /// <summary>The lives count inside the Top Bar's heart.</summary>
         public const float LivesCountFontSize = 38f;
-
-        // Module 41: the result panel. Under the title, the gold row (coin and
-        // amount, centred) and the closing message; at the foot, one centred
-        // row of Next, the two Restarts (one shows at a time) and Menu.
-        private const float ResultPanelWidth = 900f;
-        private const float ResultPanelHeight = 680f;
-        private const float GoldRowPosY = -170f;
-        private const float GoldRowHeight = 120f;
-        private const float GoldRowSpacing = 16f;
-        private const float GoldCoinSize = 96f;
-        private const float GoldFontSize = 72f;
-        private const float ClosingMessagePosY = -310f;
-        private const float ClosingMessageHeight = 90f;
-        private const float ClosingMessageFontSize = 52f;
-        private const float ResultButtonWidth = 320f;
-        private const float ResultButtonHeight = 140f;
-        private const float ResultButtonGap = 30f;
-
-        // The Module 45 follow-up: Menu close to the rectangular buttons'
-        // height, so the widest row is 320 + 320 + 130 + 2 x 30 = 830 units;
-        // and after a loss, between the title and the buttons, the large
-        // hourglass and, under it, the heart with "-1".
-        private const float ResultMenuButtonSize = 130f;
-        private const float LossHourglassSize = 180f;
-        private const float LifeLostGap = 10f;
-        private const float LifeLostRowHeight = 90f;
-        private const float LifeLostSpacing = 16f;
-        private const float LifeLostFontSize = 64f;
-
-        // The UI polish pass: the panel's size follows what it shows
-        // (ResultPanelShape). The middle — the hourglass, and the heart under
-        // it — sits ResultMiddleGap under the title's foot and over the
-        // buttons' top, the gap the buttons keep from the panel's foot, and a
-        // win with nothing in its middle keeps that gap between the title and
-        // the buttons, its sides as far from the widest row. The campaign's
-        // win keeps the panel it always had. The title's foot is 30 + 110 =
-        // 140 down and the buttons' top 70 + 140 = 210 up, so a compact win
-        // is 970 by 140 + 70 + 210 = 420, a loss 900 by 210 + 180 + 70 + 210
-        // = 670 and a lost life 900 by 400 + 90 + 70 + 210 = 770. The panel's
-        // slice borders, 54 + 54 by 51 + 58 pixels drawn at 0.8, take 135 by
-        // 136 units, inside every one of them.
-        private const float ResultMiddleGap = PanelButtonPosY;
-        private const float ResultTitleFoot = -OverlayTitlePosY + OverlayTitleHeight;
-        private const float ResultButtonsTop = PanelButtonPosY + ResultButtonHeight;
-        private const float ResultWidestRow = 2f * ResultButtonWidth + ResultMenuButtonSize + 2f * ResultButtonGap;
-        private const float LossHourglassTop = ResultTitleFoot + ResultMiddleGap;
-        private const float LifeLostRowTop = LossHourglassTop + LossHourglassSize + LifeLostGap;
-        private static readonly Vector2 RewardPanelSize = new Vector2(ResultPanelWidth, ResultPanelHeight);
-        private static readonly Vector2 CompactPanelSize =
-            new Vector2(ResultWidestRow + 2f * PanelButtonPosY, ResultTitleFoot + ResultMiddleGap + ResultButtonsTop);
-        private static readonly Vector2 LossPanelSize =
-            new Vector2(ResultPanelWidth, LossHourglassTop + LossHourglassSize + ResultMiddleGap + ResultButtonsTop);
-        private static readonly Vector2 LifeLostPanelSize =
-            new Vector2(ResultPanelWidth, LifeLostRowTop + LifeLostRowHeight + ResultMiddleGap + ResultButtonsTop);
-
-        // Module 41: the confirmation. The line under the title; Keep playing
-        // at the foot and Lose a life above it, both at Button Primary's own
-        // size, as wide as "Keep playing" needs.
-        private const float ConfirmPanelWidth = 860f;
-        private const float ConfirmPanelHeight = 820f;
-        private const float ConfirmLinePosY = -170f;
-        private const float ConfirmLineHeight = 200f;
-        private const float ConfirmLineFontSize = 52f;
-        private const float ConfirmButtonGap = 30f;
 
         // Serialized field names of the components wired here.
         private const string TintRoleField = "role";
@@ -756,6 +462,7 @@ namespace GateRush.UI.Editor
         private const string RowPrefabField = "rowPrefab";
         private const string RuleLabelField = "ruleLabel";
         private const string LabelField = "label";
+        private const string UnlockLabelField = "unlockLabel";
         private const string HeadlineLabelField = "headlineLabel";
         private const string PrizesField = "prizes";
         private const string PrizePrefabField = "prizePrefab";
@@ -772,10 +479,9 @@ namespace GateRush.UI.Editor
         private const string PrivacyButtonField = "privacyButton";
         private const string EndOfContentField = "endOfContent";
         private const string RestartLabelField = "restartLabel";
-        private const string ShortPanelSizeField = "shortPanelSize";
         private const string ShortTextHeightField = "shortTextHeight";
-        private const string LongPanelSizeField = "longPanelSize";
         private const string LongTextHeightField = "longTextHeight";
+        private const string TextWidthField = "textWidth";
         private const string SelectedMarkField = "selectedMark";
         private const string AvatarImageField = "avatarImage";
         private const string NameFieldField = "nameField";
@@ -793,6 +499,8 @@ namespace GateRush.UI.Editor
         private const string ProfileField = "profile";
         private const string AvatarCatalogField = "avatarCatalog";
         private const string BackgroundField = "background";
+        private const string LadderRowColorField = "rowColor";
+        private const string NextLadderRowColorField = "nextRowColor";
         private const string PaintingField = "painting";
         private const string PaintingFitField = "paintingFit";
         private const string CoinFlightField = "coinFlight";
@@ -831,10 +539,6 @@ namespace GateRush.UI.Editor
         private const string CaptionField = "caption";
         private const string CaptionLabelField = "captionLabel";
         private const string SelectedRaiseField = "selectedRaise";
-        private const string RewardPanelSizeField = "rewardPanelSize";
-        private const string CompactPanelSizeField = "compactPanelSize";
-        private const string LossPanelSizeField = "lossPanelSize";
-        private const string LifeLostPanelSizeField = "lifeLostPanelSize";
         private const string ClockField = "clock";
         private const string RocketField = "rocket";
         private const string BroomField = "broom";
@@ -884,11 +588,9 @@ namespace GateRush.UI.Editor
             var inputs = new List<string>
             {
                 UiConfigPath, JokerIconsPath, AvatarCatalogPath, ThemeDefaults.ConfigPath,
-                PanelSpritePath, PillSpritePath, RibbonSpritePath, BarTrackSpritePath, RedButtonSpritePath,
                 CoinSpritePath, CoinStackSpritePath, HeartSpritePath, FireSpritePath, HourglassSpritePath, LockSpritePath,
-                GoldMedalSpritePath, SilverMedalSpritePath, BronzeMedalSpritePath, RingSelectSpritePath, MarkerBaseSpritePath,
-                PlainSpritePath, RoundGlowSpritePath, RestartSpritePath, SoundOnSpritePath, SoundOffSpritePath, CheckSpritePath,
-                PhoneSpritePath, CrossSpritePath, HomeSpritePath, PlusSpritePath,
+                GoldMedalSpritePath, SilverMedalSpritePath, BronzeMedalSpritePath, RingSelectSpritePath,
+                RoundGlowSpritePath, RestartSpritePath, CheckSpritePath, HomeSpritePath, PlusSpritePath,
                 StoreTabSpritePath, HomeTabSpritePath, RanksTabSpritePath,
             };
 
@@ -1146,480 +848,6 @@ namespace GateRush.UI.Editor
 
         private static string PrefabPath(string folder, string name) => $"{folder}/{name}{PrefabExtension}";
 
-        private static GameObject BuildSettingsOverlay(Scene scene, Sources sources)
-        {
-            var frame = BuildOverlayFrame(scene, sources, SettingsOverlayName, SettingsTitle, SettingsPanelWidth, SettingsPanelHeight, true);
-
-            var sound = AddToggleRow(frame.Panel, sources, SoundRowName, SoundText, SoundRowPosY);
-            var soundOnLook = AddLook(sound.Toggle, sound.OwnIcon, SoundOnLookName, sources.SoundOn, SoundOnGlyphShift);
-            var soundOffLook = AddLook(sound.Toggle, sound.OwnIcon, SoundOffLookName, sources.SoundOff, SoundOffGlyphShift);
-            soundOffLook.SetActive(false);
-
-            // Off is the phone with the red cross over its middle.
-            var haptics = AddToggleRow(frame.Panel, sources, HapticsRowName, sources.Config.HapticsLabel, HapticsRowPosY);
-            var hapticsOnLook = AddLook(haptics.Toggle, haptics.OwnIcon, HapticsOnLookName, sources.Phone, PhoneGlyphShift);
-            var hapticsOffLook = AddLook(haptics.Toggle, haptics.OwnIcon, HapticsOffLookName, sources.Phone, PhoneGlyphShift);
-            var cross = UiBuilder.CreateRect(CrossName, hapticsOffLook.transform);
-            UiBuilder.SetAnchors(
-                cross, new Vector2(HapticsCrossInset, HapticsCrossInset), new Vector2(AnchorHigh - HapticsCrossInset, AnchorHigh - HapticsCrossInset));
-            UiBuilder.AddIcon(cross, sources.Cross, ParseColor(HapticsCrossColorHex));
-            hapticsOffLook.SetActive(false);
-
-            // Module 49: Privacy opens a text rather than switching, so its
-            // Button Round keeps its own icon, the lock, and its transition.
-            var privacyButton = AddSettingsRow(frame.Panel, sources, PrivacyRowName, sources.Config.PrivacyTitle, PrivacyRowPosY, out var privacyLabel);
-            SetRoundIcon(privacyButton, sources.Lock);
-
-            var levels = Nest(sources.ButtonPrimary, frame.Panel);
-            PlaceAtPanelBottom(levels);
-            SetNestedLabel(levels, LevelsButtonText);
-
-            var overlay = frame.Root.AddComponent<SettingsOverlay>();
-            SetReferences(
-                overlay,
-                (CloseButtonField, frame.Close),
-                (SoundButtonField, sound.Button),
-                (SoundOnLookField, soundOnLook),
-                (SoundOffLookField, soundOffLook),
-                (HapticsLabelField, haptics.Label),
-                (HapticsButtonField, haptics.Button),
-                (HapticsOnLookField, hapticsOnLook),
-                (HapticsOffLookField, hapticsOffLook),
-                (PrivacyLabelField, privacyLabel),
-                (PrivacyButtonField, Single<Button>(privacyButton.gameObject, ButtonRoundName)),
-                (LevelsButtonField, Single<Button>(levels.gameObject, ButtonPrimaryName)));
-            return frame.Root;
-        }
-
-        /// <summary>
-        /// One row of the Settings overlay at <paramref name="posY"/>: the
-        /// label at its left, returned in <paramref name="label"/>, and a
-        /// Button Round at its right, returned, as Button Round made it.
-        /// </summary>
-        private static RectTransform AddSettingsRow(
-            RectTransform panel, Sources sources, string name, string labelText, float posY, out TMP_Text label)
-        {
-            var row = UiBuilder.CreateRect(name, panel);
-            TopStretch(row, SoundRowInset, posY, SoundRowHeight);
-            var labelRect = UiBuilder.CreateRect(SoundLabelName, row);
-            UiBuilder.SetAnchors(labelRect, new Vector2(AnchorLow, AnchorLow), new Vector2(SoundLabelWidthFraction, AnchorHigh));
-            var text = AddText(labelRect, sources, labelText, SoundLabelFontSize, OverlayTextColorHex);
-            text.alignment = TextAlignmentOptions.MidlineLeft;
-            label = text;
-
-            var roundButton = Nest(sources.ButtonRound, row);
-            UiBuilder.Place(roundButton, new Vector2(AnchorHigh, AnchorMid), Vector2.zero, roundButton.sizeDelta);
-            Record(roundButton);
-            return roundButton;
-        }
-
-        /// <summary>
-        /// One toggle row of the Settings overlay at <paramref name="posY"/>
-        /// (<see cref="AddSettingsRow"/>): its Button Round has no transition,
-        /// and its own icon is switched off on this instance for the two looks
-        /// the caller adds in its place.
-        /// </summary>
-        private static ToggleRow AddToggleRow(RectTransform panel, Sources sources, string name, string labelText, float posY)
-        {
-            var toggle = AddSettingsRow(panel, sources, name, labelText, posY, out var label);
-            var button = Single<Button>(toggle.gameObject, ButtonRoundName);
-            button.transition = Selectable.Transition.None;
-            Record(button);
-
-            // The looks take the place of Button Round's own icon, which stays
-            // in the prefab and is switched off on this instance.
-            var ownIcon = toggle.Find(ButtonRoundIconName) as RectTransform;
-            if (ownIcon == null)
-            {
-                throw new InvalidOperationException($"{ButtonRoundName} has no child '{ButtonRoundIconName}' for the {name} looks to replace.");
-            }
-
-            ownIcon.gameObject.SetActive(false);
-            Record(ownIcon.gameObject);
-            return new ToggleRow(toggle, ownIcon, button, label);
-        }
-
-        private static GameObject BuildLevelsOverlay(Scene scene, Sources sources)
-        {
-            var frame = BuildOverlayFrame(scene, sources, LevelsOverlayName, LevelsTitle, LevelsPanelWidth, LevelsPanelHeight, true);
-
-            var scroll = UiBuilder.CreateRect(ScrollViewName, frame.Panel);
-            UiBuilder.Stretch(scroll);
-            scroll.offsetMin = new Vector2(ScrollInset, ScrollInset);
-            scroll.offsetMax = new Vector2(-ScrollInset, -ScrollTop);
-
-            var viewport = AddViewport(scroll, SoftScrollEdge);
-
-            var content = UiBuilder.CreateRect(ContentName, viewport);
-            TopStretch(content, 0f, 0f, 0f);
-            AddCenteredGrid(
-                content, ((RectTransform)sources.LevelButton.transform).sizeDelta, LevelGridColumns,
-                LevelsPanelWidth - (ScrollInset + ScrollInset), LevelButtonName);
-
-            var scrollRect = AddVerticalScroll(scroll, viewport, content);
-
-            var overlay = frame.Root.AddComponent<LevelsOverlay>();
-            SetReferences(
-                overlay,
-                (CloseButtonField, frame.Close),
-                (GridField, content),
-                (LevelButtonPrefabField, sources.LevelButton));
-            return frame.Root;
-        }
-
-        private static GameObject BuildLivesOverlay(Scene scene, Sources sources)
-        {
-            var frame = BuildOverlayFrame(scene, sources, LivesOverlayName, LivesTitle, LivesPanelWidth, LivesPanelHeight, true);
-
-            var heart = UiBuilder.CreateRect(HeartName, frame.Panel);
-            var heartWidth = HeartHeight * sources.Heart.rect.width / sources.Heart.rect.height;
-            UiBuilder.Place(heart, new Vector2(AnchorMid, AnchorHigh), new Vector2(0f, HeartPosY), new Vector2(heartWidth, HeartHeight));
-            UiBuilder.AddIcon(heart, sources.Heart, ParseColor(IconColorHex));
-
-            var livesRect = UiBuilder.CreateRect(LivesLabelName, heart);
-            UiBuilder.Stretch(livesRect);
-            var livesLabel = AddText(livesRect, sources, LivesPlaceholder, LivesOverlayCountFontSize, LivesLabelColorHex);
-
-            // Saved hidden with the lives full, as the status placeholder shows.
-            var nextLifeRect = UiBuilder.CreateRect(NextLifeName, frame.Panel);
-            TopStretch(nextLifeRect, 0f, NextLifePosY, NextLifeHeight);
-            var nextLifeLabel = AddText(nextLifeRect, sources, sources.Config.NextLifeLabel, NextLifeFontSize, OverlayTextColorHex);
-            nextLifeRect.gameObject.SetActive(false);
-
-            var statusRect = UiBuilder.CreateRect(StatusLabelName, frame.Panel);
-            TopStretch(statusRect, 0f, StatusPosY, StatusHeight);
-            var statusLabel = AddText(statusRect, sources, StatusPlaceholder, StatusFontSize, OverlayTextColorHex);
-
-            var refill = Nest(sources.ButtonPrimary, frame.Panel);
-            PlaceAtPanelBottom(refill);
-            var refillLabel = SetNestedLabel(refill, RefillText);
-
-            var overlay = frame.Root.AddComponent<LivesOverlay>();
-            SetReferences(
-                overlay,
-                (CloseButtonField, frame.Close),
-                (LivesLabelField, livesLabel),
-                (NextLifeLabelField, nextLifeLabel),
-                (StatusLabelField, statusLabel),
-                (RefillButtonField, Single<Button>(refill.gameObject, ButtonPrimaryName)),
-                (RefillLabelField, refillLabel));
-            return frame.Root;
-        }
-
-        private static GameObject BuildNotEnoughGoldOverlay(Scene scene, Sources sources)
-        {
-            var frame = BuildOverlayFrame(
-                scene, sources, NotEnoughGoldOverlayName, NotEnoughGoldTitle, NotEnoughGoldPanelWidth, NotEnoughGoldPanelHeight, true);
-
-            var stack = UiBuilder.CreateRect(CoinStackName, frame.Panel);
-            UiBuilder.Place(stack, new Vector2(AnchorMid, AnchorHigh), new Vector2(0f, CoinStackPosY), new Vector2(CoinStackSize, CoinStackSize));
-            UiBuilder.AddIcon(stack, sources.CoinStack, ParseColor(IconColorHex));
-
-            var shortfallRect = UiBuilder.CreateRect(ShortfallName, frame.Panel);
-            TopStretch(shortfallRect, OverlayTextInset, ShortfallPosY, ShortfallHeight);
-            var shortfall = AddWrappingText(
-                shortfallRect, sources, StoreTexts.Shortfall(ShortfallPlaceholder, sources.Config), ShortfallFontSize, OverlayTextColorHex);
-
-            var getGold = Nest(sources.ButtonPrimary, frame.Panel);
-            PlaceAtPanelBottom(getGold);
-            SetNestedLabel(getGold, GetGoldText);
-
-            var overlay = frame.Root.AddComponent<NotEnoughGoldOverlay>();
-            SetReferences(
-                overlay,
-                (CloseButtonField, frame.Close),
-                (ShortfallLabelField, shortfall),
-                (GetGoldButtonField, Single<Button>(getGold.gameObject, ButtonPrimaryName)));
-            return frame.Root;
-        }
-
-        /// <summary>
-        /// A title, a text and an OK button; no close button, since OK is its
-        /// one button. Written at the short size with a failed purchase; the
-        /// tall size, for the privacy text (Module 49), is written beside it
-        /// for <see cref="MessageOverlay.ShowLong"/>. The text shrinks from
-        /// 48 toward 40 only when it would not fit.
-        /// </summary>
-        private static GameObject BuildMessageOverlay(Scene scene, Sources sources)
-        {
-            var config = sources.Config;
-            var frame = BuildOverlayFrame(
-                scene, sources, MessageOverlayName, config.PurchaseFailedTitle, MessagePanelWidth, MessagePanelHeight, false);
-
-            var textRect = UiBuilder.CreateRect(TextName, frame.Panel);
-            TopStretch(textRect, OverlayTextInset, MessageTextPosY, MessageTextHeight);
-            var text = AddWrappingText(textRect, sources, config.PurchaseFailedText, MessageTextFontSize, OverlayTextColorHex);
-            text.enableAutoSizing = true;
-            text.fontSizeMin = MessageTextMinFontSize;
-            text.fontSizeMax = MessageTextFontSize;
-
-            var ok = Nest(sources.ButtonPrimary, frame.Panel);
-            PlaceAtPanelBottom(ok);
-            SetNestedLabel(ok, OkText);
-
-            var overlay = frame.Root.AddComponent<MessageOverlay>();
-            SetReferences(
-                overlay,
-                (TitleLabelField, frame.Title),
-                (TextLabelField, text),
-                (OkButtonField, Single<Button>(ok.gameObject, ButtonPrimaryName)),
-                (PanelField, frame.Panel));
-            SetVector2(overlay, ShortPanelSizeField, new Vector2(MessagePanelWidth, MessagePanelHeight));
-            SetFloat(overlay, ShortTextHeightField, MessageTextHeight);
-            SetVector2(overlay, LongPanelSizeField, new Vector2(MessagePanelWidth, MessageLongPanelHeight));
-            SetFloat(overlay, LongTextHeightField, MessageLongTextHeight);
-            return frame.Root;
-        }
-
-        /// <summary>
-        /// The end of the campaign (Module 49): the frame with its close
-        /// button, the title wrapping onto two lines and Restart (Button
-        /// Primary) at the foot, the texts from the UI Config; the overlay
-        /// sets them again when it opens.
-        /// </summary>
-        private static GameObject BuildEndOfContentOverlay(Scene scene, Sources sources)
-        {
-            var config = sources.Config;
-            var frame = BuildOverlayFrame(
-                scene, sources, EndOfContentOverlayName, config.EndOfContentTitle, EndOfContentPanelWidth, EndOfContentPanelHeight, true);
-
-            // The frame's title, kept clear of the close button, grows
-            // downward from its top: its pivot is the top edge.
-            frame.Title.textWrappingMode = TextWrappingModes.Normal;
-            var titleRect = frame.Title.rectTransform;
-            titleRect.sizeDelta = new Vector2(titleRect.sizeDelta.x, EndOfContentTitleHeight);
-
-            var restart = Nest(sources.ButtonPrimary, frame.Panel);
-            restart.name = RestartName;
-            PlaceAtPanelBottom(restart);
-            Record(restart.gameObject);
-            var restartLabel = SetNestedLabel(restart, config.EndOfContentRestartLabel);
-
-            var overlay = frame.Root.AddComponent<EndOfContentOverlay>();
-            SetReferences(
-                overlay,
-                (CloseButtonField, frame.Close),
-                (TitleLabelField, frame.Title),
-                (RestartButtonField, Single<Button>(restart.gameObject, ButtonPrimaryName)),
-                (RestartLabelField, restartLabel));
-            return frame.Root;
-        }
-
-        /// <summary>The simulated store's sheet: the offer, the line saying nothing is charged, Cancel and Buy.</summary>
-        private static GameObject BuildTestPurchaseOverlay(Scene scene, Sources sources)
-        {
-            var config = sources.Config;
-            var frame = BuildOverlayFrame(
-                scene, sources, TestPurchaseOverlayName, config.TestPurchaseTitle, TestPurchasePanelWidth, TestPurchasePanelHeight, true);
-
-            var offerRect = UiBuilder.CreateRect(OfferName, frame.Panel);
-            TopStretch(offerRect, OverlayTextInset, OfferPosY, OfferHeight);
-            var offerText = StoreTexts.OfferLine(new GoldOffer(ProductIdPlaceholder, GoldPlaceholder, PriceTextPlaceholder), config);
-            var offer = AddText(offerRect, sources, offerText, OfferFontSize, OverlayTextColorHex);
-
-            var noteRect = UiBuilder.CreateRect(NoteName, frame.Panel);
-            TopStretch(noteRect, OverlayTextInset, NotePosY, NoteHeight);
-            var note = AddWrappingText(noteRect, sources, config.TestPurchaseNote, NoteFontSize, OverlayTextColorHex);
-
-            var cancel = Nest(sources.ButtonSecondary, frame.Panel);
-            PlaceSheetButton(cancel, -SheetButtonOffsetX);
-            SetNestedLabel(cancel, CancelText);
-
-            var buy = Nest(sources.ButtonPrimary, frame.Panel);
-            PlaceSheetButton(buy, SheetButtonOffsetX);
-            SetNestedLabel(buy, BuyText);
-
-            var overlay = frame.Root.AddComponent<TestPurchaseOverlay>();
-            SetReferences(
-                overlay,
-                (CloseButtonField, frame.Close),
-                (TitleLabelField, frame.Title),
-                (OfferLabelField, offer),
-                (NoteLabelField, note),
-                (BuyButtonField, Single<Button>(buy.gameObject, ButtonPrimaryName)),
-                (CancelButtonField, Single<Button>(cancel.gameObject, ButtonSecondaryName)));
-            return frame.Root;
-        }
-
-        /// <summary>One row of the Win Streak ladder: the wins, the joker's icon, the reward and its state.</summary>
-        private static GameObject BuildStreakLadderRow(Scene scene, Sources sources)
-        {
-            var config = sources.Config;
-            var reward = new StreakReward(PlaceholderClockWins, JokerKind.Clock, PlaceholderRewardCount);
-            var root = CreateRoot(StreakLadderRowName, scene, sources.Layer);
-            var rect = (RectTransform)root.transform;
-            UiBuilder.PlaceCentered(rect, new Vector2(LadderRowPreviewWidth, LadderRowHeight));
-            AddSliced(rect, sources.Panel, PanelColorHex, CardPanelPixelsPerUnitMultiplier);
-            root.AddComponent<LayoutElement>().preferredHeight = LadderRowHeight;
-
-            var wins = UiBuilder.CreateRect(WinsName, rect);
-            UiBuilder.SetAnchors(wins, new Vector2(AnchorLow, AnchorLow), new Vector2(AnchorLow, AnchorHigh));
-            wins.offsetMin = new Vector2(LadderWinsLeft, 0f);
-            wins.offsetMax = new Vector2(LadderWinsLeft + LadderWinsWidth, 0f);
-            var winsLabel = AddText(wins, sources, StreakTexts.LadderWins(reward.Wins, config), LadderFontSize, OverlayTextColorHex);
-            winsLabel.alignment = TextAlignmentOptions.MidlineLeft;
-
-            var icon = UiBuilder.CreateRect(IconName, rect);
-            UiBuilder.Place(icon, new Vector2(AnchorLow, AnchorMid), new Vector2(LadderIconLeft, 0f), new Vector2(LadderIconSize, LadderIconSize));
-            var iconImage = UiBuilder.AddIcon(icon, sources.JokerIcons.IconOf(reward.Joker), ParseColor(IconColorHex));
-
-            var rewardLabel = AddBandText(
-                rect, sources, RewardName, LadderRewardLeft, LadderRewardRight, StreakTexts.LadderReward(reward, config), LadderFontSize);
-
-            var state = UiBuilder.CreateRect(StateName, rect);
-            UiBuilder.SetAnchors(state, new Vector2(AnchorHigh, AnchorLow), new Vector2(AnchorHigh, AnchorHigh));
-            state.offsetMin = new Vector2(-(LadderStateInset + LadderStateWidth), 0f);
-            state.offsetMax = new Vector2(-LadderStateInset, 0f);
-            var stateLabel = AddText(
-                state, sources, StreakTexts.LadderState(StreakRewardState.Next, config), LadderStateFontSize, OverlayTextColorHex);
-            stateLabel.alignment = TextAlignmentOptions.MidlineRight;
-
-            var row = root.AddComponent<StreakLadderRow>();
-            SetReferences(
-                row,
-                (WinsLabelField, winsLabel),
-                (IconField, iconImage),
-                (RewardLabelField, rewardLabel),
-                (StateLabelField, stateLabel));
-            return root;
-        }
-
-        /// <summary>
-        /// The Win Streak overlay: the current and best streaks side by side,
-        /// the ladder in a scroll view — its rows created at runtime, one per
-        /// reward — and the rule at the bottom.
-        /// </summary>
-        private static GameObject BuildWinStreakOverlay(Scene scene, Sources sources, GameObject rowAsset)
-        {
-            var config = sources.Config;
-            var frame = BuildOverlayFrame(
-                scene, sources, WinStreakOverlayName, WinStreakTitle, WinStreakPanelWidth, WinStreakPanelHeight(), true);
-
-            var streak = UiBuilder.CreateRect(StreakName, frame.Panel);
-            TopStretch(streak, 0f, StreakLinePosY, StreakLineHeight);
-            streak.anchorMax = new Vector2(AnchorMid, AnchorHigh);
-            var streakLabel = AddText(streak, sources, StreakTexts.CurrentStreak(StreakPlaceholder, config), StreakLineFontSize, OverlayTextColorHex);
-
-            var best = UiBuilder.CreateRect(BestName, frame.Panel);
-            TopStretch(best, 0f, StreakLinePosY, StreakLineHeight);
-            best.anchorMin = new Vector2(AnchorMid, AnchorHigh);
-            var bestLabel = AddText(best, sources, StreakTexts.BestStreak(BestStreakPlaceholder, config), StreakLineFontSize, OverlayTextColorHex);
-
-            var scroll = UiBuilder.CreateRect(ScrollViewName, frame.Panel);
-            UiBuilder.Stretch(scroll);
-            scroll.offsetMin = new Vector2(ScrollInset, LadderBottom);
-            scroll.offsetMax = new Vector2(-ScrollInset, -LadderTop);
-            var viewport = AddViewport(scroll, HardScrollEdge);
-            var content = UiBuilder.CreateRect(ContentName, viewport);
-            TopStretch(content, 0f, 0f, 0f);
-            var layout = AddColumn(content);
-            layout.spacing = LadderSpacing;
-            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            AddVerticalScroll(scroll, viewport, content);
-
-            var rule = UiBuilder.CreateRect(RuleName, frame.Panel);
-            BottomStretch(rule, OverlayTextInset, RulePosY, RuleHeight);
-            var ruleLabel = AddWrappingText(rule, sources, config.StreakRuleText, RuleFontSize, OverlayTextColorHex);
-
-            var overlay = frame.Root.AddComponent<WinStreakOverlay>();
-            SetReferences(
-                overlay,
-                (CloseButtonField, frame.Close),
-                (StreakLabelField, streakLabel),
-                (BestLabelField, bestLabel),
-                (RowsField, content),
-                (RowPrefabField, Single<StreakLadderRow>(rowAsset, StreakLadderRowName)),
-                (RuleLabelField, ruleLabel));
-            return frame.Root;
-        }
-
-        /// <summary>
-        /// The Win Streak panel's height (the Module 45 follow-up): the header,
-        /// the ladder of the default reward table (D61) and the rule under it,
-        /// so no gap is left between them; a longer table scrolls.
-        /// </summary>
-        private static float WinStreakPanelHeight()
-        {
-            var rows = PlaceholderStreakRewards().Length;
-            return LadderTop + rows * LadderRowHeight + (rows - 1) * LadderSpacing + LadderBottom;
-        }
-
-        /// <summary>One line of the Streak Reward overlay: a joker's icon and "+1 Rocket", centred together.</summary>
-        private static GameObject BuildStreakPrize(Scene scene, Sources sources)
-        {
-            var prize = new JokerPrize(JokerKind.Rocket, PlaceholderRewardCount);
-            var root = CreateRoot(StreakPrizeName, scene, sources.Layer);
-            var rect = (RectTransform)root.transform;
-            UiBuilder.PlaceCentered(rect, new Vector2(PrizePreviewWidth, PrizeHeight));
-            root.AddComponent<LayoutElement>().preferredHeight = PrizeHeight;
-
-            // The icon and the label centred together as one group, under the
-            // centred lines above them, whatever the label's width.
-            var group = root.AddComponent<HorizontalLayoutGroup>();
-            group.spacing = PrizeSpacing;
-            group.childAlignment = TextAnchor.MiddleCenter;
-            group.childControlWidth = true;
-            group.childControlHeight = true;
-            group.childForceExpandWidth = false;
-            group.childForceExpandHeight = false;
-
-            var icon = UiBuilder.CreateRect(IconName, rect);
-            var iconElement = icon.gameObject.AddComponent<LayoutElement>();
-            iconElement.preferredWidth = PrizeIconSize;
-            iconElement.preferredHeight = PrizeIconSize;
-            var iconImage = UiBuilder.AddIcon(icon, sources.JokerIcons.IconOf(prize.Joker), ParseColor(IconColorHex));
-
-            var labelRect = UiBuilder.CreateRect(PrizeLabelName, rect);
-            var label = AddText(labelRect, sources, StreakTexts.Prize(prize, sources.Config), PrizeFontSize, OverlayTextColorHex);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
-
-            var component = root.AddComponent<StreakPrize>();
-            SetReferences(component, (IconField, iconImage), (LabelField, label));
-            return root;
-        }
-
-        /// <summary>
-        /// The Streak Reward overlay: the fire, the headline, a column of
-        /// prize lines created at runtime, and Collect. No close button:
-        /// Collect is its one button, and Back closes it too.
-        /// </summary>
-        private static GameObject BuildStreakRewardOverlay(Scene scene, Sources sources, GameObject prizeAsset)
-        {
-            var frame = BuildOverlayFrame(
-                scene, sources, StreakRewardOverlayName, StreakRewardTitle, StreakRewardPanelWidth, StreakRewardPanelHeight, false);
-
-            var fire = UiBuilder.CreateRect(FireName, frame.Panel);
-            UiBuilder.Place(fire, new Vector2(AnchorMid, AnchorHigh), new Vector2(0f, RewardFirePosY), new Vector2(RewardFireSize, RewardFireSize));
-            UiBuilder.AddIcon(fire, sources.Fire, ParseColor(IconColorHex));
-
-            var headline = UiBuilder.CreateRect(HeadlineName, frame.Panel);
-            TopStretch(headline, OverlayTextInset, HeadlinePosY, HeadlineHeight);
-            var headlineLabel = AddText(
-                headline, sources, StreakTexts.RewardHeadline(PlaceholderRocketWins, sources.Config), HeadlineFontSize, OverlayTextColorHex);
-
-            var prizes = UiBuilder.CreateRect(PrizesName, frame.Panel);
-            TopStretch(prizes, OverlayTextInset, PrizesPosY, 0f);
-            AddColumn(prizes);
-            var fitter = prizes.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var collect = Nest(sources.ButtonPrimary, frame.Panel);
-            PlaceAtPanelBottom(collect);
-            SetNestedLabel(collect, CollectText);
-
-            var overlay = frame.Root.AddComponent<StreakRewardOverlay>();
-            SetReferences(
-                overlay,
-                (HeadlineLabelField, headlineLabel),
-                (PrizesField, prizes),
-                (PrizePrefabField, Single<StreakPrize>(prizeAsset, StreakPrizeName)),
-                (CollectButtonField, Single<Button>(collect.gameObject, ButtonPrimaryName)));
-            return frame.Root;
-        }
-
         /// <summary>
         /// One cell of Profile's avatar grid, the prefab Profile instantiates
         /// per avatar: the avatar's disc, which takes the press for the button
@@ -1656,144 +884,6 @@ namespace GateRush.UI.Editor
                 (IconField, iconImage),
                 (SelectedMarkField, selected.gameObject));
             return root;
-        }
-
-        /// <summary>
-        /// The Profile overlay: the chosen avatar, large; the name field with
-        /// the edit hint and the refusal line under it; the scrolling grid of
-        /// avatars, five per row, whose cells are created at runtime; and the
-        /// four statistics in two rows.
-        /// </summary>
-        private static GameObject BuildProfileOverlay(Scene scene, Sources sources, GameObject avatarButtonAsset)
-        {
-            var config = sources.Config;
-            var frame = BuildOverlayFrame(
-                scene, sources, ProfileOverlayName, config.ProfileTitle, ProfilePanelWidth, ProfilePanelHeight, true);
-
-            var avatar = UiBuilder.CreateRect(AvatarName, frame.Panel);
-            UiBuilder.Place(
-                avatar, new Vector2(AnchorMid, AnchorHigh), new Vector2(0f, ProfileAvatarPosY), new Vector2(ProfileAvatarSize, ProfileAvatarSize));
-            var avatarImage = UiBuilder.AddIcon(avatar, sources.AvatarCatalog.SpriteAt(0), ParseColor(IconColorHex));
-
-            var nameField = AddNameField(frame.Panel, sources);
-
-            var hint = UiBuilder.CreateRect(HintName, frame.Panel);
-            TopStretch(hint, OverlayTextInset, NameHintPosY, NameLineHeight);
-            var hintLabel = AddText(hint, sources, config.NameEditHint, NameLineFontSize, NameHintColorHex);
-
-            var refusal = UiBuilder.CreateRect(RefusalName, frame.Panel);
-            TopStretch(refusal, OverlayTextInset, NameRefusalPosY, NameLineHeight);
-            var refusalLabel = AddWrappingText(refusal, sources, string.Empty, NameLineFontSize, NameRefusalColorHex);
-
-            var scroll = UiBuilder.CreateRect(ScrollViewName, frame.Panel);
-            UiBuilder.Stretch(scroll);
-            scroll.offsetMin = new Vector2(ScrollInset, ProfileGridBottom);
-            scroll.offsetMax = new Vector2(-ScrollInset, -ProfileGridTop);
-            var viewport = AddViewport(scroll, SoftScrollEdge);
-            var content = UiBuilder.CreateRect(ContentName, viewport);
-            TopStretch(content, 0f, 0f, 0f);
-            var avatarButton = Single<AvatarButton>(avatarButtonAsset, AvatarButtonName);
-            AddCenteredGrid(
-                content, ((RectTransform)avatarButton.transform).sizeDelta, ProfileGridColumns,
-                ProfilePanelWidth - (ScrollInset + ScrollInset), AvatarButtonName);
-            AddVerticalScroll(scroll, viewport, content);
-
-            var statistics = UiBuilder.CreateRect(StatisticsName, frame.Panel);
-            BottomStretch(statistics, StatisticsInset, StatisticsPosY, StatisticsHeight);
-            var levelsCompleted = AddStatistic(
-                statistics, sources, LevelsCompletedName, new Vector2(AnchorLow, AnchorMid), new Vector2(AnchorMid, AnchorHigh),
-                config.LevelsCompletedLabel, ProfileTexts.Statistic(LevelsCompletedPlaceholder, config));
-            var campaignLevel = AddStatistic(
-                statistics, sources, CampaignLevelName, new Vector2(AnchorMid, AnchorMid), new Vector2(AnchorHigh, AnchorHigh),
-                config.CampaignLevelLabel, ProfileTexts.CampaignLevel(CampaignLevelPlaceholder, config));
-            var bestStreak = AddStatistic(
-                statistics, sources, BestStreakName, new Vector2(AnchorLow, AnchorLow), new Vector2(AnchorMid, AnchorMid),
-                config.BestStreakLabel, ProfileTexts.Statistic(BestStreakPlaceholder, config));
-            var lifetimeGold = AddStatistic(
-                statistics, sources, LifetimeGoldName, new Vector2(AnchorMid, AnchorLow), new Vector2(AnchorHigh, AnchorMid),
-                config.LifetimeGoldLabel, ProfileTexts.Statistic(LifetimeGoldPlaceholder, config));
-
-            var overlay = frame.Root.AddComponent<ProfileOverlay>();
-            SetReferences(
-                overlay,
-                (CloseButtonField, frame.Close),
-                (TitleLabelField, frame.Title),
-                (AvatarImageField, avatarImage),
-                (NameFieldField, nameField),
-                (HintLabelField, hintLabel),
-                (RefusalLabelField, refusalLabel),
-                (GridField, content),
-                (AvatarButtonPrefabField, avatarButton),
-                (LevelsCompletedLabelField, levelsCompleted.Label),
-                (LevelsCompletedValueField, levelsCompleted.Value),
-                (CampaignLevelLabelField, campaignLevel.Label),
-                (CampaignLevelValueField, campaignLevel.Value),
-                (BestStreakLabelField, bestStreak.Label),
-                (BestStreakValueField, bestStreak.Value),
-                (LifetimeGoldLabelField, lifetimeGold.Label),
-                (LifetimeGoldValueField, lifetimeGold.Value));
-            return frame.Root;
-        }
-
-        /// <summary>
-        /// Profile's name field: the dark pill as its box (the Module 45
-        /// follow-up), a masked text area holding the one-line white text, and
-        /// TextMeshPro's input field over them — one line, no character limit,
-        /// so a name too long can be typed and refused, the text selected on
-        /// focus and the old name back on Escape, with a white caret and a
-        /// blue selection the white text reads on. Its navigation is off, as
-        /// every button's is.
-        /// </summary>
-        private static TMP_InputField AddNameField(RectTransform panel, Sources sources)
-        {
-            var field = UiBuilder.CreateRect(NameFieldName, panel);
-            UiBuilder.Place(
-                field, new Vector2(AnchorMid, AnchorHigh), new Vector2(0f, NameFieldPosY), new Vector2(NameFieldWidth, NameFieldHeight));
-            var box = AddSliced(field, sources.Pill, OwnColorsHex, NameFieldPixelsPerUnitMultiplier);
-            box.raycastTarget = true;
-
-            var textArea = UiBuilder.CreateRect(TextAreaName, field);
-            UiBuilder.Stretch(textArea);
-            textArea.offsetMin = new Vector2(NameFieldTextInset, 0f);
-            textArea.offsetMax = new Vector2(-NameFieldTextInset, 0f);
-            textArea.gameObject.AddComponent<RectMask2D>();
-
-            var textRect = UiBuilder.CreateRect(TextName, textArea);
-            UiBuilder.Stretch(textRect);
-            var text = AddText(textRect, sources, NamePlaceholder, NameFontSize, NameTextColorHex);
-
-            var input = field.gameObject.AddComponent<TMP_InputField>();
-            input.targetGraphic = box;
-            input.textViewport = textArea;
-            input.textComponent = text;
-            input.lineType = TMP_InputField.LineType.SingleLine;
-            input.contentType = TMP_InputField.ContentType.Standard;
-            input.characterLimit = 0;
-            input.onFocusSelectAll = true;
-            input.restoreOriginalTextOnEscape = true;
-            input.customCaretColor = true;
-            input.caretColor = ParseColor(NameCaretColorHex);
-            input.selectionColor = ParseColor(NameSelectionColorHex);
-            input.navigation = new Navigation { mode = Navigation.Mode.None };
-            input.text = NamePlaceholder;
-            return input;
-        }
-
-        /// <summary>One of Profile's statistics between <paramref name="anchorMin"/> and <paramref name="anchorMax"/>: its label over its value.</summary>
-        private static StatisticParts AddStatistic(
-            RectTransform parent, Sources sources, string name, Vector2 anchorMin, Vector2 anchorMax, string labelText, string valueText)
-        {
-            var cell = UiBuilder.CreateRect(name, parent);
-            UiBuilder.SetAnchors(cell, anchorMin, anchorMax);
-
-            var labelRect = UiBuilder.CreateRect(StatisticLabelName, cell);
-            UiBuilder.SetAnchors(labelRect, new Vector2(AnchorLow, AnchorMid), new Vector2(AnchorHigh, AnchorHigh));
-            var label = AddText(labelRect, sources, labelText, StatisticLabelFontSize, OverlayTextColorHex);
-
-            var valueRect = UiBuilder.CreateRect(StatisticValueName, cell);
-            UiBuilder.SetAnchors(valueRect, new Vector2(AnchorLow, AnchorLow), new Vector2(AnchorHigh, AnchorMid));
-            var value = AddText(valueRect, sources, valueText, StatisticValueFontSize, OverlayTextColorHex);
-            return new StatisticParts(label, value);
         }
 
         /// <summary>The reward table of D61, for the placeholders the streak's prefabs show in the Editor.</summary>
@@ -1924,207 +1014,6 @@ namespace GateRush.UI.Editor
         }
 
         /// <summary>
-        /// The result panel over a level (Module 41): the frame with no close
-        /// button — the buttons are the way out — and the title, the gold row
-        /// with the coin, the closing message, and the row of Next (Button
-        /// Primary), Restart after a free-play win (Button Secondary), Restart
-        /// after a loss (Button Primary, saved hidden) and Menu (Button Round
-        /// with the home icon, close to their height), and, saved hidden for
-        /// a loss, the large hourglass and the heart with "-1" (the Module 45
-        /// follow-up). Written as a campaign win with gold and the
-        /// closing message, the texts from the UI Config; the overlay sets
-        /// them all again when it opens, and sizes the panel by the result's
-        /// shape from the four sizes written here (the UI polish pass). The
-        /// frame's motion opens and closes it (Module 47).
-        /// </summary>
-        private static GameObject BuildResultOverlay(Scene scene, Sources sources)
-        {
-            var config = sources.Config;
-            var frame = BuildOverlayFrame(
-                scene, sources, ResultOverlayName, config.LevelCompleteTitle, ResultPanelWidth, ResultPanelHeight, false);
-
-            // Centred on the panel whatever the amount's width: the fitter
-            // sizes the row to the coin and the amount.
-            var gold = UiBuilder.CreateRect(GoldRowName, frame.Panel);
-            UiBuilder.Place(gold, new Vector2(AnchorMid, AnchorHigh), new Vector2(0f, GoldRowPosY), new Vector2(0f, GoldRowHeight));
-            var goldLayout = gold.gameObject.AddComponent<HorizontalLayoutGroup>();
-            goldLayout.spacing = GoldRowSpacing;
-            goldLayout.childAlignment = TextAnchor.MiddleCenter;
-            goldLayout.childControlWidth = true;
-            goldLayout.childControlHeight = true;
-            goldLayout.childForceExpandWidth = false;
-            goldLayout.childForceExpandHeight = false;
-            var goldFitter = gold.gameObject.AddComponent<ContentSizeFitter>();
-            goldFitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            goldFitter.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
-
-            var coin = UiBuilder.CreateRect(CoinName, gold);
-            var coinElement = coin.gameObject.AddComponent<LayoutElement>();
-            coinElement.preferredWidth = GoldCoinSize;
-            coinElement.preferredHeight = GoldCoinSize;
-            UiBuilder.AddIcon(coin, sources.Coin, ParseColor(IconColorHex));
-
-            var amount = UiBuilder.CreateRect(AmountName, gold);
-            var goldLabel = AddText(amount, sources, LevelPanelTexts.GoldEarned(GoldEarnedPlaceholder, config), GoldFontSize, OverlayTextColorHex);
-
-            var messageRect = UiBuilder.CreateRect(MessageName, frame.Panel);
-            TopStretch(messageRect, OverlayTextInset, ClosingMessagePosY, ClosingMessageHeight);
-            var messageLabel = AddWrappingText(messageRect, sources, config.ClosingMessage, ClosingMessageFontSize, OverlayTextColorHex);
-
-            // After a loss, the middle the gold row and the message leave
-            // empty: the large hourglass and, under it in the campaign, the
-            // heart with "-1". Both saved hidden, as for the win written here.
-            var lossArt = UiBuilder.CreateRect(LossArtName, frame.Panel);
-            PlaceBelowTop(lossArt, AnchorMid, 0f, LossHourglassTop, new Vector2(LossHourglassSize, LossHourglassSize));
-            UiBuilder.AddIcon(lossArt, sources.Hourglass, ParseColor(IconColorHex));
-            lossArt.gameObject.SetActive(false);
-
-            var lifeLost = UiBuilder.CreateRect(LifeLostName, frame.Panel);
-            UiBuilder.Place(lifeLost, new Vector2(AnchorMid, AnchorHigh), new Vector2(0f, -LifeLostRowTop), new Vector2(0f, LifeLostRowHeight));
-            var lifeLostLayout = lifeLost.gameObject.AddComponent<HorizontalLayoutGroup>();
-            lifeLostLayout.spacing = LifeLostSpacing;
-            lifeLostLayout.childAlignment = TextAnchor.MiddleCenter;
-            lifeLostLayout.childControlWidth = true;
-            lifeLostLayout.childControlHeight = true;
-            lifeLostLayout.childForceExpandWidth = false;
-            lifeLostLayout.childForceExpandHeight = false;
-            var lifeLostFitter = lifeLost.gameObject.AddComponent<ContentSizeFitter>();
-            lifeLostFitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            lifeLostFitter.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
-
-            var lostHeart = UiBuilder.CreateRect(HeartName, lifeLost);
-            var lostHeartElement = lostHeart.gameObject.AddComponent<LayoutElement>();
-            lostHeartElement.preferredHeight = LifeLostRowHeight;
-            lostHeartElement.preferredWidth = LifeLostRowHeight * sources.Heart.rect.width / sources.Heart.rect.height;
-            UiBuilder.AddIcon(lostHeart, sources.Heart, ParseColor(IconColorHex));
-
-            var lostAmount = UiBuilder.CreateRect(AmountName, lifeLost);
-            var lifeLostLabel = AddText(lostAmount, sources, config.LifeLostLabel, LifeLostFontSize, LifeLostColorHex);
-            lifeLost.gameObject.SetActive(false);
-
-            // The row centres the buttons that show: hidden ones take no room.
-            var row = UiBuilder.CreateRect(ButtonsName, frame.Panel);
-            BottomStretch(row, 0f, PanelButtonPosY, ResultButtonHeight);
-            var rowLayout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            rowLayout.spacing = ResultButtonGap;
-            rowLayout.childAlignment = TextAnchor.MiddleCenter;
-            rowLayout.childControlWidth = false;
-            rowLayout.childControlHeight = false;
-            rowLayout.childForceExpandWidth = false;
-            rowLayout.childForceExpandHeight = false;
-
-            var next = AddResultButton(row, sources.ButtonPrimary, NextName);
-            var nextLabel = SetNestedLabel(next, config.NextButtonLabel);
-            var winRestart = AddResultButton(row, sources.ButtonSecondary, WinRestartName);
-            var winRestartLabel = SetNestedLabel(winRestart, config.RestartButtonLabel);
-            var lossRestart = AddResultButton(row, sources.ButtonPrimary, LossRestartName);
-            var lossRestartLabel = SetNestedLabel(lossRestart, config.RestartButtonLabel);
-            lossRestart.gameObject.SetActive(false);
-            Record(lossRestart.gameObject);
-
-            var menu = Nest(sources.ButtonRound, row);
-            menu.name = MenuName;
-            menu.sizeDelta = new Vector2(ResultMenuButtonSize, ResultMenuButtonSize);
-            Record(menu);
-            Record(menu.gameObject);
-            SetRoundIcon(menu, sources.Home);
-
-            var overlay = frame.Root.AddComponent<ResultOverlay>();
-            SetReferences(
-                overlay,
-                (MotionField, frame.Motion),
-                (PanelField, frame.Panel),
-                (TitleLabelField, frame.Title),
-                (GoldRowField, gold.gameObject),
-                (GoldCoinField, coin),
-                (GoldLabelField, goldLabel),
-                (MessageLabelField, messageLabel),
-                (LossArtField, lossArt.gameObject),
-                (LifeLostField, lifeLost.gameObject),
-                (LifeLostLabelField, lifeLostLabel),
-                (NextButtonField, Single<Button>(next.gameObject, ButtonPrimaryName)),
-                (NextLabelField, nextLabel),
-                (WinRestartButtonField, Single<Button>(winRestart.gameObject, ButtonSecondaryName)),
-                (WinRestartLabelField, winRestartLabel),
-                (LossRestartButtonField, Single<Button>(lossRestart.gameObject, ButtonPrimaryName)),
-                (LossRestartLabelField, lossRestartLabel),
-                (MenuButtonField, Single<Button>(menu.gameObject, ButtonRoundName)));
-            SetVector2(overlay, RewardPanelSizeField, RewardPanelSize);
-            SetVector2(overlay, CompactPanelSizeField, CompactPanelSize);
-            SetVector2(overlay, LossPanelSizeField, LossPanelSize);
-            SetVector2(overlay, LifeLostPanelSizeField, LifeLostPanelSize);
-            return frame.Root;
-        }
-
-        /// <summary>One of the result panel's rectangular buttons: a <paramref name="prefab"/> instance named <paramref name="name"/> at the result button's size.</summary>
-        private static RectTransform AddResultButton(RectTransform row, GameObject prefab, string name)
-        {
-            var button = Nest(prefab, row);
-            button.name = name;
-            button.sizeDelta = new Vector2(ResultButtonWidth, ResultButtonHeight);
-            Record(button);
-            Record(button.gameObject);
-            return button;
-        }
-
-        /// <summary>
-        /// The confirmation before a lost life (Module 41): the frame with no
-        /// close button, the title, the line, Keep playing at the foot (Button
-        /// Primary, green) and Lose a life above it — a Button Primary whose
-        /// face is red on this instance only. Written as
-        /// Leave level with a streak at risk, the texts from the UI Config; the
-        /// overlay sets them all again when it opens. The frame's motion opens
-        /// and closes it (Module 47).
-        /// </summary>
-        private static GameObject BuildConfirmOverlay(Scene scene, Sources sources)
-        {
-            var config = sources.Config;
-            var frame = BuildOverlayFrame(
-                scene, sources, ConfirmOverlayName, config.LeaveLevelTitle, ConfirmPanelWidth, ConfirmPanelHeight, false);
-
-            var lineRect = UiBuilder.CreateRect(LineName, frame.Panel);
-            TopStretch(lineRect, OverlayTextInset, ConfirmLinePosY, ConfirmLineHeight);
-            var line = AddWrappingText(
-                lineRect, sources, LevelPanelTexts.ConfirmLine(StreakAtRiskPlaceholder, config), ConfirmLineFontSize, OverlayTextColorHex);
-
-            var keep = Nest(sources.ButtonPrimary, frame.Panel);
-            keep.name = KeepPlayingName;
-            Record(keep.gameObject);
-            PlaceAtPanelBottom(keep);
-            var keepLabel = SetNestedLabel(keep, config.KeepPlayingLabel);
-
-            var lose = Nest(sources.ButtonPrimary, frame.Panel);
-            lose.name = LoseLifeName;
-            UiBuilder.Place(
-                lose, new Vector2(AnchorMid, AnchorLow), new Vector2(0f, PanelButtonPosY + keep.sizeDelta.y + ConfirmButtonGap), lose.sizeDelta);
-            Record(lose);
-            Record(lose.gameObject);
-            var loseLabel = SetNestedLabel(lose, config.LoseLifeLabel);
-            var loseButton = Single<Button>(lose.gameObject, ButtonPrimaryName);
-            var loseFace = FaceOf(loseButton, "the red face");
-            loseFace.sprite = sources.RedButton;
-            Record(loseFace);
-
-            // No pressed look until Module 46's press effect, as on Button Primary.
-            var sprites = loseButton.spriteState;
-            sprites.pressedSprite = null;
-            loseButton.spriteState = sprites;
-            Record(loseButton);
-
-            var overlay = frame.Root.AddComponent<ConfirmOverlay>();
-            SetReferences(
-                overlay,
-                (MotionField, frame.Motion),
-                (TitleLabelField, frame.Title),
-                (LineLabelField, line),
-                (LoseLifeButtonField, loseButton),
-                (LoseLifeLabelField, loseLabel),
-                (KeepPlayingButtonField, Single<Button>(keep.gameObject, ButtonPrimaryName)),
-                (KeepPlayingLabelField, keepLabel));
-            return frame.Root;
-        }
-
-        /// <summary>
         /// Gives <paramref name="rect"/> a fixed <paramref name="size"/>,
         /// <paramref name="x"/> across from its parent's top edge at
         /// <paramref name="anchorX"/>, its top <paramref name="top"/> below
@@ -2149,70 +1038,14 @@ namespace GateRush.UI.Editor
             }
         }
 
-        /// <summary>Assigns the serialized Vector2 <paramref name="field"/> by name; a missing field throws.</summary>
-        private static void SetVector2(Object component, string field, Vector2 value)
+        /// <summary>Writes <paramref name="value"/> into <paramref name="component"/>'s serialized colour <paramref name="field"/>.</summary>
+        private static void SetColor(Object component, string field, Color value)
         {
             using (var serialized = new SerializedObject(component))
             {
-                Property(serialized, field).vector2Value = value;
+                Property(serialized, field).colorValue = value;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
-        }
-
-        /// <summary>
-        /// The root, scrim, panel and title every overlay shares, and the
-        /// close button in the panel's corner when <paramref name="hasClose"/>.
-        /// </summary>
-        private static OverlayFrame BuildOverlayFrame(
-            Scene scene, Sources sources, string name, string title, float width, float height, bool hasClose)
-        {
-            var root = CreateRoot(name, scene, sources.Layer);
-
-            var scrim = UiBuilder.CreateRect(ScrimName, root.transform);
-            UiBuilder.Stretch(scrim);
-            // The theme's dim (the Module 45 follow-up): its colour is the UI
-            // Config's, written at save and applied again when the screens open.
-            var scrimImage = scrim.gameObject.AddComponent<Image>();
-            scrimImage.raycastTarget = true;
-            AddTint(scrim.gameObject, scrimImage, UiColorRole.Scrim);
-
-            var panel = UiBuilder.CreateRect(PanelName, root.transform);
-            UiBuilder.PlaceCentered(panel, new Vector2(width, height));
-            var panelImage = AddSliced(panel, sources.Panel, PanelColorHex, OverlayPanelPixelsPerUnitMultiplier);
-
-            // A raycast target, as the panel always was: taps on it stop there.
-            panelImage.raycastTarget = true;
-
-            // With a close button the title keeps clear of it on both sides,
-            // so it stays centred, and shrinks when it would not fit.
-            var closeSize = ((RectTransform)sources.ButtonClose.transform).sizeDelta;
-            var titleInset = hasClose ? CloseButtonInset + closeSize.x + TitleCloseGap : 0f;
-            var titleRect = UiBuilder.CreateRect(TitleName, panel);
-            TopStretch(titleRect, titleInset, OverlayTitlePosY, OverlayTitleHeight);
-            var titleLabel = AddText(titleRect, sources, title, OverlayTitleFontSize, OverlayTextColorHex);
-            if (hasClose)
-            {
-                titleLabel.enableAutoSizing = true;
-                titleLabel.fontSizeMin = OverlayTitleMinFontSize;
-                titleLabel.fontSizeMax = OverlayTitleFontSize;
-            }
-
-            Button closeButton = null;
-            if (hasClose)
-            {
-                var close = Nest(sources.ButtonClose, panel);
-                UiBuilder.Place(close, new Vector2(AnchorHigh, AnchorHigh), new Vector2(-CloseButtonInset, -CloseButtonInset), closeSize);
-                Record(close);
-                closeButton = Single<Button>(close.gameObject, ButtonCloseName);
-            }
-
-            // Module 47: every overlay's shared open and close, fading the
-            // root's group and scaling the panel.
-            var group = root.AddComponent<CanvasGroup>();
-            var motion = root.AddComponent<OverlayMotion>();
-            SetReferences(motion, (GroupField, group), (PanelField, panel));
-
-            return new OverlayFrame(root, panel, closeButton, titleLabel, motion);
         }
 
         private static GameObject CreateRoot(string name, Scene scene, int layer)
@@ -2370,18 +1203,6 @@ namespace GateRush.UI.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(instanceObject);
         }
 
-        private static void PlaceAtPanelBottom(RectTransform button)
-        {
-            UiBuilder.Place(button, new Vector2(AnchorMid, AnchorLow), new Vector2(0f, PanelButtonPosY), button.sizeDelta);
-            Record(button);
-        }
-
-        private static void PlaceSheetButton(RectTransform button, float offsetX)
-        {
-            UiBuilder.Place(button, new Vector2(AnchorMid, AnchorLow), new Vector2(offsetX, PanelButtonPosY), new Vector2(SheetButtonWidth, SheetButtonHeight));
-            Record(button);
-        }
-
         private static TMP_Text SetNestedLabel(RectTransform button, string text)
         {
             var label = Single<TMP_Text>(button.gameObject, button.name);
@@ -2469,30 +1290,16 @@ namespace GateRush.UI.Editor
         }
 
         /// <summary>
-        /// A one-line label, left-aligned, in a band over the full height of
-        /// <paramref name="parent"/>, from <paramref name="left"/> to
-        /// <paramref name="right"/> in from its sides.
-        /// </summary>
-        private static TextMeshProUGUI AddBandText(
-            RectTransform parent, Sources sources, string name, float left, float right, string text, float fontSize)
-        {
-            var rect = UiBuilder.CreateRect(name, parent);
-            HorizontalBand(rect, left, right);
-            var label = AddText(rect, sources, text, fontSize, OverlayTextColorHex);
-            label.alignment = TextAlignmentOptions.MidlineLeft;
-            return label;
-        }
-
-        /// <summary>
         /// A grid of <paramref name="columns"/> cells of <paramref name="cell"/>
         /// size on <paramref name="content"/>, with one gap between the columns
         /// and at both sides, all equal, so the grid is centred in a viewport
         /// <paramref name="viewportWidth"/> wide with the cells at their own
         /// size; the content grows with its rows. Its top and bottom padding
         /// are at least <see cref="SoftScrollEdgeUnits"/>, so the viewport's
-        /// soft edge fades no cell at rest.
+        /// soft edge fades no cell at rest. Returns the grid, whose padding
+        /// says where its first cell stands.
         /// </summary>
-        private static void AddCenteredGrid(RectTransform content, Vector2 cell, int columns, float viewportWidth, string cellName)
+        private static GridLayoutGroup AddCenteredGrid(RectTransform content, Vector2 cell, int columns, float viewportWidth, string cellName)
         {
             var gap = (viewportWidth - columns * cell.x) / (columns + 1);
             if (gap < 0f)
@@ -2513,6 +1320,7 @@ namespace GateRush.UI.Editor
             var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return grid;
         }
 
         /// <summary>A vertical layout that sizes its children to its width and to their preferred heights.</summary>
@@ -2629,25 +1437,6 @@ namespace GateRush.UI.Editor
             }
 
             return a.mainTexture == b.mainTexture;
-        }
-
-        /// <summary>
-        /// An icon placed where <paramref name="template"/> is, its anchors
-        /// moved right by <paramref name="shift"/> of the parent's width so the
-        /// glyph's drawn shape, not its file, is centred; tinted as an icon.
-        /// </summary>
-        private static GameObject AddLook(RectTransform parent, RectTransform template, string name, Sprite sprite, float shift)
-        {
-            var look = UiBuilder.CreateRect(name, parent);
-            var offset = new Vector2(shift, 0f);
-            look.anchorMin = template.anchorMin + offset;
-            look.anchorMax = template.anchorMax + offset;
-            look.pivot = template.pivot;
-            look.anchoredPosition = template.anchoredPosition;
-            look.sizeDelta = template.sizeDelta;
-            var image = UiBuilder.AddIcon(look, sprite, ParseColor(IconColorHex));
-            AddTint(look.gameObject, image, UiColorRole.Icon);
-            return look.gameObject;
         }
 
         /// <summary>A one-line, centred label in the Button Primary font; not a raycast target (<see cref="UiBuilder.AddLabel"/>).</summary>
@@ -2776,19 +1565,6 @@ namespace GateRush.UI.Editor
             return sprites[0];
         }
 
-        /// <summary>A sprite drawn 9-sliced: it must import as one sprite, with a border.</summary>
-        private static Sprite LoadSlicedSprite(string path)
-        {
-            var sprite = LoadSprite(path);
-            if (sprite.border == Vector4.zero)
-            {
-                throw new InvalidOperationException(
-                    $"{path} is drawn 9-sliced, so it needs a border (Sprite Editor: Border); it has none. Nothing was written.");
-            }
-
-            return sprite;
-        }
-
         /// <summary><paramref name="sprite"/>, refused when it has no slice border, naming it as <paramref name="what"/>.</summary>
         private static Sprite RequireSliced(Sprite sprite, string what)
         {
@@ -2852,49 +1628,6 @@ namespace GateRush.UI.Editor
             var path = PrefabPath(HandMadeFolder, name);
             return AssetDatabase.LoadAssetAtPath<GameObject>(path)
                 ?? throw new InvalidOperationException($"{path} is missing. Nothing was written.");
-        }
-
-        private readonly struct OverlayFrame
-        {
-            public OverlayFrame(GameObject root, RectTransform panel, Button close, TMP_Text title, OverlayMotion motion)
-            {
-                Root = root;
-                Panel = panel;
-                Close = close;
-                Title = title;
-                Motion = motion;
-            }
-
-            public GameObject Root { get; }
-            public RectTransform Panel { get; }
-
-            /// <summary>The close button; null for a frame built without one.</summary>
-            public Button Close { get; }
-
-            public TMP_Text Title { get; }
-
-            /// <summary>The overlay's shared open and close (Module 47), wired to the root's CanvasGroup and the panel.</summary>
-            public OverlayMotion Motion { get; }
-        }
-
-        /// <summary>A Settings row's toggle, the Button Round instance with its own icon switched off, its button and its label.</summary>
-        private readonly struct ToggleRow
-        {
-            public ToggleRow(RectTransform toggle, RectTransform ownIcon, Button button, TMP_Text label)
-            {
-                Toggle = toggle;
-                OwnIcon = ownIcon;
-                Button = button;
-                Label = label;
-            }
-
-            public RectTransform Toggle { get; }
-
-            /// <summary>Button Round's own icon, switched off; the looks take its place.</summary>
-            public RectTransform OwnIcon { get; }
-
-            public Button Button { get; }
-            public TMP_Text Label { get; }
         }
 
         /// <summary>One of Profile's statistics: its label and its value.</summary>
