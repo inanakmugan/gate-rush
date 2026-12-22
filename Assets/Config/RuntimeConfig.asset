@@ -69,12 +69,9 @@ MonoBehaviour:
   studGlossSprite: {fileID: 21300000, guid: 3e8805fceec003c40b6c6681b6e2f108, type: 3}
   singleStudSprite: {fileID: 21300000, guid: 2a32eb33788a69343a80f4ec1f5fa168, type: 3}
   singleStudGlossSprite: {fileID: 21300000, guid: 142aa15fdce89e045879847e03b09e74, type: 3}
-  floorSprite: {fileID: 21300000, guid: 423e28b26555a1046be27ae3cc42840b, type: 3}
   gateArrowSprite: {fileID: 21300000, guid: ce7612c84b6e4ab4b81287dfaef1ca69, type: 3}
   gateArrowOutlineSprite: {fileID: 21300000, guid: 9ea0fb72e1efd2d428452e023fad8102, type: 3}
   axisArrowSprite: {fileID: 21300000, guid: a3b998a840230234998d0d2bf0af528e, type: 3}
-  backgroundRampSprite: {fileID: 21300000, guid: 3cc213a1173216d489edbeda5e8ccfd0, type: 3}
-  vignetteSprite: {fileID: 21300000, guid: 48d7720f252d65444b9aa161843ef1d8, type: 3}
   roundedRectSprite: {fileID: 21300000, guid: 352b0b51373934b4cb2108c1e5c87879, type: 3}
   chainSprite: {fileID: 21300000, guid: 9c243f91b12a1fd4ead0a5829eeedc8f, type: 3}
   padlockSprite: {fileID: 21300000, guid: 94f76d6ca442b1d47bbf1c3125d693f6, type: 3}
@@ -293,11 +290,7 @@ MonoBehaviour:
   generatorPreviewFadeInSeconds: 0.1
   generatorPreviewFadeOutSeconds: 0.12
   introFont: {fileID: 11400000, guid: 7e272475c6b4f394f96d8a8ed970fc53, type: 2}
-  introPanelSprite: {fileID: 21300000, guid: e3cc49508eeea074ebdfbdbaea10c7d5, type: 3}
-  introPanelPaddingUnits: 40
-  introCloseSprite: {fileID: 21300000, guid: 189b3d6c5121f0f40801401388d40a42, type: 3}
-  introCloseCrossSprite: {fileID: 21300000, guid: 71fdee8eebf39b24a9361689ab6288e4, type: 3}
-  introBackdropColor: {r: 0, g: 0, b: 0, a: 0.85}
+  introScrimAlpha: 0.8
   introPopSeconds: 0.25
   introPopEase: 27
   introPopStartScale: 0.8
@@ -306,90 +299,92 @@ MonoBehaviour:
     title: How to Play
     text: Drag each block out through a gate of its colour!
   - mechanic: 1
-    title: Ice Block!
+    title: Ice Block
     text: Clear blocks to melt the ice. The number shows how many.
   - mechanic: 2
-    title: Ice Door!
+    title: Ice Door
     text: Clear blocks to crack open the Ice Door!
   - mechanic: 3
-    title: Layered Block!
+    title: Layered Block
     text: Each exit peels one layer. The colour beneath goes next.
   - mechanic: 4
-    title: One-Way Block!
+    title: One-Way Block
     text: This block only slides along its arrow.
   - mechanic: 5
-    title: Lock & Key!
+    title: Lock & Key
     text: Clear the block with the key to open the lock of its colour.
   - mechanic: 6
-    title: Shutter!
+    title: Shutter
     text: Clear blocks to lift the shutter and see what is beneath.
   - mechanic: 7
-    title: Generator!
+    title: Generator
     text: The machine sends its next block when there is room. Its screen shows what
       comes next.
   - mechanic: 8
-    title: Elevator!
+    title: Elevator
     text: Clear every block on the lift to bring up the next wave.
   - mechanic: 9
-    title: Time Bonus!
+    title: Time Bonus
     text: Clear this block to win extra seconds.
-  introSubtitle: New Item Unlocked!
-  howToPlaySubtitle: Welcome!
-  introTitleFontSize: 120
-  introTitleHeightUnits: 160
-  introTitleColor: {r: 0.23137255, g: 0.14117648, b: 0.4, a: 1}
-  introSubtitleFontSize: 56
-  introSubtitleHeightUnits: 80
-  introSubtitleColor: {r: 0.23137255, g: 0.14117648, b: 0.4, a: 1}
-  introIllustrationSizeUnits: {x: 960, y: 720}
+  introSubtitle: New!
+  howToPlaySubtitle: Welcome
+  introTitleColor: {r: 1, g: 1, b: 1, a: 1}
+  introTagSizeUnits: {x: 340, y: 62}
+  introTagFontSize: 36
+  introPictureSizeUnits: {x: 720, y: 320}
   introCellUnits: 255
   introHowToPlayArrowCells: 0.6
   introBlockColor: 1
   introSecondColor: 3
   introCount: 3
   introBonusSeconds: 5
-  introTextBoxSizeUnits: {x: 900, y: 260}
-  introTextBoxSprite: {fileID: 21300000, guid: f486e9f5aeea96a45a51cf31f80b9b41, type: 3}
-  introTextPaddingUnits: 40
-  introTextFontSize: 52
-  introTextColor: {r: 1, g: 1, b: 1, a: 1}
-  introSpacingUnits: 36
-  introCloseSizeUnits: 110
-  introCloseCrossSizeUnits: 66
+  introSentenceFontSize: 44
+  introSentenceMinFontSize: 36
+  introSentenceLines: 3
+  introButtonLabel: Got it
+  introButtonFontSize: 72
   introCloseSeconds: 0.15
   introCloseEase: 6
   introCloseScale: 0.95
   jokerIcons: {fileID: 11400000, guid: ec92205ed001334499340bb9a7d55a35, type: 2}
   jokerIntroductions:
   - joker: 0
-    title: Clock!
+    title: Clock
     text: Tap it to add {0} seconds to the clock.
   - joker: 1
-    title: Rocket!
+    title: Rocket
     text: Tap the Rocket, then a block, to clear its colour.
   - joker: 2
-    title: Broom!
+    title: Broom
     text: Tap the Broom, then a block, to clear that colour from every block.
-  newJokerSubtitle: New Joker Unlocked!
-  newJokerIconSizeUnits: 360
+  newJokerSubtitle: New joker
+  newJokerIconUnits: 320
   newJokerIconColor: {r: 1, g: 1, b: 1, a: 1}
+  introGlowSprite: {fileID: 21300000, guid: 474c712f689ed074992a9c0ffc6338e6, type: 3}
+  introGlowSizeUnits: {x: 640, y: 400}
+  introGlowAlpha: 0.45
   introSparkles:
-  - position: {x: -0.52, y: 0.4}
-    sizeUnits: 64
+  - position: {x: -0.5, y: 0.38}
+    sizeUnits: 84
     phase: 0
-  - position: {x: 0.5, y: 0.46}
-    sizeUnits: 44
+  - position: {x: 0.48, y: 0.42}
+    sizeUnits: 64
     phase: 0.35
-  - position: {x: 0.56, y: -0.2}
-    sizeUnits: 56
+  - position: {x: 0.54, y: -0.22}
+    sizeUnits: 76
     phase: 0.6
-  - position: {x: -0.46, y: -0.42}
-    sizeUnits: 40
+  - position: {x: -0.44, y: -0.4}
+    sizeUnits: 60
     phase: 0.8
-  - position: {x: 0.05, y: 0.58}
-    sizeUnits: 36
+  - position: {x: -0.58, y: 0.04}
+    sizeUnits: 48
     phase: 0.2
-  sparkleColor: {r: 1, g: 1, b: 0.85, a: 1}
+  - position: {x: 0.6, y: 0.12}
+    sizeUnits: 52
+    phase: 0.5
+  - position: {x: 0.42, y: -0.46}
+    sizeUnits: 44
+    phase: 0.7
   sparkleTwinkleSeconds: 1.2
   sparkleMinScale: 0.45
   sparkleMinAlpha: 0.2
@@ -402,14 +397,9 @@ MonoBehaviour:
   - {r: 0.9647059, g: 0.4, b: 0.047058824, a: 1}
   - {r: 0.9647059, g: 0.23529412, b: 0.63529414, a: 1}
   - {r: 0.023529412, g: 0.65882355, b: 0.9647059, a: 1}
-  backgroundTop: {r: 0.16470589, g: 0.14117648, b: 0.3764706, a: 1}
   backgroundBottom: {r: 0.08627451, g: 0.07058824, b: 0.21176471, a: 1}
-  vignetteColor: {r: 0, g: 0, b: 0, a: 0.5}
-  floorColor: {r: 0.19215687, g: 0.09411765, b: 0.37254903, a: 1}
-  frameColor: {r: 0.28235295, g: 0.23529412, b: 0.65882355, a: 1}
   contourColor: {r: 0.10980392, g: 0.043137256, b: 0.22745098, a: 1}
   blockLightColor: {r: 1, g: 1, b: 1, a: 1}
-  frameLightColor: {r: 1, g: 1, b: 1, a: 0.7}
   glossColor: {r: 1, g: 1, b: 1, a: 1}
   gateArrowColor: {r: 1, g: 1, b: 1, a: 1}
   axisArrowColor: {r: 1, g: 1, b: 1, a: 0.9}
@@ -451,7 +441,6 @@ MonoBehaviour:
   labelShadowOffset: {x: 0.15, y: -0.3}
   labelShadowSoftness: 0.3
   backgroundOrder: -20
-  vignetteOrder: -19
   trayOrder: -3
   gateSlotOrder: -2
   floorUnderlayOrder: -1
@@ -467,14 +456,12 @@ MonoBehaviour:
   miniatureStudOrder: 9
   miniatureGlossOrder: 10
   frameContourOrder: 9
-  frameLipOrder: 10
   frameOrder: 11
   frameShineOrder: 12
   gateArrowOutlineOrder: 13
   gateMarkOrder: 14
   gateIceOrder: 13
   blockContourOrder: 15
-  blockLipOrder: 16
   blockOrder: 17
   blockShineOrder: 18
   studOrder: 19

@@ -15,16 +15,16 @@ namespace GateRush.Tests
     /// (Module 19): every <see cref="LevelMechanic"/> has one entry with a
     /// title and a text, and a missing, blank or duplicated entry is a problem
     /// naming the mechanic. Module 20: the layered-block values and orders
-    /// have their own checks, and the defaults pass them. Module 41: the
-    /// result panel's and the confirmation's values are gone; the card's
-    /// theme — its font and sprites assigned, a bordered panel sprite, the
-    /// padding, the close button's cross and the pop — is checked by name.
-    /// Module 43: the New Joker card's titles, sentences (the Clock's with
-    /// the rules' seconds) and subtitle are the specified ones; a missing,
-    /// blank, duplicated or unusable entry, an empty subtitle, unassigned
-    /// Joker Icons, an icon size that is not positive or larger than the
-    /// illustration area, and a transparent icon colour are each reported by
-    /// name; the icon is 360 units, leaving 216 clear above and below it. Module 46: the default palette and
+    /// have their own checks, and the defaults pass them. Module 50: the
+    /// card's look — its font, the scrim's alpha, the tag's, the sentence's
+    /// and the button's sizes, the sentence's lines, the button's label and
+    /// the pop — is checked by name, and the tags default to "New!",
+    /// "Welcome" and "New joker". Module 43: the New Joker card's titles and
+    /// sentences (the Clock's with the rules' seconds) are the specified
+    /// ones; a missing, blank, duplicated or unusable entry, an empty tag,
+    /// unassigned Joker Icons, an icon size that is not positive or larger
+    /// than the picture box, and a transparent icon colour are each reported
+    /// by name; the default icon fits the box. Module 46: the default palette and
     /// board colours are the measured ones; translucent faces and backdrops,
     /// highlight alphas past 1, shadow and highlight orders out of place, and
     /// unassigned lit-body sprites and materials are each reported by name;
@@ -45,11 +45,6 @@ namespace GateRush.Tests
 
         // The rules' Clock seconds the spec's sentence is written with.
         private const int ClockSeconds = 20;
-
-        // A small stand-in for the card's panel sprite; only its border is read.
-        private const int PanelTextureSize = 64;
-        private const float PanelPixelsPerUnit = 100f;
-        private const float PanelBorder = 16f;
 
         // Green's luminance stays this far above Red's (Module 46: about 0.27
         // against 0.20).
@@ -150,10 +145,10 @@ namespace GateRush.Tests
             Assert.That(problems, Has.Some.Contains($"no entry for {LevelMechanic.IceDoor}"), string.Join(" | ", problems));
         }
 
-        [TestCase(JokerKind.Clock, "Clock!")]
-        [TestCase(JokerKind.Rocket, "Rocket!")]
-        [TestCase(JokerKind.Broom, "Broom!")]
-        public void NewJokerTitle_Default_IsTheJokersNameWithAnExclamation(JokerKind kind, string expected)
+        [TestCase(JokerKind.Clock, "Clock")]
+        [TestCase(JokerKind.Rocket, "Rocket")]
+        [TestCase(JokerKind.Broom, "Broom")]
+        public void NewJokerTitle_Default_IsTheJokersPlainName(JokerKind kind, string expected)
         {
             var title = config.NewJokerTitle(kind);
 
@@ -171,9 +166,21 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void NewJokerSubtitle_Default_IsNewJokerUnlocked()
+        public void NewJokerSubtitle_Default_IsTheNewJokerTag()
         {
-            Assert.AreEqual("New Joker Unlocked!", config.NewJokerSubtitle);
+            Assert.AreEqual(RuntimeConfig.DefaultNewJokerTag, config.NewJokerSubtitle);
+        }
+
+        // Module 50: the gold tag reads "New!" on a mechanic's card and
+        // "Welcome" on How to Play's.
+        [Test]
+        public void IntroductionSubtitle_Default_IsTheTagOfItsKind()
+        {
+            var mechanic = config.IntroductionSubtitle(LevelMechanic.IceBlock);
+            var howToPlay = config.IntroductionSubtitle(LevelMechanic.HowToPlay);
+
+            Assert.AreEqual(RuntimeConfig.DefaultIntroTag, mechanic);
+            Assert.AreEqual(RuntimeConfig.DefaultHowToPlayTag, howToPlay);
         }
 
         [Test]
@@ -258,44 +265,44 @@ namespace GateRush.Tests
         [TestCase(-1f)]
         public void Problems_NewJokerIconSizeNotPositive_IsReportedByName(float size)
         {
-            SetFloat("newJokerIconSizeUnits", size);
+            SetFloat("newJokerIconUnits", size);
 
             var problems = config.Problems();
 
-            Assert.That(problems, Has.Some.Contains("New Joker Icon Size Units must be positive"), string.Join(" | ", problems));
+            Assert.That(problems, Has.Some.Contains("New Joker Icon Units must be positive"), string.Join(" | ", problems));
+        }
+
+        // Module 50: the icon stands in the picture box, where a mechanic's
+        // drawing would be, so it never covers the tag or the sentence.
+        [Test]
+        public void NewJokerIcon_Default_FitsThePictureBox()
+        {
+            var size = config.NewJokerIconUnits;
+            var box = config.IntroPictureSizeUnits;
+
+            Assert.That(size, Is.LessThanOrEqualTo(Mathf.Min(box.x, box.y)));
         }
 
         [Test]
-        public void NewJokerIcon_Default_Is360WithA216UnitGapAboveAndBelow()
+        public void Problems_NewJokerIconLargerThanThePictureBox_IsReportedByName()
         {
-            var size = config.NewJokerIconSizeUnits;
-            var gap = config.NewJokerIconGapUnits;
-
-            Assert.AreEqual(360f, size);
-            Assert.AreEqual((config.IntroIllustrationSizeUnits.y - size) * 0.5f + config.IntroSpacingUnits, gap, "the area's margin around the centred icon plus the row spacing");
-            Assert.AreEqual(216f, gap);
-        }
-
-        [Test]
-        public void Problems_NewJokerIconLargerThanTheIllustrationArea_IsReportedByName()
-        {
-            var area = config.IntroIllustrationSizeUnits;
-            SetFloat("newJokerIconSizeUnits", Mathf.Min(area.x, area.y) + 1f);
+            var box = config.IntroPictureSizeUnits;
+            SetFloat("newJokerIconUnits", Mathf.Min(box.x, box.y) + 1f);
 
             var problems = config.Problems();
 
-            Assert.That(problems, Has.Some.Contains("New Joker Icon Size Units must be at most the shorter side"), string.Join(" | ", problems));
+            Assert.That(problems, Has.Some.Contains("New Joker Icon Units must be at most the shorter side"), string.Join(" | ", problems));
         }
 
         [Test]
-        public void Problems_NewJokerIconFillingTheIllustrationArea_IsNotReported()
+        public void Problems_NewJokerIconFillingThePictureBox_IsNotReported()
         {
-            var area = config.IntroIllustrationSizeUnits;
-            SetFloat("newJokerIconSizeUnits", Mathf.Min(area.x, area.y));
+            var box = config.IntroPictureSizeUnits;
+            SetFloat("newJokerIconUnits", Mathf.Min(box.x, box.y));
 
             var problems = config.Problems();
 
-            Assert.That(problems, Has.None.Contains("New Joker Icon Size Units"), string.Join(" | ", problems));
+            Assert.That(problems, Has.None.Contains("New Joker Icon Units"), string.Join(" | ", problems));
         }
 
         [Test]
@@ -601,7 +608,7 @@ namespace GateRush.Tests
                 string.Join(" | ", problems));
         }
 
-        [TestCase("blockLipOrder")]
+        [TestCase("blockContourOrder")]
         [TestCase("shutterOrder")]
         [TestCase("liftedBlockOrder")]
         public void Problems_GeneratorPreviewOrderNotBelowWhatCoversIt_IsReportedByName(string sameAs)
@@ -612,101 +619,90 @@ namespace GateRush.Tests
 
             Assert.That(
                 problems,
-                Has.Some.Contains("Generator Preview Order must be below Block Lip Order, Shutter Order and Lifted Block Order"),
+                Has.Some.Contains("Generator Preview Order must be below Block Contour Order, Shutter Order and Lifted Block Order"),
                 string.Join(" | ", problems));
         }
 
-        // ----- Module 41: the introduction card's theme -------------------------
-        // The result panel's and the confirmation's values left with them.
+        // ----- Module 50: the introduction card's look ---------------------------
+        // Its shapes are the Theme Config's; the config keeps its measures.
 
         [Test]
-        public void Problems_DefaultIntroLookValues_ReportNothingButTheUnassignedAssets()
+        public void Problems_DefaultIntroLookValues_ReportNothingButTheUnassignedFont()
         {
             var problems = config.Problems();
 
-            Assert.That(problems, Has.None.Contains("Intro Panel Padding Units"), string.Join(" | ", problems));
-            Assert.That(problems, Has.None.Contains("Intro Close Size Units"), string.Join(" | ", problems));
+            Assert.That(problems, Has.None.Contains("Intro Scrim"), string.Join(" | ", problems));
+            Assert.That(problems, Has.None.Contains("Intro Tag"), string.Join(" | ", problems));
+            Assert.That(problems, Has.None.Contains("Intro Sentence"), string.Join(" | ", problems));
+            Assert.That(problems, Has.None.Contains("Intro Button"), string.Join(" | ", problems));
+            Assert.That(problems, Has.None.Contains("Intro Picture"), string.Join(" | ", problems));
             Assert.That(problems, Has.None.Contains("Intro Pop"), string.Join(" | ", problems));
-            Assert.That(problems, Has.None.Contains("needs a border"), string.Join(" | ", problems));
-        }
-
-        [TestCase("Intro Font")]
-        [TestCase("Intro Panel Sprite")]
-        [TestCase("Intro Text Box Sprite")]
-        [TestCase("Intro Close Sprite")]
-        [TestCase("Intro Close Cross Sprite")]
-        public void Problems_UnassignedIntroLookAsset_IsReportedByName(string shownName)
-        {
-            var problems = config.Problems();
-
-            Assert.That(problems, Has.Some.Contains($"{shownName} is not assigned"), string.Join(" | ", problems));
-        }
-
-        [TestCase("introPanelSprite", "Intro Panel Sprite")]
-        [TestCase("introTextBoxSprite", "Intro Text Box Sprite")]
-        public void Problems_SlicedIntroSpriteWithoutBorder_IsReportedByName(string field, string shownName)
-        {
-            var texture = new Texture2D(PanelTextureSize, PanelTextureSize);
-            var sprite = Sprite.Create(texture, new Rect(0f, 0f, PanelTextureSize, PanelTextureSize), Vector2.zero);
-            try
-            {
-                SetObject(field, sprite);
-
-                var problems = config.Problems();
-
-                Assert.That(problems, Has.Some.Contains($"{shownName} is drawn 9-sliced"), string.Join(" | ", problems));
-            }
-            finally
-            {
-                Object.DestroyImmediate(sprite);
-                Object.DestroyImmediate(texture);
-            }
-        }
-
-        [TestCase("introPanelSprite", "Intro Panel Sprite")]
-        [TestCase("introTextBoxSprite", "Intro Text Box Sprite")]
-        public void Problems_SlicedIntroSpriteWithBorder_ReportsNothingAboutIt(string field, string shownName)
-        {
-            var texture = new Texture2D(PanelTextureSize, PanelTextureSize);
-            var sprite = Sprite.Create(
-                texture, new Rect(0f, 0f, PanelTextureSize, PanelTextureSize), Vector2.zero, PanelPixelsPerUnit, 0u,
-                SpriteMeshType.FullRect, Vector4.one * PanelBorder);
-            try
-            {
-                SetObject(field, sprite);
-
-                var problems = config.Problems();
-
-                Assert.That(problems, Has.None.Contains(shownName), string.Join(" | ", problems));
-            }
-            finally
-            {
-                Object.DestroyImmediate(sprite);
-                Object.DestroyImmediate(texture);
-            }
         }
 
         [Test]
-        public void Problems_NegativeIntroPanelPadding_IsReportedByName()
+        public void Problems_UnassignedIntroFont_IsReportedByName()
         {
-            SetFloat("introPanelPaddingUnits", -1f);
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.Some.Contains("Intro Font is not assigned"), string.Join(" | ", problems));
+        }
+
+        [TestCase(-0.1f)]
+        [TestCase(1.1f)]
+        public void Problems_IntroScrimAlphaOutOfRange_IsReportedByName(float alpha)
+        {
+            SetFloat("introScrimAlpha", alpha);
 
             var problems = config.Problems();
 
-            Assert.That(problems, Has.Some.Contains("Intro Panel Padding Units must be at least 0"), string.Join(" | ", problems));
+            Assert.That(problems, Has.Some.Contains("Intro Scrim Alpha must be from 0 to 1"), string.Join(" | ", problems));
+        }
+
+        [TestCase("introTagFontSize", "Intro Tag Font Size")]
+        [TestCase("introSentenceMinFontSize", "Intro Sentence Min Font Size")]
+        [TestCase("introButtonFontSize", "Intro Button Font Size")]
+        public void Problems_NonPositiveIntroSize_IsReportedByName(string field, string shownName)
+        {
+            SetFloat(field, 0f);
+
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.Some.Contains($"{shownName} must be positive"), string.Join(" | ", problems));
         }
 
         [Test]
-        public void Problems_IntroCloseCrossLargerThanTheButton_IsReportedByName()
+        public void Problems_IntroSentenceSizeBelowItsMinimum_IsReportedByName()
         {
             var serialized = new SerializedObject(config);
-            var size = serialized.FindProperty("introCloseSizeUnits").floatValue;
-            serialized.FindProperty("introCloseCrossSizeUnits").floatValue = size + 1f;
+            var min = serialized.FindProperty("introSentenceMinFontSize").floatValue;
+            serialized.FindProperty("introSentenceFontSize").floatValue = min - 1f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             var problems = config.Problems();
 
-            Assert.That(problems, Has.Some.Contains("Intro Close Cross Size Units positive and at most it"), string.Join(" | ", problems));
+            Assert.That(problems, Has.Some.Contains("Intro Sentence Font Size must be finite and at least"), string.Join(" | ", problems));
+        }
+
+        [Test]
+        public void Problems_NoIntroSentenceLine_IsReportedByName()
+        {
+            var serialized = new SerializedObject(config);
+            serialized.FindProperty("introSentenceLines").intValue = 0;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.Some.Contains("Intro Sentence Lines must be at least 1"), string.Join(" | ", problems));
+        }
+
+        [Test]
+        public void Problems_EmptyIntroButtonLabel_IsReportedByName()
+        {
+            SetString("introButtonLabel", " ");
+
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.Some.Contains("Intro Button Label may not be empty"), string.Join(" | ", problems));
         }
 
         [TestCase("introPopSeconds", "Intro Pop Seconds")]
@@ -986,24 +982,13 @@ namespace GateRush.Tests
             var colours = new[]
             {
                 (Actual: config.ContourColor, Expected: new Color32(0x1C, 0x0B, 0x3A, 0xFF), Name: "contour"),
-                (Actual: config.FrameColor, Expected: new Color32(0x48, 0x3C, 0xA8, 0xFF), Name: "frame, the reference game's (Module 46, pass 2)"),
-                (Actual: config.FloorColor, Expected: new Color32(0x31, 0x18, 0x5F, 0xFF), Name: "floor"),
-                (Actual: config.BackgroundTop, Expected: new Color32(0x2A, 0x24, 0x60, 0xFF), Name: "background top, the reference game's"),
-                (Actual: config.BackgroundBottom, Expected: new Color32(0x16, 0x12, 0x36, 0xFF), Name: "background bottom, darker"),
+                (Actual: config.BackgroundBottom, Expected: new Color32(0x16, 0x12, 0x36, 0xFF), Name: "background bottom, the clear colour"),
             };
 
             foreach (var colour in colours)
             {
                 Assert.AreEqual(colour.Expected, (Color32)colour.Actual, colour.Name);
             }
-        }
-
-        [Test]
-        public void Defaults_FrameAndBackground_TheFrameIsLighterThanTheBackgroundsTopAndTheTopLighterThanTheBottom()
-        {
-            // So the board's edge reads against the background (Module 46, pass 2).
-            Assert.Greater(config.FrameColor.grayscale, config.BackgroundTop.grayscale, "the frame over the background's top");
-            Assert.Greater(config.BackgroundTop.grayscale, config.BackgroundBottom.grayscale, "the gradient darkens downward");
         }
 
         [Test]
@@ -1307,9 +1292,6 @@ namespace GateRush.Tests
         }
 
         [TestCase("contourColor", "Contour Color")]
-        [TestCase("floorColor", "Floor Color")]
-        [TestCase("frameColor", "Frame Color")]
-        [TestCase("backgroundTop", "Background Top")]
         [TestCase("backgroundBottom", "Background Bottom")]
         public void Problems_TranslucentBoardColour_IsReportedByName(string field, string shownName)
         {
@@ -1336,7 +1318,6 @@ namespace GateRush.Tests
         }
 
         [TestCase("blockLightColor", "Block Light Color")]
-        [TestCase("frameLightColor", "Frame Light Color")]
         public void Problems_LightAlphaAboveOne_IsReportedByName(string field, string shownName)
         {
             SetAlpha(new SerializedObject(config), field, 1.5f);
@@ -1346,12 +1327,12 @@ namespace GateRush.Tests
             Assert.That(problems, Has.Some.Contains($"{shownName}'s alpha must be from 0 to 1"), string.Join(" | ", problems));
         }
 
-        [TestCase("frameContourOrder", "frameLipOrder", "Frame Contour Order must be below Frame Lip Order")]
+        [TestCase("frameContourOrder", "frameOrder", "Frame Contour Order must be below Frame Order")]
         [TestCase("frameShineOrder", "frameOrder", "Frame Shine Order must be above Frame Order")]
         [TestCase("gateArrowOutlineOrder", "frameShineOrder", "Gate Arrow Outline Order above Frame Shine Order")]
         [TestCase("gateArrowOutlineOrder", "gateMarkOrder", "Gate Mark Order above Gate Arrow Outline Order")]
-        [TestCase("blockContourOrder", "gateMarkOrder", "Block Contour Order must be above Gate Mark Order and below Block Lip Order")]
-        [TestCase("blockContourOrder", "blockLipOrder", "Block Contour Order must be above Gate Mark Order and below Block Lip Order")]
+        [TestCase("blockContourOrder", "gateMarkOrder", "Block Contour Order must be above Gate Mark Order and below Block Order")]
+        [TestCase("blockContourOrder", "blockOrder", "Block Contour Order must be above Gate Mark Order and below Block Order")]
         [TestCase("blockShineOrder", "blockOrder", "must rise in that order between Block Order and Chain Order")]
         [TestCase("blockShineOrder", "studOrder", "must rise in that order between Block Order and Chain Order")]
         [TestCase("outlineOrder", "blockContourOrder", "Outline Order must be below Block Contour Order")]

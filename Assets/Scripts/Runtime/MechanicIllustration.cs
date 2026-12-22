@@ -80,31 +80,42 @@ namespace GateRush.Runtime
 
         /// <summary>
         /// Draws <paramref name="mechanic"/> under <paramref name="area"/>,
-        /// centred on it and scaled down uniformly when it is larger than
-        /// <see cref="RuntimeConfig.IntroIllustrationSizeUnits"/>.
+        /// centred on it, at its own size when it fits
+        /// <see cref="RuntimeConfig.IntroPictureSizeUnits"/> and scaled down
+        /// uniformly until it fits when it does not (Module 50). How to Play's
+        /// arrow is drawn in <paramref name="arrowColor"/>, which shows on the
+        /// light panel; every other piece keeps the board's colours.
         /// </summary>
-        /// <returns>The illustration's root, for the caller to destroy when the card changes.</returns>
-        public RectTransform Build(RectTransform area, LevelMechanic mechanic)
+        /// <returns>
+        /// The illustration's root, for the caller to destroy when the card
+        /// changes: its rect is the drawing's own size, and its scale the fit.
+        /// </returns>
+        public RectTransform Build(RectTransform area, LevelMechanic mechanic, Color arrowColor)
         {
             var root = UiBuilder.CreateRect("Art", area);
             UiBuilder.PlaceCentered(root, Vector2.zero);
+            var scene = UiBuilder.CreateRect("Scene", root);
+            UiBuilder.PlaceCentered(scene, Vector2.zero);
 
-            var bounds = Draw(root, mechanic);
+            var bounds = Draw(scene, mechanic, arrowColor);
 
-            var scale = ScreenBands.ContentScale(config.IntroIllustrationSizeUnits, bounds.size * unitsPerCell);
+            // The scene's origin moves so the drawing's centre is the root's.
+            var size = bounds.size * unitsPerCell;
+            root.sizeDelta = size;
+            scene.anchoredPosition = -bounds.center * unitsPerCell;
+            var scale = ScreenBands.ContentScale(config.IntroPictureSizeUnits, size);
             root.localScale = new Vector3(scale, scale, 1f);
-            root.anchoredPosition = -bounds.center * unitsPerCell * scale;
             return root;
         }
 
         /// <summary>Draws the scene for <paramref name="mechanic"/> and returns what it covers, in cells.</summary>
-        private Rect Draw(RectTransform root, LevelMechanic mechanic)
+        private Rect Draw(RectTransform root, LevelMechanic mechanic, Color arrowColor)
         {
             var block = config.BlockFill(config.IntroBlockColor);
             switch (mechanic)
             {
                 case LevelMechanic.HowToPlay:
-                    return DrawHowToPlay(root);
+                    return DrawHowToPlay(root, arrowColor);
 
                 case LevelMechanic.IceBlock:
                 {
@@ -164,9 +175,10 @@ namespace GateRush.Runtime
 
         /// <summary>
         /// A 1×1 block at the left of a 2×1 board, an arrow in the free cell,
-        /// and the block's open gate on the board's right edge.
+        /// and the block's open gate on the board's right edge. The arrow is
+        /// <paramref name="arrowColor"/>.
         /// </summary>
-        private Rect DrawHowToPlay(RectTransform root)
+        private Rect DrawHowToPlay(RectTransform root, Color arrowColor)
         {
             var boardWidth = Single.Count + 1;
             var gate = new GateDefinition(0, BoardEdge.Right, 0, 1, config.IntroBlockColor, null);
@@ -177,7 +189,7 @@ namespace GateRush.Runtime
             var arrow = config.IntroHowToPlayArrowCells;
             AddSprite(
                 root, "Arrow", config.GateArrowSprite, CellCenter(new Coord(boardWidth - 1, 0)), new Vector2(arrow, arrow),
-                config.GateArrowColor, Vector2.SignedAngle(Vector2.up, GateExit.Outward(gate.Edge)));
+                arrowColor, Vector2.SignedAngle(Vector2.up, GateExit.Outward(gate.Edge)));
 
             DrawGate(root, ctx, isOpen: true);
 

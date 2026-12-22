@@ -200,7 +200,7 @@ namespace GateRush.Runtime
 
         [SerializeField] private BoardView boardView;
 
-        [Tooltip("Draws the background gradient and vignette; stretched over the camera's view whenever the camera is fitted.")]
+        [Tooltip("Draws the level theme's sky behind the board; refitted over the camera's view whenever the camera is fitted.")]
         [SerializeField] private BackgroundView backgroundView;
         [SerializeField] private InputController inputController;
 
@@ -1735,7 +1735,7 @@ namespace GateRush.Runtime
             newJokers = playMode == PlayMode.Campaign ? metaGame.JokersUnlockedAtCampaignLevel() : Array.Empty<JokerKind>();
             if (introductions.Count > 0 || newJokers.Count > 0)
             {
-                introductionCard.Show(introductions, newJokers, metaRules.ClockBonusSeconds, OnIntroductionsClosed);
+                introductionCard.Show(theme, introductions, newJokers, metaRules.ClockBonusSeconds, OnIntroductionsClosed);
             }
             else
             {
