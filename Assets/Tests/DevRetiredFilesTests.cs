@@ -1,5 +1,6 @@
 using System.Linq;
 using GateRush.Editor;
+using GateRush.UI.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -11,9 +12,9 @@ namespace GateRush.Tests
     /// another asset still refers to refuses the run, naming both; a listed
     /// file already gone is skipped; a path outside Assets and a folder are
     /// refused; an unreferenced file is deleted; and every path of the real
-    /// list is a file path under Assets, outside the board's art but for
-    /// three generated sprites, named one by one, that Generate Art no
-    /// longer paints.
+    /// list is a file path under Assets, outside the board's art, and none
+    /// of the fonts still used: the logo's Fredoka, the interface's Titan
+    /// One and its Nunito fallback.
     /// </summary>
     /// <remarks>
     /// The check runs over temporary assets in a folder of their own, which
@@ -31,15 +32,8 @@ namespace GateRush.Tests
         private const int TextureSide = 4;
 
         // The board's own generated art and the level data, which the list
-        // may never touch, but for the three generated sprites nothing draws
-        // since Module 50, which Generate Art no longer paints.
+        // may never touch.
         private static readonly string[] BoardFolders = { "Assets/Art/Generated/", "Assets/Resources/Levels/" };
-        private static readonly string[] RetiredBoardSprites =
-        {
-            "Assets/Art/Generated/Vignette.png",
-            "Assets/Art/Generated/BackgroundRamp.png",
-            "Assets/Art/Generated/Floor.png",
-        };
 
         [SetUp]
         public void SetUp()
@@ -134,20 +128,24 @@ namespace GateRush.Tests
             {
                 Assert.That(path, Does.StartWith("Assets/"), path);
                 Assert.IsFalse(AssetDatabase.IsValidFolder(path), $"{path} is a file");
-                Assert.IsFalse(
-                    BoardFolders.Any(path.StartsWith) && !RetiredBoardSprites.Contains(path),
-                    $"{path} is not the board's, or one of the three retired board sprites");
+                Assert.IsFalse(BoardFolders.Any(path.StartsWith), $"{path} is not the board's");
             }
         }
 
         [Test]
-        public void Paths_RetiredBoardSprites_AreNoneThatGenerateArtStillPaints()
+        public void Paths_FontsStillUsed_AreNotListed()
         {
-            var painted = ArtPainter.All.Select(ArtGenerator.PathOf).ToList();
-
-            foreach (var path in RetiredBoardSprites)
+            var kept = new[]
             {
-                CollectionAssert.DoesNotContain(painted, path, $"{path} is still painted, so it is not retired");
+                LogoFont.SourceFontPath, LogoFont.AssetPath, InterfaceFont.SourceFontPath, InterfaceFont.AssetPath,
+                InterfaceFont.FallbackAssetPath, InterfaceFont.FallbackFontPath, InterfaceFont.LicencePath,
+            };
+
+            var listed = DevRetiredFiles.Paths;
+
+            foreach (var path in kept)
+            {
+                CollectionAssert.DoesNotContain(listed, path, $"{path} is still used");
             }
         }
     }

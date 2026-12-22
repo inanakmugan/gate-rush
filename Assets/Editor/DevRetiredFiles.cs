@@ -23,7 +23,7 @@ namespace GateRush.Editor
     /// itself: an atlas that packs a whole folder holds the folder, so the
     /// files in it are free to go.</para>
     /// <para>Run it after <i>Gate Rush → UI → Rebuild All UI</i>, whose
-    /// prefabs and configs then no longer name the retired art; before
+    /// prefabs and configs then no longer name the retired assets; before
     /// that, the check names the prefab or config that still does, and
     /// nothing is deleted.</para>
     /// </remarks>
@@ -33,30 +33,23 @@ namespace GateRush.Editor
         private const string DialogTitle = "Delete Retired Files";
         private const string LogPrefix = "Delete Retired Files";
         private const string AssetsRoot = "Assets/";
-        private const string SpritesFolder = "Assets/Art/Sprites/UI/";
-        private const string GeneratedFolder = "Assets/Art/Generated/";
-        private const string EditorUiFolder = "Assets/Editor/UI/";
+        private const string FredokaFolder = "Assets/ThirdParty/Fonts/Fredoka/";
+        private const string FontMaterialFolder = "Assets/Art/Fonts/";
 
         private static readonly string[] AtlasExtensions = { ".spriteatlas", ".spriteatlasv2" };
 
         /// <summary>
-        /// The retired files, the one list the command reads, from Module
-        /// 50's last round: Button Primary's old grey disabled face, which
-        /// the baked disabled main button replaced; and the three board
-        /// sprites Generate Art no longer paints — the vignette, the
-        /// background ramp and the old floor tile — which nothing has drawn
-        /// since the tray and the theme's sky replaced them. None belongs to
-        /// a block, a gate, a mechanic or a board effect. And one editor
-        /// script, DrawnBounds, whose measures GlyphBounds now gives: nothing
-        /// refers to it, and the project compiles with and without it.
+        /// The retired files, the one list the command reads: Fredoka Bold's
+        /// interface font asset and its outlined material, which Titan One's
+        /// asset and its own outlined material replaced (Module 50). The
+        /// logo keeps its own Fredoka asset, made from the font file, which
+        /// stays with its licence; Nunito, which fell back for Fredoka, now
+        /// falls back for Titan One.
         /// </summary>
         public static IReadOnlyList<string> Paths { get; } = Array.AsReadOnly(new[]
         {
-            SpritesFolder + "button_rect_grey.png",
-            GeneratedFolder + "Vignette.png",
-            GeneratedFolder + "BackgroundRamp.png",
-            GeneratedFolder + "Floor.png",
-            EditorUiFolder + "DrawnBounds.cs",
+            FredokaFolder + "Fredoka-Bold SDF.asset",
+            FontMaterialFolder + "Fredoka-Bold SDF - Outline Underlay.mat",
         });
 
         /// <summary>
