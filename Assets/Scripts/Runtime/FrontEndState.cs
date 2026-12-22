@@ -48,11 +48,13 @@ namespace GateRush.Runtime
             int bestStreak,
             IReadOnlyList<StreakReward> streakRewards,
             string playerName,
+            bool isDefaultPlayerName,
             string avatarId,
             bool isHapticsOn,
             int levelsCompleted,
             int lifetimeGold)
         {
+            IsDefaultPlayerName = isDefaultPlayerName;
             Gold = gold;
             Lives = lives;
             LifeCap = lifeCap;
@@ -114,6 +116,13 @@ namespace GateRush.Runtime
 
         /// <summary>The player's name, as the name rule normalized it.</summary>
         public string PlayerName { get; }
+
+        /// <summary>
+        /// True while <see cref="PlayerName"/> is still the rules' default
+        /// name, compared ordinally: the Ranks page then shows the player as
+        /// "You" (Module 50).
+        /// </summary>
+        public bool IsDefaultPlayerName { get; }
 
         /// <summary>
         /// The id of the chosen avatar, as saved; it may be one the catalog no
@@ -191,7 +200,7 @@ namespace GateRush.Runtime
         /// <summary>
         /// The front end's state at <paramref name="nowUtc"/>: the gold, the
         /// lives, the jokers and whether each is unlocked (D76), the win
-        /// streak, the name, the avatar, the haptics
+        /// streak, the name and whether it is still the rules' default, the avatar, the haptics
         /// setting, the levels completed and the lifetime gold of
         /// <paramref name="meta"/>'s save; the cap, the prices, the unlock levels, the gold packs and the streak's reward
         /// table of <paramref name="rules"/> — the rules the
@@ -254,6 +263,7 @@ namespace GateRush.Runtime
                 save.Streak.Best,
                 rules.StreakRewards,
                 save.Profile.Name,
+                string.Equals(save.Profile.Name, rules.DefaultPlayerName, StringComparison.Ordinal),
                 save.Profile.AvatarId,
                 save.Haptics.IsOn,
                 save.Completed.Count,

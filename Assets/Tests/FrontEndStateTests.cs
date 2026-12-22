@@ -89,6 +89,28 @@ namespace GateRush.Tests
             Assert.AreEqual(SaveFixture.EveryFieldAvatarId, state.AvatarId);
         }
 
+        [Test]
+        public void Of_StartingProfile_IsDefaultPlayerName()
+        {
+            var meta = Meta(Gold, SomeLives);
+
+            var state = FrontEndState.Of(meta, rules, Noon, Catalog(), true, Products());
+
+            Assert.AreEqual(rules.DefaultPlayerName, state.PlayerName);
+            Assert.IsTrue(state.IsDefaultPlayerName);
+        }
+
+        [Test]
+        public void Of_ChosenName_IsNotDefaultPlayerName()
+        {
+            var meta = MetaOfEveryField();
+
+            var state = FrontEndState.Of(meta, rules, Noon, Catalog(), true, Products());
+
+            Assert.AreNotEqual(rules.DefaultPlayerName, state.PlayerName, "the fixture's name is a chosen one");
+            Assert.IsFalse(state.IsDefaultPlayerName);
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void Of_SaveHaptics_IsHapticsOnComesFromItNotFromTheSound(bool isHapticsOn)

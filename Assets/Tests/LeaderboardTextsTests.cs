@@ -7,9 +7,10 @@ using Object = UnityEngine.Object;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers Module 39's <see cref="LeaderboardTexts"/>: the score with
-    /// thousands separators and the rank, from the UI Config's default
-    /// formats, and a missing config throwing.
+    /// Covers <see cref="LeaderboardTexts"/> (Modules 39 and 50): the score
+    /// with thousands separators and the rank, from the UI Config's default
+    /// formats; the player's name, "You" while it is the default; and a
+    /// missing config throwing.
     /// </summary>
     public class LeaderboardTextsTests
     {
@@ -56,6 +57,28 @@ namespace GateRush.Tests
         public void Rank_NullConfig_Throws()
         {
             Assert.Throws<ArgumentNullException>(() => LeaderboardTexts.Rank(1, null));
+        }
+
+        [Test]
+        public void PlayerName_DefaultName_IsTheYouLabel()
+        {
+            var text = LeaderboardTexts.PlayerName("Player", true, config);
+
+            Assert.AreEqual(config.YouLabel, text);
+        }
+
+        [Test]
+        public void PlayerName_ChosenName_IsTheName()
+        {
+            var text = LeaderboardTexts.PlayerName("Hızlı Kaplumbağa", false, config);
+
+            Assert.AreEqual("Hızlı Kaplumbağa", text);
+        }
+
+        [Test]
+        public void PlayerName_NullConfig_Throws()
+        {
+            Assert.Throws<ArgumentNullException>(() => LeaderboardTexts.PlayerName("Player", false, null));
         }
     }
 }
