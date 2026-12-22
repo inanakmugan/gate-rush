@@ -217,38 +217,58 @@ namespace GateRush.UI.Editor
         }
 
         /// <summary>
-        /// A Button Round in a top corner of the row — the left one at
+        /// A square icon button in a top corner of the row — the left one at
         /// <paramref name="anchorX"/> 0, the right at 1 — <paramref name="x"/>
-        /// across from it, named <paramref name="name"/>, wearing the theme's
-        /// square icon button (Module 50) with its own icon showing
-        /// <paramref name="icon"/>: overrides of this instance only, so Button
-        /// Round's file stays unwritten. Its rect holds the sprite whole,
-        /// shadow pad included, so the face draws at its painted size; its
-        /// icon is sized so the glyph's drawn shape is
-        /// <see cref="HudGlyphShare"/> of the face's height without its lip,
-        /// and centred on that part of the face.
+        /// across from it, named <paramref name="name"/>, showing the glyph
+        /// <paramref name="icon"/> sized as <see cref="HudGlyphFit"/> gives.
         /// </summary>
         private static RectTransform AddHudButton(RectTransform row, Sources sources, string name, Sprite icon, float anchorX, float x)
         {
-            var button = Nest(sources.ButtonRound, row);
-            button.name = name;
+            var (size, centre) = HudGlyphFit(icon);
+            var button = AddIconButton(row, sources, name, icon, size, centre);
             UiBuilder.Place(button, new Vector2(anchorX, AnchorHigh), new Vector2(x, -HudButtonTop), new Vector2(HudButtonSize, HudButtonSize));
             Record(button);
+            return button;
+        }
+
+        /// <summary>
+        /// A Button Round under <paramref name="parent"/>, named
+        /// <paramref name="name"/>, wearing the theme's square icon button
+        /// (Module 50) with its own icon showing <paramref name="icon"/> at
+        /// <paramref name="iconSize"/>, centred <paramref name="iconCentre"/>
+        /// from the button's centre: overrides of this instance only, so
+        /// Button Round's file stays unwritten. The caller places it, its rect
+        /// <see cref="HudButtonSize"/> square, holding the sprite whole with
+        /// its shadow margin, so the face draws at its painted size. The HUD's
+        /// Menu and Restart and the top bar's avatar and cog are all made here.
+        /// </summary>
+        private static RectTransform AddIconButton(
+            RectTransform parent, Sources sources, string name, Sprite icon, Vector2 iconSize, Vector2 iconCentre)
+        {
+            var button = Nest(sources.ButtonRound, parent);
+            button.name = name;
             Record(button.gameObject);
             WearThemeSurface(Single<Button>(button.gameObject, ButtonRoundName), sources, ThemeSurface.IconButton);
             SetRoundIcon(button, icon);
 
             var glyph = (RectTransform)button.Find(ButtonRoundIconName);
-            var (size, centre) = GlyphBounds.Fit(
-                GlyphBounds.Of(icon), icon.rect.width / icon.rect.height, HudGlyphHeight, new Vector2(0f, HudFaceCentreRaise));
             glyph.anchorMin = new Vector2(AnchorMid, AnchorMid);
             glyph.anchorMax = new Vector2(AnchorMid, AnchorMid);
             glyph.pivot = new Vector2(AnchorMid, AnchorMid);
-            glyph.anchoredPosition = centre;
-            glyph.sizeDelta = size;
+            glyph.anchoredPosition = iconCentre;
+            glyph.sizeDelta = iconSize;
             Record(glyph);
             return button;
         }
+
+        /// <summary>
+        /// The size and the centre, from the button's centre, of a glyph on
+        /// the square icon button: its drawn shape <see cref="HudGlyphShare"/>
+        /// of the face's height without its lip, centred on that part of the
+        /// face, whatever margin the glyph's file leaves round its shape.
+        /// </summary>
+        private static (Vector2 Size, Vector2 Centre) HudGlyphFit(Sprite icon) =>
+            GlyphBounds.Fit(GlyphBounds.Of(icon), icon.rect.width / icon.rect.height, HudGlyphHeight, new Vector2(0f, HudFaceCentreRaise));
 
         /// <summary>
         /// Gives a nested button's face the theme's <paramref name="surface"/>

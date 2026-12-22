@@ -28,7 +28,6 @@ namespace GateRush.UI.Editor
         private const string PillSpritePath = "Assets/Art/Sprites/UI/pill.png";
         private const string RibbonSpritePath = "Assets/Art/Sprites/UI/ribbon.png";
         private const string BarTrackSpritePath = "Assets/Art/Sprites/UI/bar_track.png";
-        private const string BarFillSpritePath = "Assets/Art/Sprites/UI/bar_fill.png";
         private const string RedButtonSpritePath = "Assets/Art/Sprites/UI/button_rect_red.png";
         private const string CoinSpritePath = "Assets/Art/Sprites/UI/coin.png";
         private const string CoinStackSpritePath = "Assets/Art/Sprites/UI/coins.png";
@@ -41,6 +40,11 @@ namespace GateRush.UI.Editor
         private const string BronzeMedalSpritePath = "Assets/Art/Sprites/UI/medal_bronze.png";
         private const string RingSelectSpritePath = "Assets/Art/Sprites/UI/ring_select.png";
         private const string MarkerBaseSpritePath = "Assets/Art/Sprites/UI/button_round_blue.png";
+
+        // The tabs' icons (Module 50).
+        private const string StoreTabSpritePath = "Assets/Art/Sprites/UI/shop.png";
+        private const string HomeTabSpritePath = "Assets/Art/Sprites/UI/home.png";
+        private const string RanksTabSpritePath = "Assets/Art/Sprites/UI/trophy.png";
 
         // The game's own white rounded rectangle (D46), sliced: the plain
         // shape behind a tinted highlight, ring or selection, which
@@ -66,6 +70,9 @@ namespace GateRush.UI.Editor
         private const string CrossSpritePath = "Assets/ThirdParty/Kenney/GameIcons/cross.png";
         private const string HomeSpritePath = "Assets/ThirdParty/Kenney/GameIcons/home.png";
 
+        // The plus on the top bar's green discs.
+        private const string PlusSpritePath = "Assets/ThirdParty/Kenney/GameIcons/plus.png";
+
         /// <summary>Every asset the build reads, loaded and checked before anything is written.</summary>
         private sealed class Sources
         {
@@ -89,7 +96,6 @@ namespace GateRush.UI.Editor
 
             public Sprite Ribbon { get; private set; }
             public Sprite BarTrack { get; private set; }
-            public Sprite BarFill { get; private set; }
 
             public Sprite SoundOn { get; private set; }
             public Sprite SoundOff { get; private set; }
@@ -141,10 +147,22 @@ namespace GateRush.UI.Editor
             public GameObject ButtonPrimary { get; private set; }
             public GameObject ButtonRound { get; private set; }
             public GameObject ButtonSecondary { get; private set; }
-            public GameObject HomePage { get; private set; }
-            public GameObject TabBar { get; private set; }
-            public GameObject TopBar { get; private set; }
             public LevelButton LevelButton { get; private set; }
+
+            /// <summary>
+            /// The Theme Config: the fixed-colour shapes (the main buttons, the
+            /// gold tag and fill, the light panel, the fixed row, the plus
+            /// disc, the cog) and their colours.
+            /// </summary>
+            public ThemeConfig Themes { get; private set; }
+
+            public Sprite Plus { get; private set; }
+            public Sprite StoreTabIcon { get; private set; }
+            public Sprite HomeTabIcon { get; private set; }
+            public Sprite RanksTabIcon { get; private set; }
+
+            /// <summary>The logo's own font asset, with its outline and drop, written by Build UI Art.</summary>
+            public TMP_FontAsset LogoFont { get; private set; }
 
             public static Sources Load()
             {
@@ -203,7 +221,6 @@ namespace GateRush.UI.Editor
                     RoundGlow = LoadSprite(RoundGlowSpritePath),
                     Ribbon = LoadSlicedSprite(RibbonSpritePath),
                     BarTrack = LoadSlicedSprite(BarTrackSpritePath),
-                    BarFill = LoadSlicedSprite(BarFillSpritePath),
                     SoundOn = LoadSprite(SoundOnSpritePath),
                     SoundOff = LoadSprite(SoundOffSpritePath),
                     Heart = LoadSprite(HeartSpritePath),
@@ -229,18 +246,30 @@ namespace GateRush.UI.Editor
                     ButtonPrimary = buttonPrimary,
                     ButtonRound = LoadHandMade(ButtonRoundName),
                     ButtonSecondary = LoadHandMade(ButtonSecondaryName),
-                    HomePage = LoadHomePage(),
-                    TabBar = LoadHandMade(TabBarName),
-                    TopBar = LoadHandMade(TopBarName),
-                    LevelButton = Single<LevelButton>(LoadHandMade(LevelButtonName), LevelButtonName)
+                    LevelButton = Single<LevelButton>(LoadHandMade(LevelButtonName), LevelButtonName),
+                    Themes = themes,
+                    Plus = LoadSprite(PlusSpritePath),
+                    StoreTabIcon = LoadSprite(StoreTabSpritePath),
+                    HomeTabIcon = LoadSprite(HomeTabSpritePath),
+                    RanksTabIcon = LoadSprite(RanksTabSpritePath),
+                    LogoFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(GateRush.UI.Editor.LogoFont.AssetPath)
+                        ?? throw new InvalidOperationException(
+                            $"{GateRush.UI.Editor.LogoFont.AssetPath} is missing; run Gate Rush → UI → Build UI Art. Nothing was written.")
                 };
 
+                foreach (var height in MainButtonHeights)
+                {
+                    RequireSliced(themes.MainButtonOf(height), $"the Theme Config's Main Button at {height}");
+                }
+
+                RequireSliced(themes.GoldTag, "the Theme Config's Gold Tag");
+                RequireSliced(themes.GoldFill, "the Theme Config's Gold Fill");
+                RequireSliced(themes.HighlightRow, "the Theme Config's Highlight Row");
+                RequireSliced(themes.LightPanel, "the Theme Config's Light Panel");
                 RequireUsableTints(
-                    sources.ButtonClose, sources.ButtonPrimary, sources.ButtonRound, sources.ButtonSecondary, sources.HomePage,
-                    sources.TabBar, sources.TopBar, sources.LevelButton.gameObject);
+                    sources.ButtonClose, sources.ButtonPrimary, sources.ButtonRound, sources.ButtonSecondary, sources.LevelButton.gameObject);
                 RequireHandMadePresses(
-                    sources.ButtonClose, sources.ButtonPrimary, sources.ButtonRound, sources.ButtonSecondary, sources.HomePage,
-                    sources.TabBar, sources.TopBar, sources.LevelButton.gameObject);
+                    sources.ButtonClose, sources.ButtonPrimary, sources.ButtonRound, sources.ButtonSecondary, sources.LevelButton.gameObject);
                 return sources;
             }
 

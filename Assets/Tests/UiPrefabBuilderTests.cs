@@ -20,26 +20,32 @@ namespace GateRush.Tests
 {
     /// <summary>
     /// Covers <see cref="UiPrefabBuilder"/> (Modules 35 to 38): the build
-    /// writes the nineteen prefabs and nothing else, the Front End it builds
-    /// reports no missing part, every overlay's, the Store's, its cards' and
-    /// the Gold Pack Card's fields are wired, the hand-made parts stay linked
-    /// to their prefabs and their files unwritten, every tinted graphic
-    /// carries its UI Config colour, and the front end starts as
-    /// <see cref="FrontEnd.Show"/> leaves it. The streak's parts are fully
-    /// wired, and the streak bar sits under the Home Page instance's Streak
-    /// Area as an object added to it, Home Page's own file unwritten. Module
-    /// 38's Avatar Button and Profile overlay are fully wired, the grid has
-    /// five columns of the built Avatar Button, and Top Bar's file stays
-    /// unwritten with the other hand-made prefabs. Module 39's Leaderboard
-    /// page and Leaderboard Row are fully wired, the page creating its rows
-    /// from the built row, with Home Page and Top Bar still unwritten. Module
-    /// 40's Level UI reports no missing part under a canvas, its views, the
-    /// joker buttons and the in-level overlays are fully wired, the overlays
-    /// are the built prefabs and start closed under a root saved inactive,
-    /// the HUD's texts and colours come from the UI Config, Menu and Restart
-    /// are Button Rounds with the home and return icons, and the bar's icons
-    /// are the Joker Icons'; the hand-made prefabs, Home Page and Top Bar
-    /// among them, stay unwritten. Module 41's Result and Confirm overlays are
+    /// writes the twenty-nine prefabs and nothing else, the Front End it
+    /// builds reports no missing part, every overlay's, the Store's, its
+    /// cards' and the Gold Pack Card's fields are wired, the hand-made
+    /// buttons stay linked to their prefabs and their files unwritten, every
+    /// tinted graphic carries its UI Config colour, and the front end starts
+    /// as <see cref="FrontEnd.Show"/> leaves it. The streak's parts are fully
+    /// wired. Module 38's Avatar Button and Profile overlay are fully wired,
+    /// and the grid has five columns of the built Avatar Button. Module 39's
+    /// Leaderboard page and Leaderboard Row are fully wired, the page
+    /// creating its rows from the built row. Module 40's Level UI reports no
+    /// missing part under a canvas, its views, the joker buttons and the
+    /// in-level overlays are fully wired, the overlays are the built prefabs
+    /// and start closed under a root saved inactive, the HUD's texts and
+    /// colours come from the UI Config, Menu and Restart are Button Rounds
+    /// with the home and return icons, and the bar's icons are the Joker
+    /// Icons'; the hand-made prefabs stay unwritten. Module 50's second pass:
+    /// the Top Bar, the Tab Bar and the Home Page are built, with the streak
+    /// panel nested in the Home Page; the top bar's buttons, pills, icons and
+    /// plus discs stand at the spec's measures and five-digit gold and the
+    /// longest wait fit; the tab bar's band spans the window and its tabs keep
+    /// to the column; the logo is two lines in its own font; on a wide window
+    /// every page keeps to one centred 1080 column, and on a tall one Home's
+    /// extra height goes either side of the logo and Ranks' to its list; the
+    /// Store's cards stand in rows of three and fit without scrolling; the
+    /// podium stands second, first, third over the list, which ends above
+    /// the fixed row; and long names shrink, then end in an ellipsis. Module 41's Result and Confirm overlays are
     /// fully wired, nested in Level UI's Overlays and saved closed; their
     /// buttons are the theme's prefabs, Lose a life a red Button Primary and
     /// Menu a Button Round with the home icon, neither has a close button,
@@ -88,7 +94,45 @@ namespace GateRush.Tests
         private const string StreakBarName = "Streak Bar";
         private const string StreakLadderRowName = "Streak Ladder Row";
         private const string StreakPrizeName = "Streak Prize";
-        private const string StreakAreaName = "Streak Area";
+        private const string TopBarName = "Top Bar";
+        private const string TabBarName = "Tab Bar";
+        private const string HomePageName = "Home Page";
+        private const string StorePageName = "Store Page";
+        private const float StreakPanelTop = 54f;
+        private const float TopBarHeight = 160f;
+        private const float TabBarHeight = 220f;
+        private const float ColumnWidth = 1080f;
+
+        // Module 50's second pass, as the spec and the owner's corrections
+        // give them on the 1080 x 1920 reference canvas.
+        private const float BarButtonSize = 128f;
+        private const float BarSideInset = 36f;
+        private const float BarPillTop = 58f;
+        private const float BarPillHeight = 88f;
+        private const float BarGoldPillLeft = 204f;
+        private const float BarGoldPillWidth = 290f;
+        private const float BarLivesPillLeft = 546f;
+        private const float BarLivesPillWidth = 300f;
+        private const float BarIconHeight = 92f;
+        private const float CoinOverhang = 20f;
+        private const float HeartOverhang = 22f;
+        private const float PlusDiscSize = 60f;
+        private const float PlusDiscInset = 12f;
+        private const int LargestShownGold = 99999;
+        private const float PlayWidth = 620f;
+        private const float PlayHeight = 209f;
+        private const float PlayBottom = 71f;
+        private const float StoreCardWidth = 320f;
+        private const float StoreCardHeight = 441f;
+        private const float StoreCardGap = 24f;
+        private const float RanksRowHeight = 128f;
+        private static readonly TimeSpan LongestWait = new TimeSpan(0, 59, 59);
+        private static readonly Vector2 ReferenceCanvas = new Vector2(1080f, 1920f);
+        private static readonly Vector2 ReferencePage = new Vector2(1080f, 1920f - 160f - 220f);
+        private static readonly Vector2 WideCanvas = new Vector2(3413f, 1920f);
+        private static readonly Vector2 WidePage = new Vector2(3413f, 1920f - 160f - 220f);
+        private static readonly Vector2 TallPage = new Vector2(1080f, 2400f - 160f - 220f);
+        private static readonly Vector2 StreakPanelSize = new Vector2(1008f, 196f);
         private const string AvatarButtonName = "Avatar Button";
         private const string ProfileOverlayName = "Profile Overlay";
         private const string LeaderboardRowName = "Leaderboard Row";
@@ -145,7 +189,7 @@ namespace GateRush.Tests
         {
             "Assets/ThirdParty/Kenney/GameIcons/audioOn.png", "Assets/ThirdParty/Kenney/GameIcons/audioOff.png",
             "Assets/ThirdParty/Kenney/GameIcons/phone.png", "Assets/ThirdParty/Kenney/GameIcons/cross.png",
-            "Assets/ThirdParty/Kenney/GameIcons/home.png",
+            "Assets/ThirdParty/Kenney/GameIcons/home.png", "Assets/ThirdParty/Kenney/GameIcons/plus.png",
             "Assets/ThirdParty/Kenney/UIPack/Green/icon_checkmark.png"
         };
 
@@ -201,7 +245,7 @@ namespace GateRush.Tests
 
         // The outlined text on the painting: the material the build makes,
         // its shader, the theme's purple outline, the Store's test store line
-        // at 32 on one line, and the Leaderboard's subtitle shrinking from 40
+        // at 28 on one line, and the Leaderboard's subtitle shrinking from 40
         // no lower than 32. TMP reads an atlas's padding as a range of 1, so
         // the outline (with face dilate and the bold weight) and the underlay
         // (offset, dilate and softness) each stay within it.
@@ -223,7 +267,7 @@ namespace GateRush.Tests
         private const string UnderlayOffsetYProperty = "_UnderlayOffsetY";
         private const string UnderlayDilateProperty = "_UnderlayDilate";
         private const string UnderlaySoftnessProperty = "_UnderlaySoftness";
-        private const float TestStoreNoteFontSize = 32f;
+        private const float TestStoreNoteFontSize = 28f;
         private const float LeaderboardNoteMaxFontSize = 40f;
         private const float LeaderboardNoteMinFontSize = 32f;
         private const float PaddingRange = 1f;
@@ -253,9 +297,6 @@ namespace GateRush.Tests
         // raised onto the button's face above its lip.
         private const string LivesCardName = "Lives Card";
         private const float ButtonFaceRaise = 5f;
-
-        // The streak marker: its round base, and the ring over its rim.
-        private const string MarkerBaseSpritePath = "Assets/Art/Sprites/UI/button_round_blue.png";
 
         // Every overlay the build draws over a scrim.
         private static string[] ScrimmedOverlayNames => new[]
@@ -300,23 +341,63 @@ namespace GateRush.Tests
 
         private const string ThemeConfigPath = "Assets/Config/ThemeConfig.asset";
 
+        // The corrections to pass 2, in pixels of a 1080 x 1920 screen: the
+        // top bar's buttons wear the square icon button, 128 with a 9 lip in
+        // a 160 rect holding its shadow margin, the avatar 112 inside; the
+        // streak's markers at 400, 600 and 890 on the panel, never touching,
+        // its track from 276, its flame 118 high, its count at 74, the rings
+        // of the markers ahead and next 6 wide; the 4,000 pack's piles 10
+        // clear of each other at least; the lives card's heart 116 high with
+        // 24 before its name; the test store note at 28, 8 clear of the
+        // selected tab's raised tile at least; the podium's rings 9 wide in
+        // their places' colours and its medals 82 high; idle tabs at 80
+        // percent.
+        private const float HudButtonSize = 160f;
+        private const float FaceWithoutLip = 128f - 9f;
+        private const float BarAvatarSize = 112f;
+        private static readonly float[] StreakMarkerCentres = { 400f, 600f, 890f };
+        private const float StreakTrackLeft = 276f;
+        private const float StreakFireHeight = 118f;
+        private const float StreakCountFontSize = 74f;
+        private const float MarkerRingWidth = 6f;
+        private const float PileClearance = 10f;
+        private const float LivesHeartHeightOnCard = 116f;
+        private const float LivesNameGap = 24f;
+        private const float StoreNoteTileClearance = 8f;
+        private const float PodiumRingWidth = 9f;
+        private const float PodiumMedalHeight = 82f;
+        private const float IdleTabAlpha = 0.8f;
+        private static readonly string[] PlaceRingHexes = { "#FFAE22", "#A9B6D4", "#CF7C3F" };
+        private const string HighlightTopHex = "#FFE98F";
+        private const string HighlightFootHex = "#FFC94A";
+
+        // A laid-out prefab is rebuilt twice: a fitter's size settles in the
+        // first pass, and the group that places it reads it in the second.
+        private const int LayoutPasses = 2;
+
         // The sprites Module 50's first pass replaced on the level's
         // interface: the dark pill and the ribbon of the HUD, the square
-        // joker faces and the back arrow that read as undo. The pages keep
-        // the pill and the ribbon until the second pass.
+        // joker faces and the back arrow that read as undo.
         private static string[] ReplacedLevelSprites => new[]
         {
             "Assets/Art/Sprites/UI/pill.png", "Assets/Art/Sprites/UI/ribbon.png", "Assets/Art/Sprites/UI/button_square_green.png",
             "Assets/Art/Sprites/UI/button_square_grey.png", "Assets/ThirdParty/Kenney/GameIcons/return.png"
         };
 
+        // The sprites Module 50's second pass replaced on the pages and the
+        // bars: the dark pill and the ribbon. Profile's name field keeps the pill.
+        private static string[] PageReplacedSprites => new[]
+        {
+            "Assets/Art/Sprites/UI/pill.png", "Assets/Art/Sprites/UI/ribbon.png"
+        };
+
         private static string[] OutputNames => new[]
         {
-            GoldPackCardName, "Store Page", LeaderboardRowName, "Leaderboard Page", "Settings Overlay", "Levels Overlay", "Lives Overlay",
+            GoldPackCardName, StorePageName, LeaderboardRowName, LeaderboardPageName, "Settings Overlay", "Levels Overlay", "Lives Overlay",
             "Not Enough Gold Overlay", "Message Overlay", "Test Purchase Overlay", StreakMarkerName, StreakBarName,
             StreakLadderRowName, "Win Streak Overlay", StreakPrizeName, "Streak Reward Overlay", AvatarButtonName,
             ProfileOverlayName, FrontEndName, GoldPacksOverlayName, LevelHudName, JokerBarName, LevelUiName,
-            ResultOverlayName, ConfirmOverlayName, EndOfContentOverlayName
+            ResultOverlayName, ConfirmOverlayName, EndOfContentOverlayName, TopBarName, TabBarName, HomePageName
         };
 
         private static (Type type, string prefabName)[] LevelOverlays => new[]
@@ -328,7 +409,7 @@ namespace GateRush.Tests
 
         private static string[] HandMadeNames => new[]
         {
-            "Button Close", "Button Primary", "Button Round", "Button Secondary", "Level Button", "Top Bar", "Tab Bar", "Home Page"
+            "Button Close", "Button Primary", "Button Round", "Button Secondary", "Level Button"
         };
 
         private static Type[] OverlayTypes => new[]
@@ -361,7 +442,7 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Build_IntoFolder_WritesExactlyTheTwentySixPrefabs()
+        public void Build_IntoFolder_WritesExactlyTheTwentyNinePrefabs()
         {
             var names = AssetDatabase.FindAssets("t:Prefab", new[] { folder })
                 .Select(guid => Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(guid)))
@@ -371,7 +452,7 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void ExistingOutputs_AfterBuild_NamesAllTwentySix()
+        public void ExistingOutputs_AfterBuild_NamesAllTwentyNine()
         {
             var existing = UiPrefabBuilder.ExistingOutputs(folder);
 
@@ -420,9 +501,13 @@ namespace GateRush.Tests
         [TestCase(typeof(StoreScreen), 11)]
         [TestCase(typeof(WinStreakOverlay), 6)]
         [TestCase(typeof(StreakRewardOverlay), 4)]
-        [TestCase(typeof(StreakBar), 6)]
+        [TestCase(typeof(StreakBar), 5)]
         [TestCase(typeof(ProfileOverlay), 16)]
-        [TestCase(typeof(LeaderboardScreen), 7)]
+        [TestCase(typeof(LeaderboardScreen), 9)]
+        [TestCase(typeof(LeaderboardPodium), 3)]
+        [TestCase(typeof(TopBar), 8)]
+        [TestCase(typeof(TabBar), 3)]
+        [TestCase(typeof(HomeScreen), 2)]
         [TestCase(typeof(FrontEnd), 22)]
         public void Build_View_EverySerializedReferenceIsAssigned(Type viewType, int expectedFields)
         {
@@ -440,12 +525,42 @@ namespace GateRush.Tests
             Assert.AreEqual(4, cards.Length, "the Clock, Rocket, Broom and Lives cards");
             foreach (var card in cards)
             {
-                AssertEveryReferenceAssigned(card, 6);
+                AssertEveryReferenceAssigned(card, 8);
             }
         }
 
         [Test]
-        public void Build_StoreItemCards_LockIsTheLockedSpriteOnTheIconSavedHidden()
+        public void Build_TabButtons_EveryReferenceIsAssignedAndOnlyHomeIsSelected()
+        {
+            var tabs = LoadBuilt(FrontEndName).GetComponentsInChildren<TabButton>(true);
+
+            Assert.AreEqual(3, tabs.Length, "the Store, Home and Ranks tabs");
+            foreach (var tab in tabs)
+            {
+                AssertEveryReferenceAssigned(tab, 3);
+                using (var serialized = new SerializedObject(tab))
+                {
+                    var isHome = tab.name == "Home Tab";
+                    Assert.AreEqual(isHome, Reference<GameObject>(serialized, "selectedLook").activeSelf, $"{tab.name}: selected look");
+                    Assert.AreEqual(!isHome, Reference<GameObject>(serialized, "idleLook").activeSelf, $"{tab.name}: idle look");
+                }
+            }
+        }
+
+        [Test]
+        public void Build_LeaderboardPlaces_EveryReferenceIsAssigned()
+        {
+            var places = LoadBuilt(LeaderboardPageName).GetComponentsInChildren<LeaderboardPlace>(true);
+
+            Assert.AreEqual(LeaderboardPodium.PlaceCount, places.Length);
+            foreach (var place in places)
+            {
+                AssertEveryReferenceAssigned(place, 3);
+            }
+        }
+
+        [Test]
+        public void Build_StoreItemCards_LockIsTheLockedSpriteAtTheTopRightSavedHidden()
         {
             var cards = LoadBuilt(FrontEndName).GetComponentsInChildren<StoreItemCard>(true);
             Assert.AreEqual(4, cards.Length, "the Clock, Rocket, Broom and Lives cards");
@@ -454,7 +569,29 @@ namespace GateRush.Tests
             {
                 using (var serialized = new SerializedObject(card))
                 {
-                    AssertLockOnIcon(serialized, card.name);
+                    AssertAtTopRightSavedHidden(Reference<GameObject>(serialized, "lockIcon"), card.name);
+                    Assert.AreEqual(
+                        LockSpritePath, AssetDatabase.GetAssetPath(Reference<GameObject>(serialized, "lockIcon").GetComponent<Image>().sprite),
+                        $"{card.name}'s lock");
+                }
+            }
+        }
+
+        [Test]
+        public void Build_StoreItemCards_JokerCountBadgeIsAtTheTopRightAndTheLivesCardHasItHidden()
+        {
+            var cards = LoadBuilt(FrontEndName).GetComponentsInChildren<StoreItemCard>(true);
+            Assert.AreEqual(4, cards.Length, "the Clock, Rocket, Broom and Lives cards");
+
+            foreach (var card in cards)
+            {
+                using (var serialized = new SerializedObject(card))
+                {
+                    var badge = Reference<GameObject>(serialized, "countBadge");
+                    var badgeRect = (RectTransform)badge.transform;
+                    Assert.AreEqual(Vector2.one, badgeRect.anchorMin, $"{card.name}'s badge is anchored at the top right");
+                    Assert.AreEqual(Vector2.one, badgeRect.pivot, $"{card.name}'s badge is pivoted at the top right");
+                    Assert.AreEqual(card.name != LivesCardName, badge.activeSelf, $"{card.name}: only a joker card shows its count");
                 }
             }
         }
@@ -467,21 +604,25 @@ namespace GateRush.Tests
             var contents = PrefabUtility.LoadPrefabContents($"{folder}/{FrontEndName}.prefab");
             try
             {
-                var card = contents.GetComponentsInChildren<StoreItemCard>(true)[0];
+                var card = contents.GetComponentsInChildren<StoreItemCard>(true).First(item => item.name != LivesCardName);
                 var count = StoreTexts.JokerCount(3, config);
                 var unlocksAt = StoreTexts.UnlocksAt(10, config);
                 var price = StoreTexts.GoldPrice(100, config);
 
                 card.ShowLocked(unlocksAt, config);
                 var locked = LookOf(card);
-                card.Show(count, price, true, true, config);
+                card.Show(count, price, config);
                 var unlocked = LookOf(card);
 
-                Assert.AreEqual(unlocksAt, locked.subText, "a locked card never shows the count held");
+                Assert.IsFalse(locked.isCountShown, "a locked card never shows the count held");
+                Assert.AreEqual(unlocksAt, locked.statusText, "the pill says the level it unlocks at");
+                Assert.IsTrue(locked.isStatusShown);
                 Assert.IsFalse(locked.isBuyShown, "a locked card has no buy button, so no price and no press");
                 Assert.IsTrue(locked.isLockShown);
                 Assert.AreEqual(config.LockedIconAlpha, locked.iconAlpha, "the icon is dimmed");
-                Assert.AreEqual(count, unlocked.subText, "the count comes back once unlocked");
+                Assert.IsTrue(unlocked.isCountShown, "the count comes back once unlocked");
+                Assert.AreEqual(count, unlocked.countText);
+                Assert.IsFalse(unlocked.isStatusShown);
                 Assert.IsTrue(unlocked.isBuyShown);
                 Assert.IsFalse(unlocked.isLockShown);
                 Assert.AreEqual(1f, unlocked.iconAlpha, "the icon is opaque again");
@@ -493,7 +634,7 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void StoreItemCard_ShowWithoutCoin_CentresTheLabelOnTheFaceAndShowWithCoinRestoresIt()
+        public void StoreItemCard_ShowStatusThenShow_SwapsThePillAndTheButtonInTheSamePlace()
         {
             var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiConfigPath);
             Assert.IsNotNull(config, UiConfigPath);
@@ -501,31 +642,29 @@ namespace GateRush.Tests
             try
             {
                 var card = contents.GetComponentsInChildren<StoreItemCard>(true).Single(item => item.name == LivesCardName);
-                TMP_Text label;
+                var price = StoreTexts.GoldPrice(300, config);
+
+                card.ShowStatus(config.LivesFullLabel, config);
+                var full = LookOf(card);
+                card.Show(null, price, config);
+                var refill = LookOf(card);
+                RectTransform pill;
+                RectTransform button;
                 using (var serialized = new SerializedObject(card))
                 {
-                    label = Label(serialized, "priceLabel");
+                    pill = (RectTransform)Reference<GameObject>(serialized, "statusPill").transform;
+                    button = (RectTransform)Reference<Button>(serialized, "buyButton").transform;
                 }
 
-                var rect = label.rectTransform;
-                var builtMin = rect.offsetMin;
-                var builtMax = rect.offsetMax;
-                var builtAlignment = label.verticalAlignment;
-
-                card.Show(config.LivesFullLabel, config.LivesFullLabel, false, false, config);
-                var fullMin = rect.offsetMin;
-                var fullMax = rect.offsetMax;
-                var fullAlignment = label.verticalAlignment;
-                card.Show(config.LivesFullLabel, config.LivesFullLabel, true, true, config);
-
-                Assert.AreEqual(Vector2.zero, rect.anchorMin, "the label spans the button");
-                Assert.AreEqual(Vector2.one, rect.anchorMax, "the label spans the button");
-                Assert.AreEqual(fullMin.x, -fullMax.x, Tolerance, "full: symmetric about the button's centre, whichever way it was off");
-                Assert.AreEqual(ButtonFaceRaise, (fullMin.y + fullMax.y) / 2f, Tolerance, "full: raised onto the face above the lip");
-                Assert.AreEqual(VerticalAlignmentOptions.Geometry, fullAlignment, "full: the drawn letters are centred");
-                Assert.AreEqual(builtMin, rect.offsetMin, "with the coin: as built");
-                Assert.AreEqual(builtMax, rect.offsetMax, "with the coin: as built");
-                Assert.AreEqual(builtAlignment, label.verticalAlignment, "with the coin: as built");
+                Assert.IsTrue(full.isStatusShown, "full lives: the pill");
+                Assert.AreEqual(config.LivesFullLabel, full.statusText);
+                Assert.IsFalse(full.isBuyShown, "full lives: no button");
+                Assert.IsFalse(full.isCountShown, "the lives card has no count");
+                Assert.IsTrue(refill.isBuyShown, "lives to refill: the button");
+                Assert.IsFalse(refill.isStatusShown);
+                Assert.IsFalse(refill.isCountShown, "a null count shows no badge");
+                Assert.AreEqual(button.anchoredPosition.x, pill.anchoredPosition.x, Tolerance, "the pill stands where the button does");
+                Assert.AreEqual(button.sizeDelta.x, pill.sizeDelta.x, Tolerance, "the pill is as wide as the button");
             }
             finally
             {
@@ -542,7 +681,7 @@ namespace GateRush.Tests
             AssertEveryReferenceAssigned(card, 5);
         }
 
-        [TestCase(StreakMarkerName, typeof(StreakMarker), 4)]
+        [TestCase(StreakMarkerName, typeof(StreakMarker), 5)]
         [TestCase(StreakLadderRowName, typeof(StreakLadderRow), 4)]
         [TestCase(StreakPrizeName, typeof(StreakPrize), 2)]
         public void Build_StreakPartPrefab_EveryReferenceIsAssigned(string prefabName, Type viewType, int expectedFields)
@@ -568,7 +707,7 @@ namespace GateRush.Tests
             var row = LoadBuilt(LeaderboardRowName).GetComponent<LeaderboardRow>();
             Assert.IsNotNull(row, nameof(LeaderboardRow));
 
-            AssertEveryReferenceAssigned(row, 9);
+            AssertEveryReferenceAssigned(row, 11);
         }
 
         [Test]
@@ -621,35 +760,19 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Build_StreakBar_IsAnObjectAddedToTheHomePageInstanceUnderItsStreakArea()
+        public void Build_HomePage_StreakBarIsANestedInstanceOfTheBuiltStreakBarAtThePanelsPlace()
         {
-            var contents = PrefabUtility.LoadPrefabContents($"{folder}/{FrontEndName}.prefab");
-            try
-            {
-                var bar = contents.GetComponentInChildren<StreakBar>(true);
-                var home = contents.GetComponentInChildren<HomeScreen>(true);
-                Assert.IsNotNull(bar, nameof(StreakBar));
-                Assert.IsNotNull(home, nameof(HomeScreen));
-                var barRect = (RectTransform)bar.transform;
+            var home = LoadBuilt(HomePageName);
+            var bar = home.GetComponentInChildren<StreakBar>(true);
+            Assert.IsNotNull(bar, nameof(StreakBar));
+            var barRect = (RectTransform)bar.transform;
 
-                var added = PrefabUtility.GetAddedGameObjects(home.gameObject).Select(addition => addition.instanceGameObject);
+            var source = AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromSource(bar.gameObject));
 
-                Assert.AreEqual(StreakAreaName, barRect.parent.name);
-                Assert.AreEqual(home.transform, barRect.parent.parent, "the Streak Area is the Home Page instance's own");
-                CollectionAssert.Contains(added, bar.gameObject, "recorded as an object added to the Home Page instance");
-                Assert.AreEqual(
-                    $"{folder}/{StreakBarName}.prefab",
-                    AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromSource(bar.gameObject)),
-                    "a nested instance of the built Streak Bar");
-                Assert.AreEqual(Vector2.zero, barRect.anchorMin, "stretched to the Streak Area");
-                Assert.AreEqual(Vector2.one, barRect.anchorMax, "stretched to the Streak Area");
-                Assert.AreEqual(Vector2.zero, barRect.offsetMin, "stretched to the Streak Area");
-                Assert.AreEqual(Vector2.zero, barRect.offsetMax, "stretched to the Streak Area");
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(contents);
-            }
+            Assert.AreEqual($"{folder}/{StreakBarName}.prefab", source, "a nested instance of the built Streak Bar");
+            Assert.AreEqual(home.transform, barRect.parent.parent, "the panel is in the page's own column");
+            Assert.AreEqual(StreakPanelSize, barRect.rect.size, "the panel's size on the reference column");
+            Assert.AreEqual(StreakPanelTop, -barRect.offsetMax.y, Tolerance, "the panel's top under the top bar");
         }
 
         [Test]
@@ -703,13 +826,13 @@ namespace GateRush.Tests
         [Test]
         public void Build_InterfaceArtTheBuildDraws_IsNeverTinted()
         {
-            // The build's own tints only: the Tab Bar keeps its icons' tints,
-            // which dim the idle tabs' full-colour icons by design. The two
-            // white shapes Build UI Art draws under Sprites/UI exist to be
-            // tinted, so exactly they are exempt.
+            // The two white shapes Build UI Art draws under Sprites/UI exist
+            // to be tinted, and the idle tabs' icons are dimmed by design
+            // with the Idle Tab Icon role, so exactly they are exempt.
             var shapes = WhiteShapePaths();
             var tinted = BuildTints()
                 .Where(pair => pair.path.StartsWith(InterfaceArtFolder) && !shapes.Contains(pair.path))
+                .Where(pair => RoleOf(pair.tint) != UiColorRole.IdleTabIcon)
                 .Select(pair => $"{pair.tint.name} ({RoleOf(pair.tint)}): {pair.path}")
                 .ToList();
 
@@ -720,7 +843,10 @@ namespace GateRush.Tests
         public void Build_ThemesBakedSurfaces_AreNeverTinted()
         {
             var paths = UiArtCommand.Paths(UiArtCommand.DefaultFolders);
-            var baked = new HashSet<string>(paths.Trays.Concat(paths.IconButtons).Concat(paths.JokerButtons));
+            var baked = new HashSet<string>(
+                paths.Trays.Concat(paths.IconButtons).Concat(paths.JokerButtons)
+                    .Concat(paths.Cards.SelectMany(heights => heights)).Concat(paths.SecondaryButtons.SelectMany(heights => heights))
+                    .Concat(paths.MainButtons));
 
             var tinted = BuildTints()
                 .Where(pair => baked.Contains(pair.path))
@@ -771,7 +897,7 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Build_FrontEnd_HandMadePartsStayLinkedToTheirPrefabs()
+        public void Build_FrontEnd_BarsAndHomeAreNestedInstancesOfTheBuiltPrefabs()
         {
             var frontEnd = LoadBuilt(FrontEndName);
 
@@ -779,9 +905,22 @@ namespace GateRush.Tests
             var tabBar = SourcePath(frontEnd.GetComponentInChildren<TabBar>(true));
             var home = SourcePath(frontEnd.GetComponentInChildren<HomeScreen>(true));
 
-            Assert.AreEqual(HandMadePath("Top Bar"), topBar);
-            Assert.AreEqual(HandMadePath("Tab Bar"), tabBar);
-            Assert.AreEqual(HandMadePath("Home Page"), home);
+            Assert.AreEqual($"{folder}/{TopBarName}.prefab", topBar);
+            Assert.AreEqual($"{folder}/{TabBarName}.prefab", tabBar);
+            Assert.AreEqual($"{folder}/{HomePageName}.prefab", home);
+        }
+
+        [Test]
+        public void Build_FrontEnd_HandMadeButtonsStayLinkedToTheirPrefabs()
+        {
+            var home = LoadBuilt(HomePageName);
+            var topBar = LoadBuilt(TopBarName);
+
+            var play = SourcePath(Named(home, "Play Button"));
+            var settings = SourcePath(Named(topBar, "Settings"));
+
+            Assert.AreEqual(HandMadePath("Button Primary"), play, "Play is a Button Primary");
+            Assert.AreEqual(HandMadePath("Button Round"), settings, "the cog is a Button Round");
         }
 
         [Test]
@@ -1418,6 +1557,26 @@ namespace GateRush.Tests
 
             Assert.That(used.Count, Is.GreaterThan(0), "the HUD and the bar draw images");
             CollectionAssert.IsEmpty(replaced, "the level's interface draws only the theme's shapes and the kept art");
+        }
+
+        [Test]
+        public void Build_FrontEndPagesAndBars_UseNeitherTheDarkPillNorTheRibbon()
+        {
+            var pages = new[]
+            {
+                TopBarName, TabBarName, HomePageName, StorePageName, LeaderboardPageName, StreakBarName, StreakMarkerName,
+                GoldPackCardName, LeaderboardRowName, GoldPacksOverlayName
+            };
+            var used = pages
+                .SelectMany(name => LoadBuilt(name).GetComponentsInChildren<Image>(true))
+                .Where(image => image.sprite != null)
+                .Select(image => $"{image.name}: {AssetDatabase.GetAssetPath(image.sprite)}")
+                .ToList();
+
+            var replaced = used.Where(entry => PageReplacedSprites.Any(entry.EndsWith)).ToList();
+
+            Assert.That(used.Count, Is.GreaterThan(0), "the pages and bars draw images");
+            CollectionAssert.IsEmpty(replaced, "Module 50's second pass replaced the pill and the ribbon on the pages");
         }
 
         [Test]
@@ -2146,8 +2305,6 @@ namespace GateRush.Tests
             }
         }
 
-        [TestCase("Store Page")]
-        [TestCase(LeaderboardPageName)]
         [TestCase("Levels Overlay")]
         [TestCase(ProfileOverlayName)]
         public void Build_ScrollViews_FadeAtTheirTopAndBottomEdges(string prefabName)
@@ -2163,6 +2320,35 @@ namespace GateRush.Tests
             Assert.IsNotNull(layout, $"{prefabName}'s list layout");
             Assert.That(layout.padding.top, Is.GreaterThanOrEqualTo(SoftEdgeUnits), $"{prefabName}: nothing is faded at rest at the top");
             Assert.That(layout.padding.bottom, Is.GreaterThanOrEqualTo(SoftEdgeUnits), $"{prefabName}: nothing is faded at rest at the bottom");
+        }
+
+        [Test]
+        public void Build_StorePage_ContentFitsTheViewAtTheReferenceSoItNeverMoves()
+        {
+            var scrollRect = LoadBuilt(StorePageName).GetComponentsInChildren<ScrollRect>(true).Single();
+            var mask = scrollRect.viewport.GetComponent<RectMask2D>();
+
+            Assert.AreEqual(ScrollRect.MovementType.Clamped, scrollRect.movementType, "a content no taller than its view stays put");
+            Assert.IsNotNull(mask);
+            Assert.AreEqual(Vector2Int.zero, mask.softness, "nothing fades: the page fits");
+            Assert.That(
+                scrollRect.content.sizeDelta.y, Is.LessThanOrEqualTo(ReferenceHeight - TopBarHeight - TabBarHeight + Tolerance),
+                "the content is no taller than the page at the reference, the smallest canvas");
+        }
+
+        [Test]
+        public void Build_LeaderboardPage_ListFadesAtTheTraysInsetAndOpensClearOfIt()
+        {
+            var scrollRect = LoadBuilt(LeaderboardPageName).GetComponentsInChildren<ScrollRect>(true).Single();
+            var mask = scrollRect.viewport.GetComponent<RectMask2D>();
+            var layout = scrollRect.content.GetComponent<LayoutGroup>();
+
+            Assert.IsNotNull(mask);
+            Assert.AreEqual(0, mask.softness.x, "soft at the top and bottom only");
+            Assert.That(mask.softness.y, Is.GreaterThan(0), "the rows fade under the tray's edge");
+            Assert.IsNotNull(layout);
+            Assert.That(layout.padding.top, Is.GreaterThanOrEqualTo(mask.softness.y), "nothing is faded at rest at the top");
+            Assert.That(layout.padding.bottom, Is.GreaterThanOrEqualTo(mask.softness.y), "nothing is faded at rest at the bottom");
         }
 
         [Test]
@@ -2190,6 +2376,8 @@ namespace GateRush.Tests
                 Assert.AreEqual(OutlinedTextMaterialPath, AssetDatabase.GetAssetPath(label.fontSharedMaterial), "outlined, with the underlay");
                 AssertColourNear(Color.white, label.color, "the text stays white");
                 Assert.AreEqual(TestStoreNoteFontSize, label.fontSize, Tolerance);
+                Assert.IsTrue(label.enableAutoSizing, "a longer note shrinks before it would reach the tab's tile");
+                Assert.AreEqual(TestStoreNoteFontSize, label.fontSizeMax, Tolerance);
                 Assert.AreEqual(TextWrappingModes.NoWrap, label.textWrappingMode, "one line");
             }
         }
@@ -2295,28 +2483,39 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Build_StreakMarker_RoundBaseWithTheGoldRingOnTheNext()
+        public void Build_StreakMarker_ThreeLooksUnderTheIconSavedAsTheNext()
         {
             var marker = LoadBuilt(StreakMarkerName).GetComponent<StreakMarker>();
             Assert.IsNotNull(marker, nameof(StreakMarker));
+            var themes = AssetDatabase.LoadAssetAtPath<ThemeConfig>(ThemeConfigPath);
+            Assert.IsNotNull(themes, ThemeConfigPath);
 
             using (var serialized = new SerializedObject(marker))
             {
-                var ring = (RectTransform)Reference<GameObject>(serialized, "highlight").transform;
-                var icon = Reference<Image>(serialized, "icon");
-                var disc = (RectTransform)marker.transform.Find("Disc");
-                var ringImage = ring.GetComponent<Image>();
-                var discImage = disc.GetComponent<Image>();
+                var collected = Reference<GameObject>(serialized, "collectedLook").transform;
+                var next = Reference<GameObject>(serialized, "nextLook").transform;
+                var ahead = Reference<GameObject>(serialized, "aheadLook").transform;
+                var icon = Reference<Image>(serialized, "icon").transform;
+                var nextDisc = (RectTransform)next.Find("Disc");
+                var ring = (RectTransform)next.Find("Ring");
+                var tick = (RectTransform)collected.Find("Tick");
+                var aheadDisc = ahead.Find("Disc");
 
-                Assert.AreEqual(MarkerBaseSpritePath, AssetDatabase.GetAssetPath(discImage.sprite), "a round base");
-                Assert.AreEqual(Image.Type.Simple, discImage.type, "drawn whole, not as a square tile");
-                Assert.AreEqual(RingSelectSpritePath, AssetDatabase.GetAssetPath(ringImage.sprite), "the gold ring");
-                AssertColourNear(Color.white, ringImage.color, "drawn in its own colours");
-                Assert.IsNull(ring.GetComponent<UiTint>(), "never tinted");
-                Assert.IsFalse(ring.gameObject.activeSelf, "saved hidden: only the next reward shows it");
-                Assert.That(ring.GetSiblingIndex(), Is.GreaterThan(disc.GetSiblingIndex()), "over the base's rim");
-                Assert.That(ring.GetSiblingIndex(), Is.LessThan(icon.transform.GetSiblingIndex()), "under the icon");
-                Assert.That(ring.offsetMin.x, Is.LessThan(0f), "around the base");
+                Assert.IsFalse(collected.gameObject.activeSelf, "saved in the next reward's look");
+                Assert.IsTrue(next.gameObject.activeSelf, "saved in the next reward's look");
+                Assert.IsFalse(ahead.gameObject.activeSelf, "saved in the next reward's look");
+                foreach (var look in new[] { collected, next, ahead })
+                {
+                    Assert.That(look.GetSiblingIndex(), Is.LessThan(icon.GetSiblingIndex()), $"{look.name} is under the icon");
+                }
+
+                AssertColourNear(themes.GreenTop, collected.Find("Disc").GetComponent<Image>().color, "collected: the green disc");
+                AssertColourNear(themes.GoldTop, nextDisc.GetComponent<Image>().color, "next: the gold disc");
+                Assert.That(ring.sizeDelta.x, Is.GreaterThan(nextDisc.sizeDelta.x), "next: the white ring around the disc");
+                Assert.That(ring.GetSiblingIndex(), Is.LessThan(nextDisc.GetSiblingIndex()), "next: the ring behind the disc");
+                Assert.That(tick.anchoredPosition.x, Is.GreaterThan(0f), "collected: the tick at the top right");
+                Assert.That(tick.anchoredPosition.y, Is.GreaterThan(0f), "collected: the tick at the top right");
+                Assert.AreEqual(UiColorRole.Deep, RoleOf(aheadDisc.GetComponent<UiTint>()), "ahead: the theme's deep disc");
             }
         }
 
@@ -2592,6 +2791,831 @@ namespace GateRush.Tests
             }
         }
 
+        // ----- Module 50, pass 2: the bars, Home, the Store and Ranks --------
+
+        [Test]
+        public void Build_TopBar_ButtonsAndPillsAreTheSpecsMeasuresOnTheColumn()
+        {
+            ForEachLaidOut(TopBarName, new Vector2(ColumnWidth, TopBarHeight), contents =>
+            {
+                var column = Named(contents, "Column");
+                var avatar = FaceIn(Named(contents, "Profile Button"), column);
+                var cog = FaceIn(Named(contents, "Settings"), column);
+                var gold = BoxIn(Named(contents, "Gold"), column);
+                var lives = BoxIn(Named(contents, "Lives"), column);
+
+                Assert.AreEqual(new Vector2(BarButtonSize, BarButtonSize), avatar.size, "the avatar's face, the square icon button's");
+                Assert.AreEqual(BarSideInset, avatar.x, Tolerance, "the avatar's face 36 from the left");
+                Assert.AreEqual(new Vector2(BarButtonSize, BarButtonSize), cog.size, "the cog's face, the square icon button's");
+                Assert.AreEqual(ColumnWidth - BarSideInset, cog.xMax, Tolerance, "the cog's face 36 from the right");
+                AssertBoxNear(new Rect(BarGoldPillLeft, BarPillTop, BarGoldPillWidth, BarPillHeight), gold, "the gold pill");
+                AssertBoxNear(new Rect(BarLivesPillLeft, BarPillTop, BarLivesPillWidth, BarPillHeight), lives, "the lives pill");
+            });
+        }
+
+        [Test]
+        public void Build_TopBar_IconsHangOverThePillsLeftEndsAndThePlusDiscsSitInsideTheRightEnds()
+        {
+            ForEachLaidOut(TopBarName, new Vector2(ColumnWidth, TopBarHeight), contents =>
+            {
+                var column = Named(contents, "Column");
+                var gold = BoxIn(Named(contents, "Gold"), column);
+                var lives = BoxIn(Named(contents, "Lives"), column);
+                var coin = BoxIn(Named(contents, "Coin"), column);
+                var heart = BoxIn(Named(contents, "Heart"), column);
+                var goldPlus = BoxIn(Named(contents, "Gold Plus"), column);
+                var livesPlus = BoxIn(Named(contents, "Lives Plus"), column);
+
+                Assert.AreEqual(BarIconHeight, coin.height, Tolerance, "the coin's height");
+                Assert.AreEqual(gold.x - CoinOverhang, coin.x, Tolerance, "the coin starts 20 left of its pill");
+                Assert.AreEqual(BarIconHeight, heart.height, Tolerance, "the heart's height");
+                Assert.AreEqual(lives.x - HeartOverhang, heart.x, Tolerance, "the heart starts 22 left of its pill");
+                foreach (var (plus, pill, what) in new[] { (goldPlus, gold, "gold"), (livesPlus, lives, "lives") })
+                {
+                    Assert.AreEqual(PlusDiscSize, plus.width, Tolerance, $"the {what} plus is 60 across");
+                    Assert.AreEqual(pill.xMax - PlusDiscInset, plus.xMax, Tolerance, $"the {what} plus is 12 from its pill's right end");
+                    Assert.AreEqual(pill.center.y, plus.center.y, Tolerance, $"the {what} plus is centred on its pill");
+                }
+            });
+        }
+
+        [Test]
+        public void Build_TopBar_FiveDigitGoldAndTheLongestWaitFitAtFullSizeAtTheSameSize()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiConfigPath);
+            Assert.IsNotNull(config, UiConfigPath);
+            var gold = HomeTexts.Gold(LargestShownGold, config);
+            var wait = HomeTexts.LivesStatus(LongestWait, config);
+
+            ForEachLaidOut(TopBarName, new Vector2(ColumnWidth, TopBarHeight), contents =>
+            {
+                TMP_Text goldLabel;
+                TMP_Text statusLabel;
+                using (var serialized = new SerializedObject(contents.GetComponent<TopBar>()))
+                {
+                    goldLabel = Label(serialized, "goldLabel");
+                    statusLabel = Label(serialized, "livesStatusLabel");
+                }
+
+                Assert.IsTrue(goldLabel.enableAutoSizing, "the gold shrinks to fit");
+                Assert.AreEqual(TextOverflowModes.Overflow, goldLabel.overflowMode, "never an ellipsis");
+                Assert.That(WidthAt(goldLabel, gold, goldLabel.fontSizeMax), Is.LessThanOrEqualTo(goldLabel.rectTransform.rect.width), $"'{gold}' at full size");
+                Assert.That(WidthAt(statusLabel, wait, statusLabel.fontSizeMax), Is.LessThanOrEqualTo(statusLabel.rectTransform.rect.width), $"'{wait}' at full size");
+                Assert.AreEqual(goldLabel.fontSizeMax, statusLabel.fontSizeMax, "both pills' numbers at one size, as drawn");
+            });
+        }
+
+        [Test]
+        public void Build_TopBar_GoldHasItsOwnCanvasSortingWithItsParentAndARaycasterForItsPlus()
+        {
+            var gold = Named(LoadBuilt(TopBarName), "Gold");
+            var canvas = gold.GetComponent<Canvas>();
+
+            Assert.IsNotNull(canvas, "a coin flight lifts the gold pill on its own canvas");
+            Assert.IsFalse(canvas.overrideSorting, "it sorts with its parent until a flight lifts it");
+            Assert.IsNotNull(gold.GetComponent<GraphicRaycaster>(), "the plus on it stays pressable");
+        }
+
+        [TestCase("Profile Button")]
+        [TestCase("Settings")]
+        public void Build_TopBar_ButtonWearsTheThemesSquareIconButton(string name)
+        {
+            var theme = FirstTheme();
+            var button = Named(LoadBuilt(TopBarName), name);
+            var face = button.GetComponent<Image>();
+
+            Assert.AreEqual(theme.SurfaceOf(ThemeSurface.IconButton), face.sprite, $"{name}: the square icon button's face");
+            AssertThemeSprite(button.GetComponent<UiThemeSprite>(), ThemeSurface.IconButton, face, name);
+            Assert.AreEqual(new Vector2(HudButtonSize, HudButtonSize), button.rect.size, $"{name}: the face and its shadow margin");
+        }
+
+        [Test]
+        public void Build_TopBar_AvatarIs112SquareCentredOnTheFaceWithoutItsLip()
+        {
+            var button = Named(LoadBuilt(TopBarName), "Profile Button");
+            var avatar = (RectTransform)button.Find("Icon");
+            var faceCentreY = button.rect.height / 2f - UiArtRecipe.ShadowPadPixels - FaceWithoutLip / 2f;
+
+            Assert.AreEqual(new Vector2(BarAvatarSize, BarAvatarSize), avatar.rect.size, "the avatar inside the face");
+            Assert.AreEqual(0f, avatar.anchoredPosition.x, Tolerance, "centred across the face");
+            Assert.AreEqual(faceCentreY, avatar.anchoredPosition.y, Tolerance, "centred on the face without its lip");
+            Assert.That(BarAvatarSize, Is.LessThan(FaceWithoutLip), "inside the face, clear of the lip");
+        }
+
+        [Test]
+        public void Build_TopBar_CogIsAWhiteGlyph55PercentOfTheFaceByItsDrawnShape()
+        {
+            var themes = AssetDatabase.LoadAssetAtPath<ThemeConfig>(ThemeConfigPath);
+            Assert.IsNotNull(themes, ThemeConfigPath);
+            var button = Named(LoadBuilt(TopBarName), "Settings");
+            var icon = (RectTransform)button.Find("Icon");
+            var image = icon.GetComponent<Image>();
+            var bounds = GlyphBounds.Of(image.sprite);
+            var shapeCentre = icon.anchoredPosition + new Vector2((bounds.center.x - 0.5f) * icon.sizeDelta.x, (bounds.center.y - 0.5f) * icon.sizeDelta.y);
+            var faceCentreY = button.rect.height / 2f - UiArtRecipe.ShadowPadPixels - FaceWithoutLip / 2f;
+
+            Assert.AreEqual(themes.CogGlyph, image.sprite, "the cog Build UI Art draws");
+            Assert.AreEqual(Color.white, image.color, "white");
+            Assert.IsTrue(image.gameObject.activeSelf, "shown on the face");
+            Assert.AreEqual(HudGlyphShare * FaceWithoutLip, bounds.height * icon.sizeDelta.y, GlyphMeasureTolerance, "55 percent of the face by its drawn shape");
+            Assert.AreEqual(0f, shapeCentre.x, GlyphMeasureTolerance, "centred across the face");
+            Assert.AreEqual(faceCentreY, shapeCentre.y, GlyphMeasureTolerance, "centred on the face without its lip");
+        }
+
+        [Test]
+        public void Build_TabBar_BandTakesTheFullWidthAndTheThreeTabsKeepToTheColumn()
+        {
+            ForEachLaidOut(TabBarName, new Vector2(WideCanvas.x, TabBarHeight), contents =>
+            {
+                var root = (RectTransform)contents.transform;
+                var band = BoxIn(Named(contents, "Band"), root);
+                var tabs = BoxIn(Named(contents, "Tabs"), root);
+                var each = contents.GetComponentsInChildren<TabButton>(true).Select(tab => BoxIn((RectTransform)tab.transform, root)).ToList();
+
+                Assert.AreEqual(WideCanvas.x, band.width, Tolerance, "the band spans the window");
+                Assert.AreEqual(ColumnWidth, tabs.width, Tolerance, "the tabs keep to the column");
+                Assert.AreEqual(WideCanvas.x / 2f, tabs.center.x, Tolerance, "centred");
+                Assert.AreEqual(3, each.Count);
+                Assert.IsTrue(each.All(tab => tab.x >= tabs.x - Tolerance && tab.xMax <= tabs.xMax + Tolerance), "every tab inside the column");
+            });
+        }
+
+        [Test]
+        public void Build_TabBar_EveryNameFitsItsTabAndTheSelectedTileRises()
+        {
+            ForEachLaidOut(TabBarName, new Vector2(ColumnWidth, TabBarHeight), contents =>
+            {
+                var root = (RectTransform)contents.transform;
+                foreach (var tab in contents.GetComponentsInChildren<TabButton>(true))
+                {
+                    foreach (var label in tab.GetComponentsInChildren<TMP_Text>(true))
+                    {
+                        Assert.That(
+                            WidthAt(label, label.text, label.fontSize), Is.LessThanOrEqualTo(label.rectTransform.rect.width),
+                            $"{tab.name}: '{label.text}' fits");
+                    }
+                }
+
+                var selected = BoxIn(Named(contents.transform.Find("Tabs/Home Tab").gameObject, "Selected"), root);
+                Assert.That(selected.y, Is.LessThan(0f), "the selected tile rises above the band");
+            });
+        }
+
+        [Test]
+        public void Build_HomePage_LogoIsTwoLinesInTheLogoFontWithItsOwnMaterialAndGradients()
+        {
+            var logo = Named(LoadBuilt(HomePageName), "Logo");
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(LogoFont.AssetPath);
+            Assert.IsNotNull(font, LogoFont.AssetPath);
+
+            var lines = logo.GetComponentsInChildren<TMP_Text>(true);
+
+            CollectionAssert.AreEqual(LogoFont.Lines, lines.Select(line => line.text), "GATE over RUSH");
+            foreach (var line in lines)
+            {
+                Assert.AreEqual(font, line.font, $"{line.text}: the logo font");
+                Assert.AreEqual(font.material, line.fontSharedMaterial, $"{line.text}: the logo font's own material, one for both lines");
+                Assert.IsTrue(line.enableVertexGradient, $"{line.text}: its two-colour gradient");
+            }
+
+            Assert.That(lines[0].rectTransform.anchoredPosition.y, Is.GreaterThan(lines[1].rectTransform.anchoredPosition.y), "GATE is above RUSH");
+        }
+
+        [Test]
+        public void Build_HomePage_PlayIsTheButtonPrimaryAtItsPlaceAboveTheTabBar()
+        {
+            ForEachLaidOut(HomePageName, ReferencePage, contents =>
+            {
+                var root = (RectTransform)contents.transform;
+                var play = BoxIn(Named(contents, "Play Button"), root);
+
+                Assert.AreEqual(new Vector2(PlayWidth, PlayHeight), play.size, "Play's size");
+                Assert.AreEqual(ReferencePage.y - PlayBottom, play.yMax, Tolerance, "Play's foot above the tab bar");
+                Assert.AreEqual(ReferencePage.x / 2f, play.center.x, Tolerance, "centred");
+            });
+        }
+
+        [Test]
+        public void Build_HomePage_TallScreenGivesTheExtraHeightHalfAboveAndHalfBelowTheLogo()
+        {
+            var reference = HomeGaps(ReferencePage);
+            var tall = HomeGaps(TallPage);
+            var extra = TallPage.y - ReferencePage.y;
+
+            Assert.AreEqual(reference.panelTop, tall.panelTop, Tolerance, "the streak panel stays under the top bar");
+            Assert.AreEqual(reference.playFoot, tall.playFoot, Tolerance, "Play stays above the tab bar");
+            Assert.AreEqual(extra / 2f, tall.aboveLogo - reference.aboveLogo, Tolerance, "half the extra height between the panel and the logo");
+            Assert.AreEqual(extra / 2f, tall.belowLogo - reference.belowLogo, Tolerance, "half between the logo and Play");
+            Assert.That(reference.aboveLogo, Is.GreaterThan(0f), "the logo clears the panel at the reference");
+            Assert.That(reference.belowLogo, Is.GreaterThan(0f), "the logo clears Play at the reference");
+        }
+
+        [TestCase(HomePageName)]
+        [TestCase(StorePageName)]
+        [TestCase(LeaderboardPageName)]
+        [TestCase(TopBarName)]
+        public void Build_Page_OnAWideWindowKeepsToOneCentredColumn(string name)
+        {
+            var height = name == TopBarName ? TopBarHeight : WidePage.y;
+
+            ForEachLaidOut(name, new Vector2(WideCanvas.x, height), contents =>
+            {
+                var root = (RectTransform)contents.transform;
+                var column = BoxIn(Named(contents, "Column"), root);
+                var outside = contents.GetComponentsInChildren<Graphic>(true)
+                    .Where(graphic => !graphic.transform.IsChildOf(Named(contents, "Column")))
+                    .Select(graphic => graphic.name)
+                    .ToList();
+
+                Assert.AreEqual(ColumnWidth, column.width, Tolerance, $"{name}: the column stays 1080 wide");
+                Assert.AreEqual(WideCanvas.x / 2f, column.center.x, Tolerance, $"{name}: centred");
+                CollectionAssert.IsEmpty(outside, $"{name}: everything it draws is in the column");
+            });
+        }
+
+        [Test]
+        public void Build_StorePage_CardsAreTheSpecsSizeInRowsOfThreeAndTheLivesCardRunsTheColumn()
+        {
+            ForEachLaidOut(StorePageName, ReferencePage, contents =>
+            {
+                var root = (RectTransform)contents.transform;
+                var jokers = contents.GetComponentsInChildren<StoreItemCard>(true)
+                    .Where(card => card.name != LivesCardName)
+                    .Select(card => BoxIn((RectTransform)card.transform, root))
+                    .OrderBy(box => box.x)
+                    .ToList();
+                var lives = BoxIn((RectTransform)contents.GetComponentsInChildren<StoreItemCard>(true).Single(card => card.name == LivesCardName).transform, root);
+
+                Assert.AreEqual(3, jokers.Count);
+                foreach (var card in jokers)
+                {
+                    Assert.AreEqual(new Vector2(StoreCardWidth, StoreCardHeight), card.size, "a joker card's size");
+                    Assert.AreEqual(jokers[0].y, card.y, Tolerance, "one row");
+                }
+
+                Assert.AreEqual(StoreCardWidth + StoreCardGap, jokers[1].x - jokers[0].x, Tolerance, "the gap between cards");
+                Assert.AreEqual(StoreCardWidth + StoreCardGap, jokers[2].x - jokers[1].x, Tolerance, "the gap between cards");
+                Assert.AreEqual(ReferencePage.x / 2f, jokers[1].center.x, Tolerance, "the row is centred");
+                Assert.AreEqual(StreakPanelSize.x, lives.width, Tolerance, "the lives card runs the column less its sides");
+            });
+        }
+
+        [Test]
+        public void Build_GoldPackCard_TagSitsOnTheTopEdgeClearOfEveryPicture()
+        {
+            ForEachLaidOut(GoldPackCardName, new Vector2(StoreCardWidth, StoreCardHeight), contents =>
+            {
+                var root = (RectTransform)contents.transform;
+                GameObject ribbon;
+                using (var serialized = new SerializedObject(contents.GetComponent<GoldPackCard>()))
+                {
+                    ribbon = Reference<GameObject>(serialized, "ribbon");
+                }
+
+                var tag = BoxIn((RectTransform)ribbon.transform, root);
+                var pictures = contents.GetComponentsInChildren<Image>(true)
+                    .Where(image => image.name == "Picture")
+                    .Select(image => BoxIn(image.rectTransform, root))
+                    .ToList();
+
+                Assert.AreEqual(0f, tag.center.y, Tolerance, "the tag is centred on the card's top edge");
+                Assert.AreEqual(StoreCardWidth / 2f, tag.center.x, Tolerance, "and on its middle");
+                Assert.That(pictures.Count, Is.GreaterThanOrEqualTo(3), "the coin, the pile and the three piles");
+                Assert.IsTrue(pictures.All(picture => picture.y >= tag.yMax), "every picture is clear under the tag");
+            });
+        }
+
+        [Test]
+        public void Build_GoldPacksOverlay_ThreeCardsInARowFitInsideItsPanel()
+        {
+            ForEachLaidOut(GoldPacksOverlayName, ReferenceCanvas, contents =>
+            {
+                var panel = (RectTransform)contents.transform.Find("Panel");
+                var packs = Named(contents, "Packs");
+                var row = BoxIn(packs, panel);
+                var scale = packs.localScale.x;
+                var threeCards = (3f * StoreCardWidth + 2f * StoreCardGap) * scale;
+
+                Assert.That(threeCards, Is.LessThanOrEqualTo(panel.rect.width), "three cards side by side fit the panel");
+                Assert.That(row.x, Is.GreaterThanOrEqualTo(0f), "the row starts inside the panel");
+                Assert.That(row.xMax, Is.LessThanOrEqualTo(panel.rect.width), "and ends inside it");
+                Assert.That(row.yMax, Is.LessThanOrEqualTo(panel.rect.height), "the cards stay above the panel's foot");
+            });
+        }
+
+        [Test]
+        public void Build_LeaderboardPage_PodiumIsSecondFirstThirdAndTheListEndsAboveTheFixedRow()
+        {
+            ForEachLaidOut(LeaderboardPageName, ReferencePage, contents =>
+            {
+                // The places stretch over the podium; their blocks show where each stands.
+                var root = (RectTransform)contents.transform;
+                var first = BoxIn(PodiumBlock(contents, "First"), root);
+                var second = BoxIn(PodiumBlock(contents, "Second"), root);
+                var third = BoxIn(PodiumBlock(contents, "Third"), root);
+                var scrollRect = contents.GetComponentInChildren<ScrollRect>(true);
+                var viewport = BoxIn(scrollRect.viewport, root);
+                var playerRow = BoxIn(Named(contents, "Player Row"), root);
+                var tray = BoxIn(Named(contents, "Tray"), root);
+
+                Assert.That(second.center.x, Is.LessThan(first.center.x), "the second on the left");
+                Assert.That(third.center.x, Is.GreaterThan(first.center.x), "the third on the right");
+                Assert.That(first.y, Is.LessThan(second.y), "the first stands highest");
+                Assert.That(second.y, Is.LessThan(third.y), "the second over the third");
+                Assert.That(viewport.yMax, Is.LessThanOrEqualTo(playerRow.y), "the list ends above the fixed row");
+                Assert.AreEqual(RanksRowHeight, playerRow.height, Tolerance, "the fixed row is a row's height");
+                Assert.That(playerRow.yMax, Is.LessThan(tray.yMax), "the fixed row sits on the tray, above its foot");
+            });
+        }
+
+        [Test]
+        public void Build_LeaderboardPage_TallScreenGivesTheExtraHeightToTheList()
+        {
+            float ViewportHeight(Vector2 page)
+            {
+                var height = 0f;
+                ForEachLaidOut(LeaderboardPageName, page, contents =>
+                {
+                    height = contents.GetComponentInChildren<ScrollRect>(true).viewport.rect.height;
+                });
+                return height;
+            }
+
+            var reference = ViewportHeight(ReferencePage);
+            var tall = ViewportHeight(TallPage);
+
+            Assert.AreEqual(TallPage.y - ReferencePage.y, tall - reference, Tolerance);
+        }
+
+        [TestCase("Hızlı Kaplumbağa", true)]
+        [TestCase("WWWWWWWWWWWWWWWW", false)]
+        public void Build_LeaderboardNames_FitOrEndInAnEllipsisAndNeverOverflow(string name, bool mustFit)
+        {
+            var labels = new List<TMP_Text>();
+            labels.AddRange(LoadBuilt(LeaderboardPageName).GetComponentsInChildren<LeaderboardPlace>(true).Select(place => NameOf(place)));
+            labels.Add(NameOf(LoadBuilt(LeaderboardRowName).GetComponent<LeaderboardRow>()));
+
+            Assert.That(name.Length, Is.LessThanOrEqualTo(PlayerProfile.MaxNameLength), "a name the profile accepts");
+            Assert.AreEqual(LeaderboardPodium.PlaceCount + 1, labels.Count, "the three places and the row");
+            foreach (var label in labels)
+            {
+                var fitsAtMinimum = WidthAt(label, name, label.fontSizeMin) <= label.rectTransform.rect.width;
+
+                Assert.IsTrue(label.enableAutoSizing, $"{label.name}: shrinks first");
+                Assert.AreEqual(TextOverflowModes.Ellipsis, label.overflowMode, $"{label.name}: then ends in an ellipsis, never overflowing");
+                Assert.AreEqual(TextWrappingModes.NoWrap, label.textWrappingMode, $"{label.name}: one line");
+                if (mustFit)
+                {
+                    Assert.IsTrue(fitsAtMinimum, $"{label.name}: '{name}' fits without an ellipsis");
+                }
+            }
+        }
+
+        [Test]
+        public void Build_LeaderboardRow_ScoreHasItsOwnColumnAndShrinksToFit()
+        {
+            var row = LoadBuilt(LeaderboardRowName).GetComponent<LeaderboardRow>();
+            TMP_Text nameLabel;
+            TMP_Text scoreLabel;
+            using (var serialized = new SerializedObject(row))
+            {
+                nameLabel = Label(serialized, "nameLabel");
+                scoreLabel = Label(serialized, "scoreLabel");
+            }
+
+            Assert.IsTrue(scoreLabel.enableAutoSizing, "a long score shrinks");
+            Assert.AreNotEqual(TextOverflowModes.Ellipsis, scoreLabel.overflowMode, "the score is never cut");
+            Assert.AreNotEqual(nameLabel.rectTransform, scoreLabel.rectTransform.parent, "the score is not inside the name's area");
+        }
+
+        [Test]
+        public void Build_StreakBar_TrackStartsAt276AndRunsOnPastTheLastMarkerUnderIt()
+        {
+            ForEachLaidOut(StreakBarName, StreakPanelSize, contents =>
+            {
+                var root = (RectTransform)contents.transform;
+                var track = BoxIn(Named(contents, "Track"), root);
+                var markers = Named(contents, "Markers");
+                var fillArea = Named(contents, "Fill Area");
+                var marker = (RectTransform)LoadBuilt(StreakMarkerName).transform;
+                var lastCentre = BoxIn(markers, root).xMax;
+
+                Assert.AreEqual(StreakTrackLeft, BarSideInset + track.x, Tolerance, "the track from 276 on the screen");
+                Assert.AreEqual(Named(contents, "Track"), markers.parent, "the markers ride the track");
+                Assert.AreEqual(StreakMarkerCentres[StreakMarkerCentres.Length - 1], lastCentre, Tolerance, "the markers' layer ends at the last marker's centre");
+                Assert.That(track.xMax, Is.GreaterThan(lastCentre), "the track runs on under the last marker");
+                Assert.That(track.xMax, Is.LessThanOrEqualTo(lastCentre + marker.sizeDelta.x / 2f), "and ends under it, hidden");
+                Assert.AreEqual(markers.offsetMax, fillArea.offsetMax, "the fill and the markers span the same length");
+            });
+        }
+
+        [Test]
+        public void Build_StreakBar_DesignsThreeMarkersStandAt400600And890AndNeverTouch()
+        {
+            var ring = Named(LoadBuilt(StreakMarkerName), "Next").Find("Ring").GetComponent<RectTransform>();
+
+            ForEachLaidOut(StreakBarName, StreakPanelSize, contents =>
+            {
+                var root = (RectTransform)contents.transform;
+                var markers = BoxIn(Named(contents, "Markers"), root);
+                float first, pitch, clearance;
+                using (var serialized = new SerializedObject(contents.GetComponent<StreakBar>()))
+                {
+                    first = serialized.FindProperty("firstMarkerPlace").floatValue;
+                    pitch = serialized.FindProperty("markerPitch").floatValue;
+                    clearance = serialized.FindProperty("markerClearance").floatValue;
+                }
+
+                var places = StreakProgress.Places(StreakMarkerCentres.Length, markers.width, first, pitch, clearance);
+                var centres = places.Select(place => markers.x + place).ToArray();
+
+                Assert.That(centres, Is.EqualTo(StreakMarkerCentres).Within(Tolerance), "the markers' centres on the panel");
+                for (var i = 1; i < centres.Length; i++)
+                {
+                    Assert.That(centres[i] - centres[i - 1], Is.GreaterThan(ring.rect.width), $"markers {i - 1} and {i}: their rings never touch");
+                }
+
+                Assert.That(clearance, Is.GreaterThan(ring.rect.width), "the clearance keeps any number of markers apart while the track has room");
+            });
+        }
+
+        [Test]
+        public void Build_StreakBar_FireIs118HighAndTheCountIs74WithNoOutlinedFill()
+        {
+            var bar = LoadBuilt(StreakBarName);
+            var themes = AssetDatabase.LoadAssetAtPath<ThemeConfig>(ThemeConfigPath);
+            Assert.IsNotNull(themes, ThemeConfigPath);
+            TMP_Text count;
+            RectTransform fill;
+            using (var serialized = new SerializedObject(bar.GetComponent<StreakBar>()))
+            {
+                count = Label(serialized, "streakLabel");
+                fill = Reference<RectTransform>(serialized, "fill");
+            }
+
+            var fillImage = fill.GetComponent<Image>();
+
+            Assert.AreEqual(StreakFireHeight, Named(bar, "Fire").rect.height, Tolerance, "the flame's height");
+            Assert.AreEqual(StreakCountFontSize, count.fontSize, Tolerance, "the count's size");
+            Assert.AreEqual(StreakCountFontSize, count.fontSizeMax, Tolerance, "the count shrinks only for a longer streak");
+            Assert.AreEqual(themes.GoldFill, fillImage.sprite, "the tag's gold gradient, baked with no outline");
+            Assert.AreEqual(Color.white, fillImage.color, "in its own colours");
+            Assert.AreEqual(UiPrefabBuilder.GoldFillHeight, Mathf.RoundToInt(fillImage.sprite.rect.height), "baked at the track's height");
+            Assert.AreEqual(Named(bar, "Track").rect.height, fill.rect.height, Tolerance, "the fill is the track's height");
+        }
+
+        [Test]
+        public void Build_StreakMarker_RingsOfTheNextAndAheadAre6WideWhiteAndTheThemesHigh()
+        {
+            var marker = LoadBuilt(StreakMarkerName);
+            var next = Named(marker, "Next");
+            var ahead = Named(marker, "Ahead");
+
+            foreach (var look in new[] { next, ahead })
+            {
+                var ring = (RectTransform)look.Find("Ring");
+                var disc = (RectTransform)look.Find("Disc");
+
+                Assert.AreEqual(MarkerRingWidth, (ring.rect.width - disc.rect.width) / 2f, Tolerance, $"{look.name}: the ring's width");
+                Assert.That(ring.GetSiblingIndex(), Is.LessThan(disc.GetSiblingIndex()), $"{look.name}: the ring under the disc");
+            }
+
+            Assert.AreEqual(Color.white, next.Find("Ring").GetComponent<Image>().color, "the next one's ring is white");
+            var aheadTint = ahead.Find("Ring").GetComponent<UiTint>();
+            Assert.IsNotNull(aheadTint, "the ring ahead takes the theme's colour");
+            Assert.AreEqual(UiColorRole.High, RoleOf(aheadTint), "the theme's high colour");
+        }
+
+        [Test]
+        public void Build_GoldPackCard_ThreePilesAreAPyramidTenClearOfThePanelsSides()
+        {
+            ForEachLaidOut(GoldPackCardName, new Vector2(StoreCardWidth, StoreCardHeight), contents =>
+            {
+                var piles = contents.GetComponentsInChildren<RectTransform>(true)
+                    .Where(rect => rect.name == "Picture" && rect.parent.name == "Picture")
+                    .ToList();
+                Assert.AreEqual(3, piles.Count, "three piles");
+                var group = (RectTransform)piles[0].parent;
+                var panel = (RectTransform)group.parent;
+                var boxes = piles.Select(pile => BoxIn(pile, panel)).ToList();
+                var middle = boxes[2];
+
+                Assert.AreEqual(panel.rect.width / 2f, middle.center.x, Tolerance, "the last pile drawn, in front, is the middle one");
+                Assert.That(middle.y, Is.LessThan(boxes[0].y), "the middle stands higher than the left");
+                Assert.That(middle.y, Is.LessThan(boxes[1].y), "and than the right");
+                Assert.That(middle.yMax, Is.GreaterThan(boxes[0].yMax), "its foot in front of the others'");
+                foreach (var box in boxes)
+                {
+                    Assert.That(box.x, Is.GreaterThanOrEqualTo(PileClearance), "10 clear of the panel's left");
+                    Assert.That(panel.rect.width - box.xMax, Is.GreaterThanOrEqualTo(PileClearance), "10 clear of the panel's right");
+                }
+            });
+        }
+
+        [Test]
+        public void Build_StorePage_LivesHeartIs116HighWith24BeforeTheName()
+        {
+            ForEachLaidOut(StorePageName, ReferencePage, contents =>
+            {
+                var card = contents.GetComponentsInChildren<StoreItemCard>(true).Single(item => item.name == LivesCardName);
+                var cardRect = (RectTransform)card.transform;
+                var heart = (RectTransform)cardRect.Find("Icon");
+                var name = (RectTransform)cardRect.Find("Name");
+                var heartBox = BoxIn(heart, cardRect);
+                var drawnRight = heartBox.x + GlyphBounds.Of(heart.GetComponent<Image>().sprite).xMax * heartBox.width;
+
+                Assert.AreEqual(LivesHeartHeightOnCard, heartBox.height, Tolerance, "the heart's height");
+                Assert.AreEqual(LivesNameGap, BoxIn(name, cardRect).x - drawnRight, GlyphMeasureTolerance, "24 from the heart's drawn shape to the name");
+            });
+        }
+
+        [Test]
+        public void Build_StorePage_TestStoreNoteAtFullSizeClearsTheSelectedTabsTileBy8()
+        {
+            Rect tile = default;
+            ForEachLaidOut(TabBarName, new Vector2(ColumnWidth, TabBarHeight), tabBar =>
+            {
+                tile = BoxIn(Named(tabBar, "Store Tab").Find("Selected").GetComponent<RectTransform>(), (RectTransform)tabBar.transform);
+            });
+
+            ForEachLaidOut(StorePageName, ReferencePage, contents =>
+            {
+                TMP_Text note;
+                using (var serialized = new SerializedObject(contents.GetComponent<StoreScreen>()))
+                {
+                    note = Label(serialized, "testStoreNote");
+                }
+
+                var box = BoxIn(note.rectTransform, Named(contents, "Column"));
+                var textWidth = WidthAt(note, note.text, TestStoreNoteFontSize);
+                var textLeft = box.center.x - textWidth / 2f;
+                var textRight = box.center.x + textWidth / 2f;
+                var mirrorTileLeft = ColumnWidth - tile.xMax;
+
+                Assert.That(textWidth, Is.LessThanOrEqualTo(box.width), "the note fits its box at 28");
+                Assert.That(textLeft - tile.xMax, Is.GreaterThanOrEqualTo(StoreNoteTileClearance), "8 clear of the Store tab's raised tile");
+                Assert.That(mirrorTileLeft - textRight, Is.GreaterThanOrEqualTo(StoreNoteTileClearance), "and of the same place on the right");
+                Assert.That(box.x - tile.xMax, Is.GreaterThanOrEqualTo(StoreNoteTileClearance), "its box, so a shrunk note too");
+            });
+        }
+
+        [Test]
+        public void Build_LeaderboardPage_PodiumBlocksRunUnderTheTrayAndMeetItsTopWithStraightSides()
+        {
+            ForEachLaidOut(LeaderboardPageName, ReferencePage, contents =>
+            {
+                var root = (RectTransform)contents.transform;
+                var tray = Named(contents, "Tray");
+                var trayBox = BoxIn(tray, root);
+                float corner = UiArtRecipe.TrayCornerPixels;
+                foreach (var place in new[] { "First", "Second", "Third" })
+                {
+                    var block = PodiumBlock(contents, place);
+                    var box = BoxIn(block, root);
+                    var inset = Mathf.Min(box.x - trayBox.x, trayBox.xMax - box.xMax);
+                    var across = Mathf.Max(0f, corner - inset);
+                    var trayEdgeAtSides = trayBox.y + corner - Mathf.Sqrt(corner * corner - across * across);
+                    var straightFoot = box.yMax - UiArtRecipe.CardCornerPixels - UiArtRecipe.CardLipPixels;
+
+                    Assert.That(straightFoot, Is.GreaterThanOrEqualTo(trayEdgeAtSides - Tolerance), $"{place}: its sides run straight to below the tray's edge");
+                    Assert.That(IsDrawnBefore(block, tray), Is.True, $"{place}: the tray is drawn over its foot");
+                }
+            });
+        }
+
+        [Test]
+        public void Build_LeaderboardPage_RingsAre9WideInThePlacesColoursAndMedals82High()
+        {
+            var page = LoadBuilt(LeaderboardPageName);
+            var places = new[] { "First", "Second", "Third" };
+
+            for (var i = 0; i < places.Length; i++)
+            {
+                var place = Named(page, places[i]);
+                var ring = (RectTransform)place.Find("Ring");
+                var avatar = (RectTransform)place.Find("Avatar");
+                var medal = (RectTransform)place.Find("Medal");
+
+                Assert.AreEqual(PodiumRingWidth, (ring.rect.width - avatar.rect.width) / 2f, Tolerance, $"{places[i]}: the ring's width");
+                AssertColourNear(ParseHex(PlaceRingHexes[i]), ring.GetComponent<Image>().color, $"{places[i]}: the ring's colour");
+                Assert.AreEqual(PodiumMedalHeight, medal.rect.height, Tolerance, $"{places[i]}: the medal's height");
+            }
+        }
+
+        [Test]
+        public void Build_LeaderboardRow_FixedRowIsTheHighlightsGradientFromTheThemeConfig()
+        {
+            var themes = AssetDatabase.LoadAssetAtPath<ThemeConfig>(ThemeConfigPath);
+            Assert.IsNotNull(themes, ThemeConfigPath);
+            Sprite highlight;
+            using (var serialized = new SerializedObject(LoadBuilt(LeaderboardRowName).GetComponent<LeaderboardRow>()))
+            {
+                highlight = Reference<Sprite>(serialized, "highlightSprite");
+            }
+
+            Assert.AreEqual(themes.HighlightRow, highlight, "the row baked by Build UI Art");
+            Assert.AreEqual(RanksRowHeight, highlight.rect.height, Tolerance, "baked at a row's height");
+            AssertColourNear(ParseHex(HighlightTopHex), themes.HighlightTop, "the gradient's top");
+            AssertColourNear(ParseHex(HighlightFootHex), themes.HighlightFoot, "the gradient's foot");
+        }
+
+        [Test]
+        public void Build_TabBar_IdleIconsAndNamesAreWhiteAt80Percent()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiConfigPath);
+            Assert.IsNotNull(config, UiConfigPath);
+            var bar = LoadBuilt(TabBarName);
+            var idleGraphics = bar.GetComponentsInChildren<RectTransform>(true)
+                .Where(rect => rect.name == "Idle")
+                .SelectMany(idle => idle.GetComponentsInChildren<Graphic>(true))
+                .ToList();
+
+            AssertColourNear(new Color(1f, 1f, 1f, IdleTabAlpha), config.IdleTabIconColor, "white at 80 percent");
+            Assert.AreEqual(6, idleGraphics.Count, "the three idle icons and names");
+            foreach (var graphic in idleGraphics)
+            {
+                var tint = graphic.GetComponent<UiTint>();
+                Assert.IsNotNull(tint, $"{graphic.name}: dimmed by its tint");
+                Assert.AreEqual(UiColorRole.IdleTabIcon, RoleOf(tint), $"{graphic.name}: the idle role");
+                AssertColourNear(config.IdleTabIconColor, graphic.color, $"{graphic.name}: saved at the idle colour");
+            }
+        }
+
+        [Test]
+        public void Build_BakedShapes_EveryOneIsDrawnAtTheHeightItsSpriteIsBakedFor()
+        {
+            var themes = AssetDatabase.LoadAssetAtPath<ThemeConfig>(ThemeConfigPath);
+            Assert.IsNotNull(themes, ThemeConfigPath);
+            var theme = FirstTheme();
+            var mainButtons = new HashSet<Sprite>(themes.MainButtons.Select(sized => sized.Sprite));
+            var wrong = new List<string>();
+            var count = 0;
+
+            foreach (var name in OutputNames)
+            {
+                var built = LoadBuilt(name);
+                foreach (var themeSprite in built.GetComponentsInChildren<UiThemeSprite>(true).Where(sprite => Theme.IsSized(sprite.Surface)))
+                {
+                    var target = themeSprite.GetComponent<Image>();
+                    count++;
+                    if (target.sprite != theme.SurfaceOf(themeSprite.Surface, themeSprite.Height)
+                        || !Mathf.Approximately(target.rectTransform.rect.height, themeSprite.Height)
+                        || !Mathf.Approximately(target.sprite.rect.height, themeSprite.Height))
+                    {
+                        wrong.Add($"{name}/{themeSprite.name}: {themeSprite.Surface} at {target.rectTransform.rect.height}, baked {target.sprite.rect.height}");
+                    }
+                }
+
+                foreach (var image in built.GetComponentsInChildren<Image>(true).Where(image => mainButtons.Contains(image.sprite)))
+                {
+                    count++;
+                    if (!Mathf.Approximately(image.rectTransform.rect.height, image.sprite.rect.height))
+                    {
+                        wrong.Add($"{name}/{image.name}: main button at {image.rectTransform.rect.height}, baked {image.sprite.rect.height}");
+                    }
+                }
+            }
+
+            Assert.That(count, Is.GreaterThan(OutputNames.Length), "the cards, the tiles, the podium and the buttons are checked");
+            CollectionAssert.IsEmpty(wrong, "a baked shape stretched to a height it is not baked for");
+        }
+
+        /// <summary>The block of the podium's <paramref name="place"/>, which shows where the place stands; the place itself stretches over the podium.</summary>
+        private static RectTransform PodiumBlock(GameObject page, string place) => (RectTransform)Named(page, place).Find("Block");
+
+        /// <summary>True when <paramref name="first"/> is drawn before <paramref name="second"/> in the hierarchy's order.</summary>
+        private static bool IsDrawnBefore(Transform first, Transform second)
+        {
+            var all = first.root.GetComponentsInChildren<Transform>(true).ToList();
+            return all.IndexOf(first) < all.IndexOf(second);
+        }
+
+        /// <summary>The streak panel's top, the gaps above and below the logo, and Play's foot, on a Home page laid out at <paramref name="page"/>.</summary>
+        private (float panelTop, float aboveLogo, float belowLogo, float playFoot) HomeGaps(Vector2 page)
+        {
+            var result = default((float, float, float, float));
+            ForEachLaidOut(HomePageName, page, contents =>
+            {
+                var root = (RectTransform)contents.transform;
+                var panel = BoxIn((RectTransform)contents.GetComponentInChildren<StreakBar>(true).transform, root);
+                var logo = BoxIn(Named(contents, "Logo"), root);
+                var play = BoxIn(Named(contents, "Play Button"), root);
+                result = (panel.y, logo.y - panel.yMax, play.y - logo.yMax, page.y - play.yMax);
+            });
+            return result;
+        }
+
+        private static void AssertBoxNear(Rect expected, Rect actual, string what)
+        {
+            Assert.AreEqual(expected.x, actual.x, Tolerance, $"{what}: left");
+            Assert.AreEqual(expected.y, actual.y, Tolerance, $"{what}: top");
+            Assert.AreEqual(expected.width, actual.width, Tolerance, $"{what}: width");
+            Assert.AreEqual(expected.height, actual.height, Tolerance, $"{what}: height");
+        }
+
+        private static TMP_Text NameOf(Component view)
+        {
+            using (var serialized = new SerializedObject(view))
+            {
+                return Label(serialized, "nameLabel");
+            }
+        }
+
+        /// <summary>The width <paramref name="label"/> needs for <paramref name="text"/> at <paramref name="fontSize"/>, its own settings left as they were.</summary>
+        private static float WidthAt(TMP_Text label, string text, float fontSize)
+        {
+            var isAutoSizing = label.enableAutoSizing;
+            var size = label.fontSize;
+            label.enableAutoSizing = false;
+            label.fontSize = fontSize;
+            var width = label.GetPreferredValues(text, float.PositiveInfinity, float.PositiveInfinity).x;
+            label.fontSize = size;
+            label.enableAutoSizing = isAutoSizing;
+            return width;
+        }
+
+        /// <summary>
+        /// The face of the square icon button <paramref name="button"/>, its
+        /// lip included and its shadow margin left out, measured as
+        /// <see cref="BoxIn"/> does.
+        /// </summary>
+        private static Rect FaceIn(RectTransform button, RectTransform frame)
+        {
+            var box = BoxIn(button, frame);
+            float pad = UiArtRecipe.ShadowPadPixels;
+            return new Rect(box.x + pad, box.y + pad, box.width - 2f * pad, box.height - 2f * pad);
+        }
+
+        /// <summary>
+        /// <paramref name="rect"/>'s box measured from <paramref name="frame"/>'s
+        /// top-left, x to the right and y down, in canvas units.
+        /// </summary>
+        private static Rect BoxIn(RectTransform rect, RectTransform frame)
+        {
+            var corners = new Vector3[4];
+            var frameCorners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            frame.GetWorldCorners(frameCorners);
+            var frameTopLeft = frameCorners[1];
+            return new Rect(corners[1].x - frameTopLeft.x, frameTopLeft.y - corners[1].y, corners[2].x - corners[1].x, corners[1].y - corners[0].y);
+        }
+
+        /// <summary>
+        /// Runs <paramref name="check"/> on the loaded contents of the built
+        /// <paramref name="name"/>, its root given <paramref name="size"/> as a
+        /// screen of that size gives it, and every layout group and fitter in
+        /// it laid out. The root is made active first, as it is when shown: a
+        /// layout group on an inactive object does not lay out, and overlays
+        /// are saved hidden.
+        /// </summary>
+        /// <remarks>
+        /// A rebuild from the root alone stops at the first rect with no
+        /// layout controller of its own, so a group nested under plain rects
+        /// — the Store's row of cards — would keep its children where they
+        /// were saved. Each rect holding a controller is rebuilt in turn,
+        /// parents first, as the canvas does when each is marked dirty; twice,
+        /// so a size a child's fitter settles reaches the group that places it.
+        /// </remarks>
+        private void ForEachLaidOut(string name, Vector2 size, Action<GameObject> check)
+        {
+            ForEachLoaded(name, contents =>
+            {
+                contents.SetActive(true);
+                var root = (RectTransform)contents.transform;
+                var centre = new Vector2(0.5f, 0.5f);
+                root.anchorMin = centre;
+                root.anchorMax = centre;
+                root.anchoredPosition = Vector2.zero;
+                root.sizeDelta = size;
+                var controlled = root.GetComponentsInChildren<RectTransform>(false)
+                    .Where(rect => rect.GetComponents<ILayoutController>().OfType<Behaviour>().Any(controller => controller.isActiveAndEnabled))
+                    .OrderBy(Depth)
+                    .ToList();
+                for (var pass = 0; pass < LayoutPasses; pass++)
+                {
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(root);
+                    foreach (var rect in controlled)
+                    {
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+                    }
+                }
+
+                check(contents);
+            });
+        }
+
+        /// <summary>How many parents <paramref name="rect"/> has.</summary>
+        private static int Depth(Transform rect)
+        {
+            var depth = 0;
+            for (var parent = rect.parent; parent != null; parent = parent.parent)
+            {
+                depth++;
+            }
+
+            return depth;
+        }
+
         private static T Reference<T>(SerializedObject serialized, string field) where T : Object
         {
             var value = (T)serialized.FindProperty(field).objectReferenceValue;
@@ -2754,9 +3778,8 @@ namespace GateRush.Tests
 
         /// <summary>
         /// Every tint the build itself adds, in every built prefab, with the
-        /// path of the sprite its target image draws: not those nested
-        /// prefabs bring, such as the Tab Bar's, which dim the idle tabs'
-        /// full-colour icons by design.
+        /// path of the sprite its target image draws: each tint once, in the
+        /// prefab that adds it, not again in the prefabs that nest it.
         /// </summary>
         private List<(UiTint tint, string path)> BuildTints() =>
             OutputNames
@@ -2810,31 +3833,32 @@ namespace GateRush.Tests
         }
 
         /// <summary>
-        /// Module 43's lock: the serialized <c>lockIcon</c> is a child of the
-        /// <c>icon</c>, centred on it, drawing locked.png, and saved hidden.
+        /// Module 50's corner part: <paramref name="part"/> is anchored and
+        /// pivoted at its parent's top right, inside it, and saved hidden.
         /// </summary>
-        private static void AssertLockOnIcon(SerializedObject serialized, string owner)
+        private static void AssertAtTopRightSavedHidden(GameObject part, string owner)
         {
-            var icon = Reference<Image>(serialized, "icon");
-            var lockIcon = Reference<GameObject>(serialized, "lockIcon");
-            var lockRect = (RectTransform)lockIcon.transform;
-            var centre = new Vector2(0.5f, 0.5f);
+            var rect = (RectTransform)part.transform;
 
-            Assert.AreEqual(icon.transform, lockRect.parent, $"{owner}'s lock sits on its icon");
-            Assert.AreEqual(centre, lockRect.anchorMin, $"{owner}'s lock is centred on the icon");
-            Assert.AreEqual(centre, lockRect.anchorMax, $"{owner}'s lock is centred on the icon");
-            Assert.AreEqual(Vector2.zero, lockRect.anchoredPosition, $"{owner}'s lock is centred on the icon");
-            Assert.AreEqual(LockSpritePath, AssetDatabase.GetAssetPath(lockIcon.GetComponent<Image>().sprite), $"{owner}'s lock");
-            Assert.IsFalse(lockIcon.activeSelf, $"{owner}'s lock is saved hidden");
+            Assert.AreEqual(Vector2.one, rect.anchorMin, $"{owner}'s {part.name} is anchored at the top right");
+            Assert.AreEqual(Vector2.one, rect.anchorMax, $"{owner}'s {part.name} is anchored at the top right");
+            Assert.AreEqual(Vector2.one, rect.pivot, $"{owner}'s {part.name} is pivoted at the top right");
+            Assert.That(rect.anchoredPosition.x, Is.LessThanOrEqualTo(0f), $"{owner}'s {part.name} stays inside on the right");
+            Assert.That(rect.anchoredPosition.y, Is.LessThanOrEqualTo(0f), $"{owner}'s {part.name} stays inside at the top");
+            Assert.IsFalse(part.activeSelf, $"{owner}'s {part.name} is saved hidden");
         }
 
-        /// <summary>What a Store card shows: the line under the name, whether the buy button and the lock show, and the icon's opacity.</summary>
-        private static (string subText, bool isBuyShown, bool isLockShown, float iconAlpha) LookOf(StoreItemCard card)
+        /// <summary>What a Store card shows: the badge and its count, the pill and its text, whether the buy button and the lock show, and the icon's opacity.</summary>
+        private static (bool isCountShown, string countText, bool isStatusShown, string statusText, bool isBuyShown, bool isLockShown, float iconAlpha)
+            LookOf(StoreItemCard card)
         {
             using (var serialized = new SerializedObject(card))
             {
                 return (
-                    Label(serialized, "subLabel").text,
+                    Reference<GameObject>(serialized, "countBadge").activeSelf,
+                    Label(serialized, "countLabel").text,
+                    Reference<GameObject>(serialized, "statusPill").activeSelf,
+                    Label(serialized, "statusLabel").text,
                     Reference<Button>(serialized, "buyButton").gameObject.activeSelf,
                     Reference<GameObject>(serialized, "lockIcon").activeSelf,
                     Reference<Image>(serialized, "icon").color.a);

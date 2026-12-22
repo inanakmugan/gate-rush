@@ -36,6 +36,8 @@ namespace GateRush.UI.Editor
     /// overlay's wait and the Win Streak panel. Module 49 adds the Privacy row
     /// to the Settings overlay, the Message overlay's tall size for the
     /// privacy text, and the End of Content Overlay, nested in Front End.
+    /// Module 50 builds the Top Bar, the Tab Bar and the Home Page too, and
+    /// draws the front end anew (UiPrefabBuilder.FrontEnd.cs).
     /// </summary>
     /// <remarks>
     /// <para><b>The hand-made prefabs are never written.</b> They are read
@@ -58,9 +60,6 @@ namespace GateRush.UI.Editor
     /// <para>Texts the game sets from the UI Config are written with the
     /// config's values, for the same reason; texts it sets from the state
     /// are written with placeholders.</para>
-    /// <para><b>The streak bar sits inside Home Page without writing it.</b>
-    /// It is nested under the Home Page instance's Streak Area in Front End,
-    /// where it is recorded as an object added to that instance.</para>
     /// <para>Overwriting keeps each prefab's GUID, but the objects inside get
     /// new file IDs, so a scene reference into Front End is checked again
     /// after a rebuild.</para>
@@ -87,18 +86,15 @@ namespace GateRush.UI.Editor
         private const string ButtonPrimaryName = "Button Primary";
         private const string ButtonRoundName = "Button Round";
         private const string ButtonSecondaryName = "Button Secondary";
-        private const string HomePageName = "Home Page";
         private const string LevelButtonName = "Level Button";
-        private const string TabBarName = "Tab Bar";
-        private const string TopBarName = "Top Bar";
 
         // The child of Button Round that the sound looks replace.
         private const string ButtonRoundIconName = "Icon";
 
-        // The child of Home Page the streak bar is placed under.
-        private const string StreakAreaName = "Streak Area";
-
         // Built prefabs.
+        private const string HomePageName = "Home Page";
+        private const string TabBarName = "Tab Bar";
+        private const string TopBarName = "Top Bar";
         private const string GoldPackCardName = "Gold Pack Card";
         private const string StorePageName = "Store Page";
         private const string LeaderboardRowName = "Leaderboard Row";
@@ -156,7 +152,6 @@ namespace GateRush.UI.Editor
         private const string RibbonName = "Ribbon";
         private const string RibbonLabelName = "Label";
         private const string CardNameLabelName = "Name";
-        private const string CardSubLabelName = "Sub";
         private const string GoldHeaderName = "Gold Header";
         private const string GoldPacksName = "Gold Packs";
         private const string JokersHeaderName = "Jokers Header";
@@ -170,7 +165,6 @@ namespace GateRush.UI.Editor
         private const string ShortfallName = "Shortfall";
         private const string OfferName = "Offer";
         private const string NoteName = "Note";
-        private const string HighlightName = "Highlight";
         private const string DiscName = "Disc";
         private const string CountName = "Count";
         private const string CheckName = "Check";
@@ -246,7 +240,6 @@ namespace GateRush.UI.Editor
         // Texts. Labels the game overwrites from the state only show in the
         // Editor; those it sets from the UI Config are written from it.
         private const string StoreTitle = "Store";
-        private const string LeaderboardTitle = "Leaderboard";
         private const string SettingsTitle = "Settings";
         private const string LevelsTitle = "Levels";
         private const string LivesTitle = "Lives";
@@ -280,7 +273,6 @@ namespace GateRush.UI.Editor
         private const int PlaceholderRocketWins = 5;
         private const int PlaceholderBroomWins = 10;
         private const int PlaceholderRewardCount = 1;
-        private const int PlaceholderMarkerCount = 2;
         private const int StreakPlaceholder = 4;
         private const int BestStreakPlaceholder = 7;
 
@@ -291,9 +283,7 @@ namespace GateRush.UI.Editor
         private const int CampaignLevelPlaceholder = 13;
         private const int LifetimeGoldPlaceholder = 1250;
 
-        // The placeholder Leaderboard Row: the first rank, so its medal shows,
-        // with a score that shows a separator.
-        private const int RankPlaceholder = 1;
+        // The placeholder Ranks score, which shows a separator.
         private const int ScorePlaceholder = 1250;
 
         // Module 40's placeholders: the level's HUD and joker bar as the
@@ -312,7 +302,6 @@ namespace GateRush.UI.Editor
         private const string OverlayTextColorHex = "#3B2466";
         private const string LivesLabelColorHex = "#FFFFFF";
         private const string IconColorHex = "#FFFFFF";
-        private const string RibbonLabelColorHex = "#FFFFFF";
         private const string ViewportColorHex = "#FFFFFF00";
         private const string PanelColorHex = "#FFFFFF";
 
@@ -389,15 +378,6 @@ namespace GateRush.UI.Editor
         // Profile's name field, the pill 120 tall: 111 units of border.
         private const float NameFieldPixelsPerUnitMultiplier = 1.1f;
 
-        // The Store's 220 by 52 ribbon: borders of 41 by 21 units.
-        private const float RibbonPixelsPerUnitMultiplier = 2.5f;
-
-        // The streak bar's 36-unit track and its fill: 34 units of border.
-        private const float BarPixelsPerUnitMultiplier = 1.25f;
-
-        // The plain rounded rectangle at its own scale: 13 units of border.
-        private const float PlainPixelsPerUnitMultiplier = 1f;
-
         // Anchor and pivot coordinates: a parent's low edge, middle and high edge.
         private const float AnchorLow = 0f;
         private const float AnchorMid = 0.5f;
@@ -416,48 +396,8 @@ namespace GateRush.UI.Editor
         private static readonly Vector2Int SoftScrollEdge = new Vector2Int(0, SoftScrollEdgeUnits);
         private static readonly Vector2Int HardScrollEdge = Vector2Int.zero;
 
-        // Store and Leaderboard pages.
-        private const float PageTitleFontSize = 90f;
-        private const float PageTitlePosY = -20f;
-        private const float PageTitleHeight = 140f;
-
-        // The Store's scroll and sections.
-        private const float StoreSideInset = 40f;
-        private const int StoreBottomPadding = 40;
+        // The gap between the items of a column (AddColumn).
         private const float StoreSpacing = 24f;
-        private const float SectionHeaderHeight = 90f;
-        private const float SectionHeaderFontSize = 60f;
-        private const float TestStoreNoteHeight = 120f;
-
-        // One line, outlined, straight on the painting.
-        private const float TestStoreNoteFontSize = 32f;
-
-        // Every Store card. Its width is the layout's; this one is the Gold
-        // Pack Card prefab's own, for the Editor.
-        private const float CardPreviewWidth = 1000f;
-        private const float CardHeight = 200f;
-        private const float CardIconSize = 140f;
-        private const float CardIconInset = 30f;
-        private const float CardTextLeft = 200f;
-        private const float CardTextRight = 360f;
-        private const float CardTitleFontSize = 60f;
-        private const float CardNameFontSize = 56f;
-        private const float CardSubFontSize = 44f;
-        private const float CardButtonWidth = 300f;
-        private const float CardButtonHeight = 130f;
-        private const float CardButtonInset = 30f;
-        private const float ButtonCoinSize = 64f;
-        private const float ButtonCoinInset = 30f;
-        private const float ButtonLabelCoinShift = 70f;
-
-        // A buy button showing text alone ("Full") centres it on the face,
-        // which sits above the rect's centre: the rectangle sprites have 9
-        // pixels of outline at the top and 19 of lip and outline at the foot,
-        // drawn at their own scale, so the face's middle is 5 units higher.
-        private const float ButtonFaceRaise = 5f;
-        private const float RibbonWidth = 220f;
-        private const float RibbonHeight = 52f;
-        private const float RibbonFontSize = 34f;
 
         // Every overlay.
         private const float OverlayTitleFontSize = 80f;
@@ -611,39 +551,8 @@ namespace GateRush.UI.Editor
         private const float SheetButtonHeight = 140f;
         private const float SheetButtonOffsetX = 200f;
 
-        // Streak Marker, centred on the bar's track at its reward's place: a
-        // round base, and on the next reward the gold ring, 112 across, over
-        // the base, its hole (two thirds of it) covering the base's rim. The
-        // ring stays inside the 200-unit bar, clear of the line under it.
-        private const float MarkerSize = 84f;
-        private const float MarkerHighlightOutset = 14f;
-        private const float MarkerIconSize = 56f;
-        private const float MarkerCountWidth = 56f;
-        private const float MarkerCountHeight = 34f;
-        private const float MarkerCountFontSize = 30f;
-        private const float CheckWidth = 40f;
-        private const float CheckHeight = 36f;
-        private const float CheckOffset = 14f;
-
-        // Streak Bar. Front End stretches it to Home Page's Streak Area; this
-        // size is the area's at the reference resolution, for the Editor. The
-        // track's right inset leaves room for half of the last marker.
-        private const float StreakBarPreviewWidth = 1000f;
-        private const float StreakBarPreviewHeight = 200f;
-        private const float FireInset = 20f;
-        private const float FireSize = 110f;
-        private const float StreakCountLeft = 140f;
-        private const float StreakCountWidth = 80f;
-        private const float StreakCountFontSize = 64f;
-        private const float TrackLeft = 240f;
-        private const float TrackRight = 70f;
-        private const float TrackRaise = 30f;
-        private const float TrackHeight = 36f;
-        private const float LineLeft = 240f;
-        private const float LineRight = 20f;
-        private const float LineBottom = 10f;
-        private const float LineHeight = 56f;
-        private const float LineFontSize = 40f;
+        // The streak panel's and its markers' measures are in
+        // UiPrefabBuilder.FrontEnd.cs.
 
         // Streak Ladder Row. Its width is the ladder's; this one is the
         // prefab's own, for the Editor.
@@ -695,64 +604,22 @@ namespace GateRush.UI.Editor
         private const float HeadlineFontSize = 56f;
         private const float PrizesPosY = -410f;
 
-        // The Leaderboard Row: the medal, the rank, the avatar and the name
-        // from the left; the coin and the score from the right.
-        private const float LeaderboardRowPreviewWidth = 1000f;
-        private const float LeaderboardRowHeight = 140f;
-        private const float RowMedalLeft = 20f;
-        private const float RowMedalSize = 72f;
-        private const float RowRankLeft = 92f;
-        private const float RowRankWidth = 80f;
-        private const float RowRankFontSize = 52f;
-        private const float RowAvatarLeft = 180f;
-        private const float RowAvatarSize = 110f;
-        private const float RowNameLeft = 305f;
-        private const float RowNameRight = 264f;
-        private const float RowNameFontSize = 44f;
-        private const float RowCoinRight = 196f;
-        private const float RowCoinSize = 56f;
-        private const float RowScoreRight = 24f;
-        private const float RowScoreWidth = 160f;
-        private const float RowScoreFontSize = 48f;
-
-        // The Leaderboard page: the simulated line under the title, the list
-        // under it, and the status line and Retry in the middle.
-        private const float LeaderboardInset = 40f;
-        private const float LeaderboardNotePosY = PageTitlePosY - PageTitleHeight;
-        private const float LeaderboardNoteHeight = 100f;
-        private const float LeaderboardNoteFontSize = 40f;
-        private const float LeaderboardListGap = 20f;
-        private const float LeaderboardListTop = -LeaderboardNotePosY + LeaderboardNoteHeight + LeaderboardListGap;
-        private const float LeaderboardRowSpacing = 16f;
-        private const int LeaderboardListBottomPadding = 40;
+        // The Ranks page's status line and Retry, in the page's middle; the
+        // rest of its measures, the Store's, the bars' and Home's are in
+        // UiPrefabBuilder.FrontEnd.cs.
         private const float LeaderboardStatusWidth = 900f;
         private const float LeaderboardStatusHeight = 200f;
         private const float LeaderboardStatusFontSize = 52f;
         private const float LeaderboardRetryPosY = -180f;
 
-        // Module 40: the in-level gold packs. The column of Gold Pack Cards
-        // sits between the title and the test store line.
-        private const float GoldPacksPanelWidth = 860f;
-        private const float GoldPacksPanelHeight = 1100f;
-        private const float PacksInset = 40f;
-        private const float PacksTop = 160f;
-        private const float PacksBottom = 200f;
-        private const float GoldPacksNoteBottom = 40f;
-        private const float GoldPacksNoteHeight = 140f;
+        // Module 40: the in-level gold packs' test store line.
         private const float GoldPacksNoteFontSize = 40f;
 
         // The level HUD's and the joker bar's measures are in
         // UiPrefabBuilder.Level.cs.
 
-        /// <summary>
-        /// The lives count inside the heart, on the hand-made Top Bar, through
-        /// <see cref="HandMadePrefabSettings"/>.
-        /// </summary>
+        /// <summary>The lives count inside the Top Bar's heart.</summary>
         public const float LivesCountFontSize = 38f;
-
-        // Module 43: a locked joker's lock on its Store card, centred on the
-        // 140-unit card icon.
-        private const float CardLockSize = 80f;
 
         // Module 41: the result panel. Under the title, the gold row (coin and
         // amount, centred) and the closing message; at the foot, one centred
@@ -818,16 +685,12 @@ namespace GateRush.UI.Editor
         private const float ConfirmLineFontSize = 52f;
         private const float ConfirmButtonGap = 30f;
 
-        // The bar heights the layout was planned with. The build uses the
-        // heights on the prefabs and only warns when they differ.
-        private const float ExpectedTopBarHeight = 160f;
-        private const float ExpectedTabBarHeight = 220f;
-
         // Serialized field names of the components wired here.
         private const string TintRoleField = "role";
         private const string TintTargetField = "target";
         private const string ThemeSurfaceField = "surface";
         private const string ThemeSpriteTargetField = "target";
+        private const string ThemeSpriteHeightField = "height";
         private const string CloseButtonField = "closeButton";
         private const string SoundButtonField = "soundButton";
         private const string SoundOnLookField = "soundOnLook";
@@ -856,11 +719,7 @@ namespace GateRush.UI.Editor
         private const string RibbonLabelField = "ribbonLabel";
         private const string BuyButtonField = "buyButton";
         private const string PriceLabelField = "priceLabel";
-        private const string SubLabelField = "subLabel";
-        private const string CoinIconField = "coinIcon";
         private const string LockIconField = "lockIcon";
-        private const string CoinLabelShiftField = "coinLabelShift";
-        private const string TextOnlyRaiseField = "textOnlyRaise";
         private const string GlowField = "glow";
         private const string ScrollRectField = "scrollRect";
         private const string GoldHeaderField = "goldHeader";
@@ -883,8 +742,6 @@ namespace GateRush.UI.Editor
         private const string CancelButtonField = "cancelButton";
         private const string IconField = "icon";
         private const string CountLabelField = "countLabel";
-        private const string CheckField = "check";
-        private const string HighlightField = "highlight";
         private const string ButtonField = "button";
         private const string StreakLabelField = "streakLabel";
         private const string FillField = "fill";
@@ -1027,23 +884,21 @@ namespace GateRush.UI.Editor
             var inputs = new List<string>
             {
                 UiConfigPath, JokerIconsPath, AvatarCatalogPath, ThemeDefaults.ConfigPath,
-                PanelSpritePath, PillSpritePath, RibbonSpritePath, BarTrackSpritePath, BarFillSpritePath, RedButtonSpritePath,
+                PanelSpritePath, PillSpritePath, RibbonSpritePath, BarTrackSpritePath, RedButtonSpritePath,
                 CoinSpritePath, CoinStackSpritePath, HeartSpritePath, FireSpritePath, HourglassSpritePath, LockSpritePath,
                 GoldMedalSpritePath, SilverMedalSpritePath, BronzeMedalSpritePath, RingSelectSpritePath, MarkerBaseSpritePath,
                 PlainSpritePath, RoundGlowSpritePath, RestartSpritePath, SoundOnSpritePath, SoundOffSpritePath, CheckSpritePath,
-                PhoneSpritePath, CrossSpritePath, HomeSpritePath,
+                PhoneSpritePath, CrossSpritePath, HomeSpritePath, PlusSpritePath,
+                StoreTabSpritePath, HomeTabSpritePath, RanksTabSpritePath,
             };
 
-            foreach (var name in new[]
-                     {
-                         ButtonCloseName, ButtonPrimaryName, ButtonRoundName, ButtonSecondaryName, HomePageName, LevelButtonName,
-                         TabBarName, TopBarName,
-                     })
+            foreach (var name in new[] { ButtonCloseName, ButtonPrimaryName, ButtonRoundName, ButtonSecondaryName, LevelButtonName })
             {
                 inputs.Add(PrefabPath(HandMadeFolder, name));
             }
 
             inputs.AddRange(UiArtCommand.Paths(UiArtCommand.DefaultFolders).All);
+            inputs.Add(LogoFont.AssetPath);
             return inputs;
         }
 
@@ -1111,7 +966,7 @@ namespace GateRush.UI.Editor
         }
 
         /// <summary>
-        /// Builds the twenty-six prefabs into <paramref name="outputFolder"/>
+        /// Builds the twenty-nine prefabs into <paramref name="outputFolder"/>
         /// and saves each that differs from the one already there, without
         /// asking (<see cref="PrefabSaver"/>); a run with nothing changed
         /// saves nothing. The hand-made prefabs are read from
@@ -1145,6 +1000,9 @@ namespace GateRush.UI.Editor
                 var testPurchase = saver.Save(BuildTestPurchaseOverlay(scene, sources));
                 var streakMarker = saver.Save(BuildStreakMarker(scene, sources));
                 var streakBar = saver.Save(BuildStreakBar(scene, sources, streakMarker));
+                var topBar = saver.Save(BuildTopBar(scene, sources));
+                var tabBar = saver.Save(BuildTabBar(scene, sources));
+                var homePage = saver.Save(BuildHomePage(scene, sources, streakBar));
                 var ladderRow = saver.Save(BuildStreakLadderRow(scene, sources));
                 var winStreak = saver.Save(BuildWinStreakOverlay(scene, sources, ladderRow));
                 var streakPrize = saver.Save(BuildStreakPrize(scene, sources));
@@ -1154,7 +1012,8 @@ namespace GateRush.UI.Editor
                 var endOfContent = saver.Save(BuildEndOfContentOverlay(scene, sources));
                 var overlays = new OverlayAssets(
                     settings, levels, lives, notEnoughGold, message, testPurchase, winStreak, streakReward, profile, endOfContent);
-                saver.Save(BuildFrontEnd(scene, sources, storePage, leaderboardPage, streakBar, overlays));
+                var parts = new FrontEndParts(topBar, tabBar, storePage, homePage, leaderboardPage);
+                saver.Save(BuildFrontEnd(scene, sources, parts, overlays));
 
                 var goldPacks = saver.Save(BuildGoldPacksOverlay(scene, sources, goldPackCard));
                 var levelHud = saver.Save(BuildLevelHud(scene, sources));
@@ -1215,8 +1074,9 @@ namespace GateRush.UI.Editor
             public IReadOnlyList<SavedPrefab> Saved => saved;
 
             /// <summary>
-            /// Gives every tinted graphic under <paramref name="root"/> its
-            /// colour, saves <paramref name="root"/> as a prefab named after
+            /// Gives every baked shape under <paramref name="root"/> the sprite
+            /// for its height (<see cref="FitBakedFaces"/>) and every tinted
+            /// graphic its colour, saves <paramref name="root"/> as a prefab named after
             /// it when it differs from the saved one, destroys it, and
             /// returns the asset.
             /// </summary>
@@ -1226,6 +1086,7 @@ namespace GateRush.UI.Editor
                 try
                 {
                     RequirePressFeedback(root, path);
+                    FitBakedFaces(root, sources);
                     ApplyTints(root, sources);
                     var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                     var reason = existing == null ? "new" : ReasonToSave(root, path);
@@ -1277,307 +1138,13 @@ namespace GateRush.UI.Editor
         private static string[] OutputNames() => new[]
         {
             GoldPackCardName, StorePageName, LeaderboardRowName, LeaderboardPageName, SettingsOverlayName, LevelsOverlayName, LivesOverlayName,
-            NotEnoughGoldOverlayName, MessageOverlayName, TestPurchaseOverlayName, StreakMarkerName, StreakBarName,
-            StreakLadderRowName, WinStreakOverlayName, StreakPrizeName, StreakRewardOverlayName, AvatarButtonName,
+            NotEnoughGoldOverlayName, MessageOverlayName, TestPurchaseOverlayName, StreakMarkerName, StreakBarName, TopBarName, TabBarName,
+            HomePageName, StreakLadderRowName, WinStreakOverlayName, StreakPrizeName, StreakRewardOverlayName, AvatarButtonName,
             ProfileOverlayName, FrontEndName, GoldPacksOverlayName, LevelHudName, JokerBarName, LevelUiName,
             ResultOverlayName, ConfirmOverlayName, EndOfContentOverlayName
         };
 
         private static string PrefabPath(string folder, string name) => $"{folder}/{name}{PrefabExtension}";
-
-        private static GameObject BuildPage(Scene scene, Sources sources, string name, string title)
-        {
-            var root = CreateRoot(name, scene, sources.Layer);
-            var titleRect = UiBuilder.CreateRect(TitleName, root.transform);
-            TopStretch(titleRect, 0f, PageTitlePosY, PageTitleHeight);
-            AddText(titleRect, sources, title, PageTitleFontSize, PageTitleColorHex);
-            return root;
-        }
-
-        /// <summary>
-        /// One gold pack's card, the prefab the Store instantiates per offer:
-        /// the coin stack, the amount, the ribbon and the price button.
-        /// </summary>
-        private static GameObject BuildGoldPackCard(Scene scene, Sources sources)
-        {
-            var root = CreateRoot(GoldPackCardName, scene, sources.Layer);
-            var rect = (RectTransform)root.transform;
-            UiBuilder.PlaceCentered(rect, new Vector2(CardPreviewWidth, CardHeight));
-            AddCardFrame(rect, sources);
-
-            AddCardIcon(rect, sources.CoinStack);
-
-            var amountRect = UiBuilder.CreateRect(AmountName, rect);
-            CardTextBand(amountRect, AnchorLow, AnchorHigh);
-            var amount = AddText(amountRect, sources, StoreTexts.GoldAmount(GoldPlaceholder, sources.Config), CardTitleFontSize, OverlayTextColorHex);
-            amount.alignment = TextAlignmentOptions.MidlineLeft;
-
-            var ribbon = UiBuilder.CreateRect(RibbonName, rect);
-            UiBuilder.Place(ribbon, new Vector2(AnchorLow, AnchorHigh), Vector2.zero, new Vector2(RibbonWidth, RibbonHeight));
-            AddSliced(ribbon, sources.Ribbon, OwnColorsHex, RibbonPixelsPerUnitMultiplier);
-            var ribbonLabelRect = UiBuilder.CreateRect(RibbonLabelName, ribbon);
-            UiBuilder.Stretch(ribbonLabelRect);
-            var ribbonLabel = AddText(
-                ribbonLabelRect, sources, sources.Config.RibbonFor(ProductIdPlaceholder) ?? RibbonPlaceholder, RibbonFontSize, RibbonLabelColorHex);
-
-            var button = AddCardButton(rect, sources.ButtonPrimary);
-            var priceLabel = SetNestedLabel(button, PriceTextPlaceholder);
-
-            var card = root.AddComponent<GoldPackCard>();
-            SetReferences(
-                card,
-                (AmountLabelField, amount),
-                (RibbonField, ribbon.gameObject),
-                (RibbonLabelField, ribbonLabel),
-                (BuyButtonField, Single<Button>(button.gameObject, ButtonPrimaryName)),
-                (PriceLabelField, priceLabel));
-            return root;
-        }
-
-        /// <summary>
-        /// The Store tab's page: its title over a vertical scroll of the gold
-        /// packs, the three jokers, the lives refill and the test store line.
-        /// </summary>
-        private static GameObject BuildStorePage(Scene scene, Sources sources, GameObject goldPackCardAsset)
-        {
-            var root = BuildPage(scene, sources, StorePageName, StoreTitle);
-            var config = sources.Config;
-
-            var scroll = UiBuilder.CreateRect(ScrollViewName, root.transform);
-            UiBuilder.Stretch(scroll);
-            scroll.offsetMax = new Vector2(0f, PageTitlePosY - PageTitleHeight);
-
-            var viewport = AddViewport(scroll, SoftScrollEdge);
-
-            var content = UiBuilder.CreateRect(ContentName, viewport);
-            TopStretch(content, StoreSideInset, 0f, 0f);
-            var layout = AddColumn(content);
-            layout.padding = new RectOffset(0, 0, SoftScrollEdgeUnits, StoreBottomPadding);
-            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var goldHeader = AddSectionLine(content, sources, GoldHeaderName, config.GoldHeader, SectionHeaderHeight, SectionHeaderFontSize, false);
-            var goldPacks = UiBuilder.CreateRect(GoldPacksName, content);
-            AddColumn(goldPacks);
-
-            var jokersHeader = AddSectionLine(content, sources, JokersHeaderName, config.JokersHeader, SectionHeaderHeight, SectionHeaderFontSize, false);
-            var jokerSub = StoreTexts.JokerCount(CountPlaceholder, config);
-            var jokerPrice = StoreTexts.GoldPrice(PricePlaceholder, config);
-            var clock = BuildJokerCard(content, sources, ClockCardName, JokerKind.Clock, jokerSub, jokerPrice);
-            var rocket = BuildJokerCard(content, sources, RocketCardName, JokerKind.Rocket, jokerSub, jokerPrice);
-            var broom = BuildJokerCard(content, sources, BroomCardName, JokerKind.Broom, jokerSub, jokerPrice);
-
-            var livesHeader = AddSectionLine(content, sources, LivesHeaderName, config.LivesHeader, SectionHeaderHeight, SectionHeaderFontSize, false);
-            var livesCard = BuildItemCard(
-                content, sources, LivesCardName, sources.Heart, RefillLivesText,
-                config.LivesFullLabel, config.LivesFullLabel);
-
-            var note = AddSectionLine(content, sources, TestStoreNoteName, config.TestStoreNote, TestStoreNoteHeight, TestStoreNoteFontSize, true);
-            note.textWrappingMode = TextWrappingModes.NoWrap;
-            UseOutlinedText(goldHeader, sources);
-            UseOutlinedText(jokersHeader, sources);
-            UseOutlinedText(livesHeader, sources);
-            UseOutlinedText(note, sources);
-
-            var scrollRect = AddVerticalScroll(scroll, viewport, content);
-
-            var screen = root.AddComponent<StoreScreen>();
-            SetReferences(
-                screen,
-                (ScrollRectField, scrollRect),
-                (GoldHeaderField, goldHeader),
-                (JokersHeaderField, jokersHeader),
-                (LivesHeaderField, livesHeader),
-                (TestStoreNoteField, note),
-                (GoldPacksField, goldPacks),
-                (GoldPackCardPrefabField, Single<GoldPackCard>(goldPackCardAsset, GoldPackCardName)),
-                (ClockCardField, clock),
-                (RocketCardField, rocket),
-                (BroomCardField, broom),
-                (LivesCardField, livesCard));
-            return root;
-        }
-
-        /// <summary>
-        /// One row of the Leaderboard, the prefab the page instantiates per
-        /// entry: the panel, the medal and the rank, the avatar, the name, and
-        /// the score beside the coin. Shown as the first rank in the row
-        /// colour; the screen sets every colour at runtime.
-        /// </summary>
-        private static GameObject BuildLeaderboardRow(Scene scene, Sources sources)
-        {
-            var config = sources.Config;
-            var root = CreateRoot(LeaderboardRowName, scene, sources.Layer);
-            var rect = (RectTransform)root.transform;
-            UiBuilder.PlaceCentered(rect, new Vector2(LeaderboardRowPreviewWidth, LeaderboardRowHeight));
-            var background = AddSliced(rect, sources.Panel, PanelColorHex, CardPanelPixelsPerUnitMultiplier);
-            background.color = config.LeaderboardRowColor;
-            root.AddComponent<LayoutElement>().preferredHeight = LeaderboardRowHeight;
-
-            // The placeholder is the first rank, so it shows the gold medal.
-            var medal = UiBuilder.CreateRect(MedalName, rect);
-            UiBuilder.Place(medal, new Vector2(AnchorLow, AnchorMid), new Vector2(RowMedalLeft, 0f), new Vector2(RowMedalSize, RowMedalSize));
-            var medalImage = UiBuilder.AddIcon(medal, sources.GoldMedal, ParseColor(IconColorHex));
-
-            var rank = UiBuilder.CreateRect(RankName, rect);
-            UiBuilder.SetAnchors(rank, new Vector2(AnchorLow, AnchorLow), new Vector2(AnchorLow, AnchorHigh));
-            rank.offsetMin = new Vector2(RowRankLeft, 0f);
-            rank.offsetMax = new Vector2(RowRankLeft + RowRankWidth, 0f);
-            var rankLabel = AddText(rank, sources, LeaderboardTexts.Rank(RankPlaceholder, config), RowRankFontSize, OverlayTextColorHex);
-
-            var avatar = UiBuilder.CreateRect(AvatarName, rect);
-            UiBuilder.Place(avatar, new Vector2(AnchorLow, AnchorMid), new Vector2(RowAvatarLeft, 0f), new Vector2(RowAvatarSize, RowAvatarSize));
-            var avatarImage = UiBuilder.AddIcon(avatar, sources.AvatarCatalog.SpriteAt(0), ParseColor(IconColorHex));
-
-            var nameLabel = AddBandText(rect, sources, CardNameLabelName, RowNameLeft, RowNameRight, NamePlaceholder, RowNameFontSize);
-            nameLabel.overflowMode = TextOverflowModes.Ellipsis;
-
-            var coin = UiBuilder.CreateRect(CoinName, rect);
-            UiBuilder.Place(coin, new Vector2(AnchorHigh, AnchorMid), new Vector2(-RowCoinRight, 0f), new Vector2(RowCoinSize, RowCoinSize));
-            UiBuilder.AddIcon(coin, sources.Coin, ParseColor(IconColorHex));
-
-            var score = UiBuilder.CreateRect(ScoreName, rect);
-            UiBuilder.SetAnchors(score, new Vector2(AnchorHigh, AnchorLow), new Vector2(AnchorHigh, AnchorHigh));
-            score.offsetMin = new Vector2(-(RowScoreRight + RowScoreWidth), 0f);
-            score.offsetMax = new Vector2(-RowScoreRight, 0f);
-            var scoreLabel = AddText(score, sources, LeaderboardTexts.Score(ScorePlaceholder, config), RowScoreFontSize, OverlayTextColorHex);
-            scoreLabel.alignment = TextAlignmentOptions.MidlineRight;
-
-            var row = root.AddComponent<LeaderboardRow>();
-            SetReferences(
-                row,
-                (BackgroundField, background),
-                (RankLabelField, rankLabel),
-                (MedalField, medalImage),
-                (GoldMedalField, sources.GoldMedal),
-                (SilverMedalField, sources.SilverMedal),
-                (BronzeMedalField, sources.BronzeMedal),
-                (AvatarField, avatarImage),
-                (NameLabelField, nameLabel),
-                (ScoreLabelField, scoreLabel));
-            return root;
-        }
-
-        /// <summary>
-        /// The Leaderboard tab's page: its title, the line saying the table is
-        /// simulated, the list in a vertical scroll whose rows are created at
-        /// runtime, and the status line and Retry, saved hidden, in the
-        /// middle.
-        /// </summary>
-        private static GameObject BuildLeaderboardPage(Scene scene, Sources sources, GameObject rowAsset)
-        {
-            var config = sources.Config;
-            var root = BuildPage(scene, sources, LeaderboardPageName, LeaderboardTitle);
-
-            var note = UiBuilder.CreateRect(NoteName, root.transform);
-            TopStretch(note, LeaderboardInset, LeaderboardNotePosY, LeaderboardNoteHeight);
-            var noteLabel = AddText(note, sources, config.LeaderboardSimulatedNote, LeaderboardNoteFontSize, PageTitleColorHex);
-            noteLabel.enableAutoSizing = true;
-            noteLabel.fontSizeMin = LeaderboardNoteMinFontSize;
-            noteLabel.fontSizeMax = LeaderboardNoteFontSize;
-            UseOutlinedText(noteLabel, sources);
-
-            var scroll = UiBuilder.CreateRect(ScrollViewName, root.transform);
-            UiBuilder.Stretch(scroll);
-            scroll.offsetMin = new Vector2(LeaderboardInset, LeaderboardInset);
-            scroll.offsetMax = new Vector2(-LeaderboardInset, -LeaderboardListTop);
-            var viewport = AddViewport(scroll, SoftScrollEdge);
-            var content = UiBuilder.CreateRect(ContentName, viewport);
-            TopStretch(content, 0f, 0f, 0f);
-            var layout = AddColumn(content);
-            layout.spacing = LeaderboardRowSpacing;
-            layout.padding = new RectOffset(0, 0, SoftScrollEdgeUnits, LeaderboardListBottomPadding);
-            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var scrollRect = AddVerticalScroll(scroll, viewport, content);
-
-            var status = UiBuilder.CreateRect(StatusName, root.transform);
-            UiBuilder.PlaceCentered(status, new Vector2(LeaderboardStatusWidth, LeaderboardStatusHeight));
-            var statusLabel = AddWrappingText(status, sources, config.LeaderboardLoadingText, LeaderboardStatusFontSize, PageTitleColorHex);
-            status.gameObject.SetActive(false);
-
-            var retry = Nest(sources.ButtonPrimary, root.transform);
-            retry.name = RetryName;
-            UiBuilder.Place(retry, new Vector2(AnchorMid, AnchorMid), new Vector2(0f, LeaderboardRetryPosY), retry.sizeDelta);
-            Record(retry);
-            Record(retry.gameObject);
-            var retryLabel = SetNestedLabel(retry, config.LeaderboardRetryLabel);
-            retry.gameObject.SetActive(false);
-            Record(retry.gameObject);
-
-            var screen = root.AddComponent<LeaderboardScreen>();
-            SetReferences(
-                screen,
-                (ScrollRectField, scrollRect),
-                (NoteLabelField, noteLabel),
-                (StatusLabelField, statusLabel),
-                (RetryButtonField, Single<Button>(retry.gameObject, ButtonPrimaryName)),
-                (RetryLabelField, retryLabel),
-                (RowsField, content),
-                (RowPrefabField, Single<LeaderboardRow>(rowAsset, LeaderboardRowName)));
-            return root;
-        }
-
-        /// <summary>A joker's Store card, with the icon from the Joker Icons asset and the name from the UI Config.</summary>
-        private static StoreItemCard BuildJokerCard(
-            RectTransform parent, Sources sources, string name, JokerKind kind, string subText, string priceText)
-        {
-            return BuildItemCard(
-                parent, sources, name, sources.JokerIcons.IconOf(kind), sources.Config.JokerName(kind), subText, priceText);
-        }
-
-        /// <summary>
-        /// A Store card bought for gold: the icon, in its own colours, with
-        /// the lock over it, saved hidden (Module 43; the lives card's is
-        /// never shown), the name, the line under it, and the buy button with
-        /// the coin beside its label.
-        /// </summary>
-        private static StoreItemCard BuildItemCard(
-            RectTransform parent, Sources sources, string name, Sprite icon, string title, string subText, string priceText)
-        {
-            var card = UiBuilder.CreateRect(name, parent);
-            AddCardFrame(card, sources);
-            var iconImage = AddCardIcon(card, icon);
-            var lockIcon = AddLock(iconImage.rectTransform, sources, CardLockSize);
-
-            var nameRect = UiBuilder.CreateRect(CardNameLabelName, card);
-            CardTextBand(nameRect, AnchorMid, AnchorHigh);
-            var nameLabel = AddText(nameRect, sources, title, CardNameFontSize, OverlayTextColorHex);
-            nameLabel.alignment = TextAlignmentOptions.BottomLeft;
-
-            var subRect = UiBuilder.CreateRect(CardSubLabelName, card);
-            CardTextBand(subRect, AnchorLow, AnchorMid);
-            var subLabel = AddText(subRect, sources, subText, CardSubFontSize, OverlayTextColorHex);
-            subLabel.alignment = TextAlignmentOptions.TopLeft;
-
-            var button = AddCardButton(card, sources.ButtonPrimary);
-            var priceLabel = SetNestedLabel(button, priceText);
-
-            // The coin is added to this instance only; the label moves right
-            // to make room for it, and StoreItemCard takes the move back, and
-            // raises the label onto the face, while the coin is hidden.
-            var coin = UiBuilder.CreateRect(CoinName, button);
-            UiBuilder.Place(coin, new Vector2(AnchorLow, AnchorMid), new Vector2(ButtonCoinInset, 0f), new Vector2(ButtonCoinSize, ButtonCoinSize));
-            UiBuilder.AddIcon(coin, sources.Coin, ParseColor(IconColorHex));
-            var labelRect = priceLabel.rectTransform;
-            labelRect.offsetMin += new Vector2(ButtonLabelCoinShift, 0f);
-            Record(labelRect);
-
-            var component = card.gameObject.AddComponent<StoreItemCard>();
-            SetReferences(
-                component,
-                (IconField, iconImage),
-                (LockIconField, lockIcon),
-                (SubLabelField, subLabel),
-                (BuyButtonField, Single<Button>(button.gameObject, ButtonPrimaryName)),
-                (PriceLabelField, priceLabel),
-                (CoinIconField, coin.gameObject));
-            SetFloat(component, CoinLabelShiftField, ButtonLabelCoinShift);
-            SetFloat(component, TextOnlyRaiseField, ButtonFaceRaise);
-            return component;
-        }
 
         private static GameObject BuildSettingsOverlay(Scene scene, Sources sources)
         {
@@ -1872,114 +1439,6 @@ namespace GateRush.UI.Editor
                 (BuyButtonField, Single<Button>(buy.gameObject, ButtonPrimaryName)),
                 (CancelButtonField, Single<Button>(cancel.gameObject, ButtonSecondaryName)));
             return frame.Root;
-        }
-
-        /// <summary>
-        /// One reward's marker on the streak bar, the prefab the bar
-        /// instantiates per reward: the round base, the gold ring over its rim
-        /// (shown on the next reward; drawn in its own colours, untinted), the
-        /// joker's icon, its count and the check (shown once reached).
-        /// Centred, so the bar only moves its anchor.
-        /// </summary>
-        private static GameObject BuildStreakMarker(Scene scene, Sources sources)
-        {
-            var root = CreateRoot(StreakMarkerName, scene, sources.Layer);
-            var rect = (RectTransform)root.transform;
-            UiBuilder.PlaceCentered(rect, new Vector2(MarkerSize, MarkerSize));
-
-            var disc = UiBuilder.CreateRect(DiscName, rect);
-            UiBuilder.Stretch(disc);
-            UiBuilder.AddIcon(disc, sources.MarkerBase, ParseColor(OwnColorsHex));
-
-            var highlight = UiBuilder.CreateRect(HighlightName, rect);
-            UiBuilder.Stretch(highlight);
-            highlight.offsetMin = new Vector2(-MarkerHighlightOutset, -MarkerHighlightOutset);
-            highlight.offsetMax = new Vector2(MarkerHighlightOutset, MarkerHighlightOutset);
-            UiBuilder.AddIcon(highlight, sources.RingSelect, ParseColor(OwnColorsHex));
-            highlight.gameObject.SetActive(false);
-
-            var icon = UiBuilder.CreateRect(IconName, rect);
-            UiBuilder.PlaceCentered(icon, new Vector2(MarkerIconSize, MarkerIconSize));
-            var iconImage = UiBuilder.AddIcon(icon, sources.JokerIcons.IconOf(JokerKind.Rocket), ParseColor(IconColorHex));
-
-            var count = UiBuilder.CreateRect(CountName, rect);
-            UiBuilder.Place(count, new Vector2(AnchorHigh, AnchorLow), Vector2.zero, new Vector2(MarkerCountWidth, MarkerCountHeight));
-            var countLabel = AddText(
-                count, sources, StreakTexts.MarkerCount(PlaceholderMarkerCount, sources.Config), MarkerCountFontSize, OverlayTextColorHex);
-
-            var check = UiBuilder.CreateRect(CheckName, rect);
-            UiBuilder.Place(check, new Vector2(AnchorHigh, AnchorHigh), new Vector2(CheckOffset, CheckOffset), new Vector2(CheckWidth, CheckHeight));
-            UiBuilder.AddIcon(check, sources.Check, ParseColor(IconColorHex));
-
-            var marker = root.AddComponent<StreakMarker>();
-            SetReferences(
-                marker,
-                (IconField, iconImage),
-                (CountLabelField, countLabel),
-                (CheckField, check.gameObject),
-                (HighlightField, highlight.gameObject));
-            return root;
-        }
-
-        /// <summary>
-        /// The streak bar on Home: one pressable panel holding the fire and
-        /// the streak, the track with its fill and the markers' layer, and the
-        /// line under it. The markers are created at runtime, one per reward.
-        /// </summary>
-        private static GameObject BuildStreakBar(Scene scene, Sources sources, GameObject markerAsset)
-        {
-            var config = sources.Config;
-            var placeholder = StreakProgress.Of(StreakPlaceholder, PlaceholderStreakRewards());
-            var root = CreateRoot(StreakBarName, scene, sources.Layer);
-            var rect = (RectTransform)root.transform;
-            UiBuilder.PlaceCentered(rect, new Vector2(StreakBarPreviewWidth, StreakBarPreviewHeight));
-            var background = AddSliced(rect, sources.Panel, PanelColorHex, CardPanelPixelsPerUnitMultiplier);
-            background.raycastTarget = true;
-            var button = UiBuilder.AddButton(rect, background);
-            AddPressFeedback(root, sources);
-
-            var fire = UiBuilder.CreateRect(FireName, rect);
-            UiBuilder.Place(fire, new Vector2(AnchorLow, AnchorMid), new Vector2(FireInset, 0f), new Vector2(FireSize, FireSize));
-            UiBuilder.AddIcon(fire, sources.Fire, ParseColor(IconColorHex));
-
-            var count = UiBuilder.CreateRect(CountName, rect);
-            UiBuilder.Place(count, new Vector2(AnchorLow, AnchorMid), new Vector2(StreakCountLeft, 0f), new Vector2(StreakCountWidth, FireSize));
-            var countLabel = AddText(count, sources, StreakTexts.StreakCount(StreakPlaceholder, config), StreakCountFontSize, OverlayTextColorHex);
-            countLabel.alignment = TextAlignmentOptions.MidlineLeft;
-
-            // Across the panel between the insets, its middle raised above the panel's.
-            var track = UiBuilder.CreateRect(TrackName, rect);
-            track.anchorMin = new Vector2(AnchorLow, AnchorMid);
-            track.anchorMax = new Vector2(AnchorHigh, AnchorMid);
-            track.pivot = new Vector2(AnchorMid, AnchorMid);
-            track.offsetMin = new Vector2(TrackLeft, TrackRaise - TrackHeight / 2f);
-            track.offsetMax = new Vector2(-TrackRight, TrackRaise + TrackHeight / 2f);
-            AddSliced(track, sources.BarTrack, OwnColorsHex, BarPixelsPerUnitMultiplier);
-
-            var fill = UiBuilder.CreateRect(FillName, track);
-            UiBuilder.SetAnchors(fill, new Vector2(AnchorLow, AnchorLow), new Vector2(placeholder.Fill, AnchorHigh));
-            AddSliced(fill, sources.BarFill, OwnColorsHex, BarPixelsPerUnitMultiplier);
-
-            var markers = UiBuilder.CreateRect(MarkersName, track);
-            UiBuilder.Stretch(markers);
-
-            var line = UiBuilder.CreateRect(LineName, rect);
-            BottomStretch(line, 0f, LineBottom, LineHeight);
-            line.offsetMin = new Vector2(LineLeft, line.offsetMin.y);
-            line.offsetMax = new Vector2(-LineRight, line.offsetMax.y);
-            var lineLabel = AddText(line, sources, StreakTexts.BarLine(placeholder, config), LineFontSize, OverlayTextColorHex);
-            lineLabel.alignment = TextAlignmentOptions.MidlineLeft;
-
-            var bar = root.AddComponent<StreakBar>();
-            SetReferences(
-                bar,
-                (ButtonField, button),
-                (StreakLabelField, countLabel),
-                (FillField, fill),
-                (MarkersField, markers),
-                (MarkerPrefabField, Single<StreakMarker>(markerAsset, StreakMarkerName)),
-                (LineLabelField, lineLabel));
-            return root;
         }
 
         /// <summary>One row of the Win Streak ladder: the wins, the joker's icon, the reward and its state.</summary>
@@ -2350,15 +1809,8 @@ namespace GateRush.UI.Editor
         /// shown, the other pages and every overlay hidden. Its root is saved
         /// inactive, so only <see cref="FrontEnd.Show"/> opens it.
         /// </summary>
-        private static GameObject BuildFrontEnd(
-            Scene scene, Sources sources, GameObject storeAsset, GameObject leaderboardAsset, GameObject streakBarAsset,
-            OverlayAssets overlayAssets)
+        private static GameObject BuildFrontEnd(Scene scene, Sources sources, FrontEndParts parts, OverlayAssets overlayAssets)
         {
-            var topBarHeight = ((RectTransform)sources.TopBar.transform).sizeDelta.y;
-            var tabBarHeight = ((RectTransform)sources.TabBar.transform).sizeDelta.y;
-            WarnIfUnexpected(TopBarName, topBarHeight, ExpectedTopBarHeight);
-            WarnIfUnexpected(TabBarName, tabBarHeight, ExpectedTabBarHeight);
-
             var root = CreateRoot(FrontEndName, scene, sources.Layer);
 
             var background = UiBuilder.CreateRect(BackgroundName, root.transform);
@@ -2387,41 +1839,25 @@ namespace GateRush.UI.Editor
 
             var pages = UiBuilder.CreateRect(PagesName, safe);
             UiBuilder.Stretch(pages);
-            pages.offsetMin = new Vector2(0f, tabBarHeight);
-            pages.offsetMax = new Vector2(0f, -topBarHeight);
-            var store = NestStretched(storeAsset, pages, false);
-            var home = NestStretched(sources.HomePage, pages, true);
-            var leaderboard = NestStretched(leaderboardAsset, pages, false);
+            pages.offsetMin = new Vector2(0f, TabBarHeight);
+            pages.offsetMax = new Vector2(0f, -TopBarHeight);
+            var store = NestStretched(parts.Store, pages, false);
+            var home = NestStretched(parts.Home, pages, true);
+            var leaderboard = NestStretched(parts.Leaderboard, pages, false);
 
             // Module 47: a new tab's page fades in over the old one through
-            // its group, added to each instance; Home Page's own file is
-            // never written.
+            // its group, added to each instance.
             store.gameObject.AddComponent<CanvasGroup>();
             home.gameObject.AddComponent<CanvasGroup>();
             leaderboard.gameObject.AddComponent<CanvasGroup>();
 
-            // Added to the Home Page instance, which stays linked; its own file
-            // is never written.
-            var streakArea = home.Find(StreakAreaName) as RectTransform;
-            if (streakArea == null)
-            {
-                throw new InvalidOperationException($"{HomePageName} has no child '{StreakAreaName}' for the streak bar.");
-            }
-
-            var streakBar = Nest(streakBarAsset, streakArea);
-            UiBuilder.Stretch(streakBar);
-            Record(streakBar);
-
-            var topBar = Nest(sources.TopBar, safe);
-            TopStretch(topBar, 0f, 0f, topBarHeight);
+            // Both full width, their parts in a centred column.
+            var topBar = Nest(parts.TopBar, safe);
+            TopStretch(topBar, 0f, 0f, TopBarHeight);
             Record(topBar);
 
-            var tabBar = Nest(sources.TabBar, safe);
-            tabBar.anchorMin = new Vector2(AnchorLow, AnchorLow);
-            tabBar.anchorMax = new Vector2(AnchorHigh, AnchorLow);
-            tabBar.pivot = new Vector2(AnchorMid, AnchorLow);
-            tabBar.anchoredPosition = Vector2.zero;
-            tabBar.sizeDelta = new Vector2(0f, tabBarHeight);
+            var tabBar = Nest(parts.TabBar, safe);
+            BottomStretch(tabBar, 0f, 0f, TabBarHeight);
             Record(tabBar);
 
             // Outside Safe, so the scrims cover the safe-area insets too.
@@ -2458,7 +1894,7 @@ namespace GateRush.UI.Editor
                 (StreakRewardField, Single<StreakRewardOverlay>(streakReward.gameObject, StreakRewardOverlayName)),
                 (ProfileField, Single<ProfileOverlay>(profile.gameObject, ProfileOverlayName)),
                 (EndOfContentField, Single<EndOfContentOverlay>(endOfContent.gameObject, EndOfContentOverlayName)),
-                (StreakBarField, Single<StreakBar>(streakBar.gameObject, StreakBarName)),
+                (StreakBarField, Single<StreakBar>(home.gameObject, StreakBarName)),
                 (JokerIconsField, sources.JokerIcons),
                 (AvatarCatalogField, sources.AvatarCatalog),
                 (PaintingField, paintingImage),
@@ -2467,38 +1903,6 @@ namespace GateRush.UI.Editor
 
             root.SetActive(false);
             return root;
-        }
-
-        /// <summary>
-        /// The gold packs over a level (Module 40): the overlay frame with its
-        /// close button, a column the Gold Pack Cards are created under at
-        /// runtime, one per offer, and the test store line at the bottom.
-        /// </summary>
-        private static GameObject BuildGoldPacksOverlay(Scene scene, Sources sources, GameObject goldPackCardAsset)
-        {
-            var config = sources.Config;
-            var frame = BuildOverlayFrame(
-                scene, sources, GoldPacksOverlayName, config.GoldPacksTitle, GoldPacksPanelWidth, GoldPacksPanelHeight, true);
-
-            var packs = UiBuilder.CreateRect(PacksName, frame.Panel);
-            UiBuilder.Stretch(packs);
-            packs.offsetMin = new Vector2(PacksInset, PacksBottom);
-            packs.offsetMax = new Vector2(-PacksInset, -PacksTop);
-            AddColumn(packs);
-
-            var note = UiBuilder.CreateRect(NoteName, frame.Panel);
-            BottomStretch(note, PacksInset, GoldPacksNoteBottom, GoldPacksNoteHeight);
-            var noteLabel = AddWrappingText(note, sources, config.TestStoreNote, GoldPacksNoteFontSize, OverlayTextColorHex);
-
-            var overlay = frame.Root.AddComponent<GoldPacksOverlay>();
-            SetReferences(
-                overlay,
-                (CloseButtonField, frame.Close),
-                (TitleLabelField, frame.Title),
-                (NoteLabelField, noteLabel),
-                (PacksField, packs),
-                (GoldPackCardPrefabField, Single<GoldPackCard>(goldPackCardAsset, GoldPackCardName)));
-            return frame.Root;
         }
 
         /// <summary>
@@ -2986,22 +2390,6 @@ namespace GateRush.UI.Editor
             return label;
         }
 
-        /// <summary>The panel sprite behind a Store card, and its height in the Store's column.</summary>
-        private static void AddCardFrame(RectTransform card, Sources sources)
-        {
-            AddSliced(card, sources.Panel, PanelColorHex, CardPanelPixelsPerUnitMultiplier);
-            var element = card.gameObject.AddComponent<LayoutElement>();
-            element.preferredHeight = CardHeight;
-        }
-
-        /// <summary>A Store card's icon at its left, drawn in its own colours.</summary>
-        private static Image AddCardIcon(RectTransform card, Sprite sprite)
-        {
-            var icon = UiBuilder.CreateRect(IconName, card);
-            UiBuilder.Place(icon, new Vector2(AnchorLow, AnchorMid), new Vector2(CardIconInset, 0f), new Vector2(CardIconSize, CardIconSize));
-            return UiBuilder.AddIcon(icon, sprite, ParseColor(IconColorHex));
-        }
-
         /// <summary>
         /// The lock (Module 43): a <paramref name="size"/> square centred on
         /// <paramref name="icon"/>, its own child so dimming the icon leaves it
@@ -3014,24 +2402,6 @@ namespace GateRush.UI.Editor
             UiBuilder.AddIcon(lockRect, sources.Lock, ParseColor(IconColorHex));
             lockRect.gameObject.SetActive(false);
             return lockRect.gameObject;
-        }
-
-        /// <summary>A Button Primary at a Store card's right, at the card button's size.</summary>
-        private static RectTransform AddCardButton(RectTransform card, GameObject buttonPrefab)
-        {
-            var button = Nest(buttonPrefab, card);
-            UiBuilder.Place(
-                button, new Vector2(AnchorHigh, AnchorMid), new Vector2(-CardButtonInset, 0f), new Vector2(CardButtonWidth, CardButtonHeight));
-            Record(button);
-            return button;
-        }
-
-        /// <summary>Spans a card's text area, between the icon and the button, from <paramref name="yMin"/> to <paramref name="yMax"/> of its height.</summary>
-        private static void CardTextBand(RectTransform rect, float yMin, float yMax)
-        {
-            UiBuilder.SetAnchors(rect, new Vector2(AnchorLow, yMin), new Vector2(AnchorHigh, yMax));
-            rect.offsetMin = new Vector2(CardTextLeft, 0f);
-            rect.offsetMax = new Vector2(-CardTextRight, 0f);
         }
 
         /// <summary>
@@ -3156,19 +2526,6 @@ namespace GateRush.UI.Editor
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
             return layout;
-        }
-
-        /// <summary>One line of the Store's column — a section header, or the test store line — at <paramref name="height"/>.</summary>
-        private static TMP_Text AddSectionLine(
-            RectTransform column, Sources sources, string name, string text, float height, float fontSize, bool isCentred)
-        {
-            var rect = UiBuilder.CreateRect(name, column);
-            var element = rect.gameObject.AddComponent<LayoutElement>();
-            element.preferredHeight = height;
-            var label = UiBuilder.AddLabel(rect, sources.Font, fontSize, ParseColor(PageTitleColorHex), isCentred);
-            label.text = text;
-            label.alignment = isCentred ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft;
-            return label;
         }
 
         /// <summary>
@@ -3399,15 +2756,6 @@ namespace GateRush.UI.Editor
             return color;
         }
 
-        private static void WarnIfUnexpected(string prefabName, float actual, float expected)
-        {
-            if (!Mathf.Approximately(actual, expected))
-            {
-                Debug.LogWarning(
-                    $"{LogPrefix}: {prefabName} is {actual} tall, not the planned {expected}; Front End's pages are laid out with {actual}.");
-            }
-        }
-
         private static Sprite LoadSprite(string path)
         {
             var sprites = new List<Sprite>();
@@ -3499,19 +2847,6 @@ namespace GateRush.UI.Editor
             return catalog;
         }
 
-        /// <summary>Home Page, which must hold the Streak Area the streak bar is placed under.</summary>
-        private static GameObject LoadHomePage()
-        {
-            var homePage = LoadHandMade(HomePageName);
-            if (homePage.transform.Find(StreakAreaName) == null)
-            {
-                throw new InvalidOperationException(
-                    $"{HomePageName} has no child '{StreakAreaName}' for the streak bar. Nothing was written.");
-            }
-
-            return homePage;
-        }
-
         private static GameObject LoadHandMade(string name)
         {
             var path = PrefabPath(HandMadeFolder, name);
@@ -3573,6 +2908,25 @@ namespace GateRush.UI.Editor
 
             public TMP_Text Label { get; }
             public TMP_Text Value { get; }
+        }
+
+        /// <summary>The saved bars and pages Front End nests.</summary>
+        private readonly struct FrontEndParts
+        {
+            public FrontEndParts(GameObject topBar, GameObject tabBar, GameObject store, GameObject home, GameObject leaderboard)
+            {
+                TopBar = topBar;
+                TabBar = tabBar;
+                Store = store;
+                Home = home;
+                Leaderboard = leaderboard;
+            }
+
+            public GameObject TopBar { get; }
+            public GameObject TabBar { get; }
+            public GameObject Store { get; }
+            public GameObject Home { get; }
+            public GameObject Leaderboard { get; }
         }
 
         /// <summary>The saved overlay prefabs Front End nests, in stacking order.</summary>

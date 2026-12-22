@@ -101,7 +101,7 @@ namespace GateRush.UI
         [SerializeField] private ProfileOverlay profile;
         [SerializeField] private EndOfContentOverlay endOfContent;
 
-        [Tooltip("The streak bar: a nested instance under the Home Page instance's Streak Area, placed by the UI builder.")]
+        [Tooltip("The streak panel: the Streak Bar nested in the Home Page, placed by the UI builder.")]
         [SerializeField] private StreakBar streakBar;
 
         [Tooltip("Assets/Config/JokerIcons.asset: the joker icons the streak's screens draw.")]
@@ -403,12 +403,12 @@ namespace GateRush.UI
             hasShownState = true;
             topBar.Show(state, config, avatarCatalog);
             home.Show(state, config);
-            store.Show(state, config);
+            store.Show(state, config, appliedTheme);
             settings.Show(state, config);
             profile.Show(state, config, avatarCatalog);
             levels.Show(state.Levels ?? Array.Empty<LevelEntry>(), config);
             lives.Show(state, config);
-            streakBar.Show(state, config, jokerIcons);
+            streakBar.Show(state, config, jokerIcons, appliedTheme);
             winStreak.Show(state, config, jokerIcons);
         }
 
@@ -510,7 +510,9 @@ namespace GateRush.UI
                 return;
             }
 
-            leaderboard.Show(result, config, avatarCatalog);
+            // RequireOpen passed, so Show ran, and Show refreshes: shownState
+            // is the state on screen.
+            leaderboard.Show(result, config, avatarCatalog, shownState.IsDefaultPlayerName, appliedTheme);
         }
 
         /// <inheritdoc />

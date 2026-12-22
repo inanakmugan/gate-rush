@@ -272,7 +272,7 @@ namespace GateRush.UI
         {
             hud.Show(state, config);
             jokerBar.Show(state, config);
-            goldPacks.Show(state.GoldOffers, config);
+            goldPacks.Show(state.GoldOffers, config, appliedTheme);
         }
 
         /// <inheritdoc />

@@ -867,10 +867,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4962443958099456763, guid: 3a6750660f467e74db7f832517ecab09, type: 3}
+      propertyPath: height
+      value: 140
+      objectReference: {fileID: 0}
     - target: {fileID: 5962541905667168185, guid: 3a6750660f467e74db7f832517ecab09, type: 3}
       propertyPath: m_Name
       value: Button Secondary
       objectReference: {fileID: 0}
+    - target: {fileID: 7579426602424260434, guid: 3a6750660f467e74db7f832517ecab09, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 93883ddf76541f0418fce822c2bed7ff, type: 3}
     - target: {fileID: 7647488537815929770, guid: 3a6750660f467e74db7f832517ecab09, type: 3}
       propertyPath: m_text
       value: Cancel
@@ -988,6 +996,10 @@ PrefabInstance:
       propertyPath: m_text
       value: Buy
       objectReference: {fileID: 0}
+    - target: {fileID: 5431400088701312487, guid: 2db65fc7d9c1c8f40a4c039c8ba1b1e3, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 976a954d7939cfc4a90d7addf0ab9a82, type: 3}
     - target: {fileID: 8138155750093085964, guid: 2db65fc7d9c1c8f40a4c039c8ba1b1e3, type: 3}
       propertyPath: m_Name
       value: Button Primary
