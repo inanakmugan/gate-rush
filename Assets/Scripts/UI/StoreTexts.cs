@@ -28,7 +28,7 @@ namespace GateRush.UI
             return string.Format(CultureInfo.InvariantCulture, config.GoldPriceFormat, price);
         }
 
-        /// <summary>How many of a joker the player holds: "You have N" by default.</summary>
+        /// <summary>How many of a joker the player holds, in its card's badge: "2" by default.</summary>
         /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
         public static string JokerCount(int count, UiConfig config)
         {
@@ -37,8 +37,8 @@ namespace GateRush.UI
         }
 
         /// <summary>
-        /// A locked joker's card line, in place of its count and price (D76):
-        /// "Unlocks at Level 10" by default.
+        /// A locked joker's pill, in place of its count and price (D76):
+        /// "Level 10" by default.
         /// </summary>
         /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
         public static string UnlocksAt(int unlockLevel, UiConfig config)
@@ -53,28 +53,6 @@ namespace GateRush.UI
         {
             Require(config);
             return string.Format(CultureInfo.InvariantCulture, config.ShortfallFormat, shortfall);
-        }
-
-        /// <summary>
-        /// The lives card's line: <see cref="UiConfig.LivesFullLabel"/> when
-        /// <paramref name="isFull"/>, otherwise the lives of the cap.
-        /// </summary>
-        /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
-        public static string LivesStatus(int lives, int cap, bool isFull, UiConfig config)
-        {
-            Require(config);
-            return isFull ? config.LivesFullLabel : HomeTexts.LivesFraction(lives, cap, config);
-        }
-
-        /// <summary>
-        /// The refill button's label on the Store: <see cref="UiConfig.LivesFullLabel"/>
-        /// when <paramref name="isFull"/>, otherwise the price beside the coin.
-        /// </summary>
-        /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
-        public static string RefillPrice(int price, bool isFull, UiConfig config)
-        {
-            Require(config);
-            return isFull ? config.LivesFullLabel : GoldPrice(price, config);
         }
 
         /// <summary>The test purchase sheet's offer: the gold and the service's price text.</summary>

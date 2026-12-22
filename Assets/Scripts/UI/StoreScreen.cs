@@ -62,31 +62,36 @@ namespace GateRush.UI
         /// <summary>
         /// Shows the headers, the gold offers, the jokers' counts and prices,
         /// the lives and the refill of <paramref name="state"/>, creating the
-        /// gold pack cards when their count differs from what is shown.
+        /// gold pack cards, in <paramref name="theme"/>'s colours and sprites,
+        /// when their count differs from what is shown.
         /// </summary>
-        public void Show(FrontEndState state, UiConfig config)
+        public void Show(FrontEndState state, UiConfig config, Theme theme)
         {
             goldHeader.text = config.GoldHeader;
             jokersHeader.text = config.JokersHeader;
             livesHeader.text = config.LivesHeader;
             testStoreNote.text = config.TestStoreNote;
 
-            PackCards.Show(state.GoldOffers ?? Array.Empty<GoldOffer>(), goldPackCardPrefab, goldPacks, config);
+            PackCards.Show(state.GoldOffers ?? Array.Empty<GoldOffer>(), goldPackCardPrefab, goldPacks, config, theme);
 
             ShowJoker(clockCard, JokerKind.Clock, state, config);
             ShowJoker(rocketCard, JokerKind.Rocket, state, config);
             ShowJoker(broomCard, JokerKind.Broom, state, config);
 
-            var isFull = state.IsLivesFull;
-            livesCard.Show(
-                StoreTexts.LivesStatus(state.Lives, state.LifeCap, isFull, config),
-                StoreTexts.RefillPrice(state.RefillPrice, isFull, config),
-                !isFull,
-                !isFull,
-                config);
+            if (state.IsLivesFull)
+            {
+                livesCard.ShowStatus(config.LivesFullLabel, config);
+            }
+            else
+            {
+                livesCard.Show(null, StoreTexts.GoldPrice(state.RefillPrice, config), config);
+            }
         }
 
-        /// <summary>Scrolls to the top, so the gold packs are the first thing seen.</summary>
+        /// <summary>
+        /// Scrolls to the top, so the gold packs are the first thing seen.
+        /// The scroll is clamped, so content that fits its view never moves.
+        /// </summary>
         public void ScrollToTop()
         {
             scrollRect.StopMovement();
@@ -148,12 +153,7 @@ namespace GateRush.UI
                 return;
             }
 
-            card.Show(
-                StoreTexts.JokerCount(state.JokerCount(kind), config),
-                StoreTexts.GoldPrice(state.JokerPrice(kind), config),
-                true,
-                true,
-                config);
+            card.Show(StoreTexts.JokerCount(state.JokerCount(kind), config), StoreTexts.GoldPrice(state.JokerPrice(kind), config), config);
         }
 
         /// <summary>The card of <paramref name="productId"/> while the Store shows it: where its coins fly from (Module 47).</summary>
