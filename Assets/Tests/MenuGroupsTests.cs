@@ -40,6 +40,7 @@ namespace GateRush.Tests
             "Gate Rush/Dev/Capture All Screens",
             "Gate Rush/Dev/Run Tests And Save Results",
             "Gate Rush/Dev/Move Campaign To Last Level",
+            "Gate Rush/Dev/Delete Retired Files",
         };
 
         [Test]
