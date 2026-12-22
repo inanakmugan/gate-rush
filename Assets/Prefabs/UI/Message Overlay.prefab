@@ -855,8 +855,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Nothing was charged. Please try again.
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 7e272475c6b4f394f96d8a8ed970fc53, type: 2}
-  m_sharedMaterial: {fileID: 2614724612673138717, guid: 7e272475c6b4f394f96d8a8ed970fc53, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
+  m_sharedMaterial: {fileID: 7462701319795166638, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1171,8 +1171,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Purchase failed
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 7e272475c6b4f394f96d8a8ed970fc53, type: 2}
-  m_sharedMaterial: {fileID: 2614724612673138717, guid: 7e272475c6b4f394f96d8a8ed970fc53, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
+  m_sharedMaterial: {fileID: 7462701319795166638, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
