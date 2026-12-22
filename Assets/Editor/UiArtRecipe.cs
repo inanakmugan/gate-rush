@@ -59,12 +59,12 @@ namespace GateRush.Editor
 
         /// <summary>
         /// The round joker button's diameter, the width of the whole button:
-        /// 148 (Module 50). Its lip hangs below the disc, as in the design.
+        /// 176 (Module 50). Its lip hangs below the disc, as in the design.
         /// </summary>
-        public const int JokerButtonPixels = 148;
+        public const int JokerButtonPixels = 176;
 
         /// <summary>The round joker button's lip.</summary>
-        public const int JokerButtonLipPixels = 10;
+        public const int JokerButtonLipPixels = 11;
 
         /// <summary>A button's rim line.</summary>
         public const int ButtonRimPixels = 3;

@@ -69,9 +69,9 @@ namespace GateRush.UI.Editor
         // Module 40: the Joker Bar's row, laid out at the reference and
         // scaled down by BandFit when the bottom band is smaller.
         //
-        // Module 50: three round theme buttons, their centres 220 apart. Each
-        // button's rect holds its sprite whole — the 148-unit face, its
-        // 10-unit lip below it and the 16-unit shadow pad round both — so the
+        // Module 50: three round theme buttons, their centres 296 apart. Each
+        // button's rect holds its sprite whole — the 176-unit face, its
+        // 11-unit lip below it and the 16-unit shadow pad round both — so the
         // sprite draws one pixel per unit. While owned, a round badge with
         // the count stands at the face's top right; otherwise an ink pill
         // over the button's foot shows the coin and the price, or the unlock
@@ -80,13 +80,12 @@ namespace GateRush.UI.Editor
         //
         // The row is 278 units high, the bottom band's height at the
         // reference (0.145 of 1920), so it draws at scale 1 there, centred in
-        // the band. From the row's top down: the face's top at 58, about
-        // 1,700 from the screen's top, so level 4's tray lip (1,676) stays
-        // clear at rest and raised; the face's foot at 206, the lip's at 216;
-        // the caption pill from 204 to 252, over the lip's foot.
+        // the band. From the row's top down: the face's top at 52, about
+        // 1,694 from the screen's top; the face's foot at 228, the lip's at
+        // 239; the caption pill from 217 to 265, over the lip's foot.
         private const float JokerRowHeight = 278f;
-        private const float JokerPitch = 220f;
-        private const float JokerFaceTop = 58f;
+        private const float JokerPitch = 296f;
+        private const float JokerFaceTop = 52f;
         private const float JokerFaceDiameter = UiArtRecipe.JokerButtonPixels;
         private const float JokerButtonWidth = UiArtRecipe.JokerButtonPixels + 2f * UiArtRecipe.ShadowPadPixels;
         private const float JokerButtonHeight =
@@ -94,21 +93,21 @@ namespace GateRush.UI.Editor
         private const float JokerFaceRaise = UiArtRecipe.JokerButtonLipPixels / 2f;
         private const float JokerSlotY = JokerRowHeight / 2f - (JokerFaceTop - UiArtRecipe.ShadowPadPixels + JokerButtonHeight / 2f);
 
-        // While selected the lift rises this far: the face's top then stands
-        // at 48 from the row's top, about 14 units below level 4's tray lip.
-        private const float JokerRaise = 10f;
+        // While selected the lift rises this far, and the ring stands this far
+        // out from the face: the ring's top then stands at 36 from the row's
+        // top, below level 4's tray lip at 34 (1,676 from the screen's top).
+        private const float JokerRaise = 4f;
+        private const float JokerRingOutset = 12f;
 
         // The parts on and round the face, as shares of its diameter, so they
-        // grow with it: the icon, the selected ring's outset, the count badge
-        // and its text, the padlock and the marked glow.
+        // grow with it: the icon, the count badge and its text, the padlock
+        // and the marked glow.
         private const float JokerIconShare = 0.64f;
-        private const float JokerRingOutsetShare = 0.077f;
         private const float JokerBadgeShare = 0.41f;
         private const float JokerBadgeFontShare = 0.625f;
         private const float JokerLockShare = 0.385f;
         private const float JokerGlowDiameterShare = 1.5f;
         private const float JokerIconSize = JokerFaceDiameter * JokerIconShare;
-        private const float JokerRingOutset = JokerFaceDiameter * JokerRingOutsetShare;
         private const float JokerBadgeSize = JokerFaceDiameter * JokerBadgeShare;
         private const float JokerBadgeFontSize = JokerBadgeSize * JokerBadgeFontShare;
         private const float JokerLockSize = JokerFaceDiameter * JokerLockShare;
@@ -123,9 +122,9 @@ namespace GateRush.UI.Editor
         // shows plus its padding at each end, overlapping the lip's foot by
         // JokerCaptionOverlap; the coin a share of its height.
         private const float JokerCaptionHeight = 48f;
-        private const float JokerCaptionOverlap = 12f;
+        private const float JokerCaptionOverlap = 22f;
         private const float JokerCaptionPadding = 18f;
-        private const float JokerCaptionFontSize = 32f;
+        private const float JokerCaptionFontSize = 34f;
         private const float JokerCoinHeightShare = 0.75f;
         private const float JokerCaptionY =
             -JokerButtonHeight / 2f + UiArtRecipe.ShadowPadPixels + JokerCaptionOverlap - JokerCaptionHeight / 2f;

@@ -267,7 +267,7 @@ namespace GateRush.Runtime
         /// <summary>The square icon button, 128 by 128.</summary>
         IconButton = 0,
 
-        /// <summary>The round joker button, 148 across, its lip below.</summary>
+        /// <summary>The round joker button, 176 across, its lip below.</summary>
         JokerButton = 1,
 
         /// <summary>The card: corner 44, lip 11, high to body over the whole face, one sprite per height, with its shadow margin.</summary>
