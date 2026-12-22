@@ -26,7 +26,7 @@ namespace GateRush.UI
         /// <summary>The role this tint gives its graphic.</summary>
         public UiColorRole Role => role;
 
-        /// <summary>True for the roles a theme gives (Module 50), from <see cref="UiColorRole.Deep"/> on.</summary>
+        /// <summary>True for the roles a theme gives (Module 50): the scrim, and every role from <see cref="UiColorRole.Deep"/> on.</summary>
         public static bool IsThemeRole(UiColorRole role) => ThemeColorOf(role).HasValue;
 
         /// <summary>
@@ -47,7 +47,9 @@ namespace GateRush.UI
 
         /// <summary>
         /// The colour <paramref name="role"/> stands for: <paramref name="config"/>'s,
-        /// or <paramref name="theme"/>'s for a theme role.
+        /// or <paramref name="theme"/>'s for a theme role. The scrim is the
+        /// theme's ink at <paramref name="config"/>'s
+        /// <see cref="UiConfig.ScrimAlpha"/>.
         /// </summary>
         /// <exception cref="ArgumentNullException">
         /// <paramref name="role"/> is a theme role and <paramref name="theme"/> is null.
@@ -65,13 +67,19 @@ namespace GateRush.UI
                 throw new ArgumentNullException(nameof(theme), $"{role} is a theme colour, so it needs a theme.");
             }
 
-            return theme.ColorOf(themeColor.Value);
+            var color = theme.ColorOf(themeColor.Value);
+            if (role == UiColorRole.Scrim)
+            {
+                color.a = config.ScrimAlpha;
+            }
+
+            return color;
         }
 
         /// <summary>
         /// Adds this tint's path to <paramref name="missing"/> when it has no
-        /// target, and when its role is no longer declared — a coin, heart or
-        /// badge tint left from before Module 45, which would throw on apply.
+        /// target, and when its role is no longer declared — a tint left with
+        /// a role that is gone (<see cref="UiColorRole"/>), which would throw on apply.
         /// </summary>
         public void AddMissing(List<string> missing)
         {
@@ -106,16 +114,9 @@ namespace GateRush.UI
             {
                 case UiColorRole.Deep:
                     return ThemeColor.Deep;
+                case UiColorRole.Scrim:
                 case UiColorRole.Ink:
                     return ThemeColor.Ink;
-                case UiColorRole.Floor:
-                    return ThemeColor.Floor;
-                case UiColorRole.Cell:
-                    return ThemeColor.Cell;
-                case UiColorRole.Body:
-                    return ThemeColor.Body;
-                case UiColorRole.Rim:
-                    return ThemeColor.Rim;
                 case UiColorRole.High:
                     return ThemeColor.High;
                 default:

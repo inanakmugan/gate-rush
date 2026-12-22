@@ -11,10 +11,57 @@ namespace GateRush.UI.Editor
     /// Where a glyph's drawn shape lies in its sprite, and the rect that
     /// draws that shape at a chosen height centred on a point (Module 50):
     /// how the level HUD sizes its home and round arrow glyphs on their
-    /// faces, whatever margin each file leaves round its shape.
+    /// faces, the X its cross and Settings its glyphs on their tiles,
+    /// whatever margin each file leaves round its shape.
     /// </summary>
     public static class GlyphBounds
     {
+        /// <summary>
+        /// The share of a square box, with <paramref name="sprite"/> drawn in
+        /// it whole at its own aspect, that its drawn shape fills at the
+        /// shape's larger side: the shape's larger side over the sprite's
+        /// larger side, both in the sprite's own pixels. Measured as
+        /// <see cref="Of"/> measures, so it throws as that does.
+        /// </summary>
+        public static float Fraction(Sprite sprite)
+        {
+            if (sprite == null)
+            {
+                throw new ArgumentNullException(nameof(sprite));
+            }
+
+            return Fraction(Of(sprite), sprite.rect.size);
+        }
+
+        /// <summary>
+        /// The share <see cref="Fraction(Sprite)"/> gives, for a shape at
+        /// <paramref name="bounds"/> (shares of the sprite's rect, as
+        /// <see cref="Of"/> returns them) in a sprite
+        /// <paramref name="spriteSize"/> large.
+        /// </summary>
+        public static float Fraction(Rect bounds, Vector2 spriteSize)
+        {
+            if (spriteSize.x <= 0f || spriteSize.y <= 0f || bounds.width <= 0f || bounds.height <= 0f)
+            {
+                throw new ArgumentException($"A shape of {bounds.size} in a sprite of {spriteSize} has no size.");
+            }
+
+            var shape = Mathf.Max(bounds.width * spriteSize.x, bounds.height * spriteSize.y);
+            return shape / Mathf.Max(spriteSize.x, spriteSize.y);
+        }
+
+        /// <summary>
+        /// The side of a square box that shows <paramref name="sprite"/>'s
+        /// drawn shape <paramref name="shapeSize"/> across at its larger side.
+        /// </summary>
+        public static float BoxFor(Sprite sprite, float shapeSize) => shapeSize / Fraction(sprite);
+
+        /// <summary>
+        /// The box side <see cref="BoxFor(Sprite, float)"/> gives, for a shape
+        /// at <paramref name="bounds"/> in a sprite <paramref name="spriteSize"/> large.
+        /// </summary>
+        public static float BoxFor(Rect bounds, Vector2 spriteSize, float shapeSize) => shapeSize / Fraction(bounds, spriteSize);
+
         /// <summary>A pixel counts as drawn from this alpha up, from 0 to 255: half covered.</summary>
         public const byte DrawnAlpha = 128;
 

@@ -71,11 +71,17 @@ namespace GateRush.UI.Editor
         private static readonly Color32 FirstPlaceRing = Hex(0xFFAE22);
         private static readonly Color32 SecondPlaceRing = Hex(0xA9B6D4);
         private static readonly Color32 ThirdPlaceRing = Hex(0xCF7C3F);
+        private static readonly Color32 SwitchOnTop = Hex(0x47C22E);
+        private static readonly Color32 SwitchOnFoot = Hex(0x6FD94A);
+        private static readonly Color32 SwitchOff = Hex(0xB9BEDA);
+        private static readonly Color32 DisabledTop = Hex(0xC9CEE3);
+        private static readonly Color32 DisabledFoot = Hex(0xAEB5D1);
+        private static readonly Color32 DisabledLip = Hex(0x8A92B5);
 
         // The UI Config's values Module 50 changed or added: the gold packs'
         // ribbons, the player's highlight on Ranks, the idle tabs' colour, the
-        // Store's count and unlock lines, the markers' wins, the Ranks title
-        // and "You". The defaults are the UI Config's own field values, so
+        // Store's count and unlock lines, the markers' wins, the Ranks title,
+        // "You", the End of Content title and the result's wide Home. The defaults are the UI Config's own field values, so
         // they are written in one place, UiConfig.cs; this command carries
         // them into the asset, which keeps the values it was created with.
         private const string RibbonsField = "ribbons";
@@ -86,13 +92,38 @@ namespace GateRush.UI.Editor
 
         private static readonly string[] UiTextFields =
         {
-            "jokerCountFormat", "unlocksAtFormat", "markerWinsFormat", "ranksTitle", "youLabel",
+            "jokerCountFormat", "unlocksAtFormat", "markerWinsFormat", "ranksTitle", "youLabel", "endOfContentTitle",
+            "resultHomeLabel",
         };
 
         private const string ThemesField = "themes";
         private const string RuntimeThemeField = "themeConfig";
         private const string FloorUnderlayField = "floorUnderlayCells";
+
+        // The introduction card's tags and title (Module 50).
+        private const string IntroTagField = "introSubtitle";
+        private const string HowToPlayTagField = "howToPlaySubtitle";
+        private const string NewJokerTagField = "newJokerSubtitle";
+        private const string IntroTitleColorField = "introTitleColor";
         private const string LogPrefix = "Apply Theme Defaults";
+
+        // The introduction card's picture and button as the last corrections
+        // set them: the glow behind the picture, its sprite the round glow
+        // the joker bar draws too; the joker's picture, the sparkles and the
+        // button's label size, copied from the Runtime Config's own field
+        // defaults; and the titles without their exclamation marks.
+        private const string IntroGlowSpriteField = "introGlowSprite";
+        private const string IntroGlowSpritePath = "Assets/Art/Generated/RoundGlow.png";
+        private const string MechanicIntroductionsField = "mechanicIntroductions";
+        private const string JokerIntroductionsField = "jokerIntroductions";
+        private const string MechanicKeyField = "mechanic";
+        private const string JokerKeyField = "joker";
+        private const string TitleField = "title";
+
+        private static readonly string[] IntroDefaultFields =
+        {
+            "introGlowSizeUnits", "introGlowAlpha", "newJokerIconUnits", "introSparkles", "introButtonFontSize",
+        };
 
         /// <summary>How many themes the defaults hold.</summary>
         public static int ThemeCount => StartLevels.Length;
@@ -149,6 +180,11 @@ namespace GateRush.UI.Editor
             if (!TryFindRuntimeConfig(out _, out var error))
             {
                 missing.Add(error);
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<Sprite>(IntroGlowSpritePath) == null && !willExist(IntroGlowSpritePath))
+            {
+                missing.Add($"{IntroGlowSpritePath} is missing or is not a sprite; run Gate Rush → Generate Art.");
             }
 
             if (AssetDatabase.LoadAssetAtPath<UiConfig>(UiPrefabBuilder.UiConfigPath) == null)
@@ -254,18 +290,78 @@ namespace GateRush.UI.Editor
 
         /// <summary>
         /// Writes into <paramref name="runtimeConfig"/> what this command
-        /// owns there: the link to <paramref name="themeConfig"/> and the
+        /// owns there: the link to <paramref name="themeConfig"/>, the
         /// floor's thin line round the tiles
-        /// (<see cref="RuntimeConfig.DefaultFloorUnderlayCells"/>), each where
-        /// it differs, and saves it when anything changed. True when
-        /// something changed. Public for the tests.
+        /// (<see cref="RuntimeConfig.DefaultFloorUnderlayCells"/>), and the
+        /// introduction card's gold tag texts and white title (Module 50),
+        /// its glow behind the picture, the joker's picture size, the
+        /// sparkles, the button's label size and the cards' titles
+        /// (<see cref="IntroDefaultFields"/>, from the Runtime Config's own
+        /// field defaults), each where it differs, and saves it when anything
+        /// changed. Every card's text is left as it is. True when something
+        /// changed. Public for the tests.
         /// </summary>
         public static bool WriteRuntime(RuntimeConfig runtimeConfig, ThemeConfig themeConfig)
         {
             var runtime = new SerializedObject(runtimeConfig);
             var isChanged = SerializedWrites.Set(SerializedWrites.Find(runtime, RuntimeThemeField), themeConfig);
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(runtime, FloorUnderlayField), RuntimeConfig.DefaultFloorUnderlayCells);
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(runtime, IntroTagField), RuntimeConfig.DefaultIntroTag);
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(runtime, HowToPlayTagField), RuntimeConfig.DefaultHowToPlayTag);
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(runtime, NewJokerTagField), RuntimeConfig.DefaultNewJokerTag);
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(runtime, IntroTitleColorField), RuntimeConfig.DefaultIntroTitleColor);
+            isChanged |= SerializedWrites.Set(
+                SerializedWrites.Find(runtime, IntroGlowSpriteField), AssetDatabase.LoadAssetAtPath<Sprite>(IntroGlowSpritePath));
+
+            var defaults = ScriptableObject.CreateInstance<RuntimeConfig>();
+            try
+            {
+                var source = new SerializedObject(defaults);
+                foreach (var field in IntroDefaultFields)
+                {
+                    isChanged |= SerializedWrites.CopyIfDifferent(runtime, source, field);
+                }
+
+                isChanged |= WriteTitles(runtime, source, MechanicIntroductionsField, MechanicKeyField);
+                isChanged |= WriteTitles(runtime, source, JokerIntroductionsField, JokerKeyField);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(defaults);
+            }
+
             return SerializedWrites.SaveIfChanged(runtime, isChanged);
+        }
+
+        /// <summary>
+        /// Gives every entry of the list <paramref name="listField"/> in
+        /// <paramref name="target"/> the title of the entry in
+        /// <paramref name="source"/> with the same <paramref name="keyField"/>,
+        /// leaving its text and any entry the defaults lack as they are. True
+        /// when a title changed.
+        /// </summary>
+        private static bool WriteTitles(SerializedObject target, SerializedObject source, string listField, string keyField)
+        {
+            var from = SerializedWrites.Find(source, listField);
+            var to = SerializedWrites.Find(target, listField);
+            var isChanged = false;
+            for (var i = 0; i < to.arraySize; i++)
+            {
+                var entry = to.GetArrayElementAtIndex(i);
+                var key = SerializedWrites.Find(entry, keyField).enumValueIndex;
+                for (var j = 0; j < from.arraySize; j++)
+                {
+                    var defaultEntry = from.GetArrayElementAtIndex(j);
+                    if (SerializedWrites.Find(defaultEntry, keyField).enumValueIndex == key)
+                    {
+                        isChanged |= SerializedWrites.Set(
+                            SerializedWrites.Find(entry, TitleField), SerializedWrites.Find(defaultEntry, TitleField).stringValue);
+                        break;
+                    }
+                }
+            }
+
+            return isChanged;
         }
 
         /// <summary>
@@ -300,6 +396,8 @@ namespace GateRush.UI.Editor
                 ("goldFoot", GoldFoot), ("goldLip", GoldLip), ("panelTop", PanelTop), ("panelFoot", PanelFoot), ("tagText", TagText),
                 ("lossText", LossText), ("highlightTop", HighlightTop), ("highlightFoot", HighlightFoot),
                 ("firstPlaceRing", FirstPlaceRing), ("secondPlaceRing", SecondPlaceRing), ("thirdPlaceRing", ThirdPlaceRing),
+                ("switchOnTop", SwitchOnTop), ("switchOnFoot", SwitchOnFoot), ("switchOff", SwitchOff),
+                ("disabledTop", DisabledTop), ("disabledFoot", DisabledFoot), ("disabledLip", DisabledLip),
             };
             foreach (var (field, colour) in shared)
             {

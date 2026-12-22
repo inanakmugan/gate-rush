@@ -14,9 +14,12 @@ namespace GateRush.Tests
     /// <summary>
     /// Covers <see cref="GlyphBounds"/> (Module 50): the drawn shape's bounds
     /// are measured from its covered pixels inside the sprite's rect, read
-    /// from the image file whether or not the UI atlas is packed, and the
-    /// rect it is fitted to draws that shape at the height asked, centred on
-    /// the point asked.
+    /// from the image file whether or not the UI atlas is packed; the share
+    /// of a box the shape fills is its larger side over the sprite's larger
+    /// side, in the sprite's pixels, also for a sprite that is not square or
+    /// covers part of its file, and Kenney's cross fills 0.64; and the rect
+    /// it is fitted to draws that shape at the height asked, centred on the
+    /// point asked.
     /// </summary>
     public class GlyphBoundsTests
     {
@@ -35,6 +38,15 @@ namespace GateRush.Tests
         private const string RestartPath = "Assets/Art/Generated/Restart.png";
         private const int RestartFileSize = 128;
         private static readonly RectInt RestartShape = new RectInt(19, 19, 90, 103);
+
+        // cross.png is 100 x 100 and draws its cross from (18, 20) to (82, 84):
+        // 64 across both ways. It is a single sprite in the UI atlas.
+        private const string CrossPath = "Assets/ThirdParty/Kenney/GameIcons/cross.png";
+        private const float CrossFraction = 0.64f;
+
+        // A sprite twice as wide as it is high.
+        private const int WideWidth = 20;
+        private const int WideHeight = 10;
 
         private static readonly Color32 Clear = new Color32(255, 255, 255, 0);
         private static readonly Color32 Drawn = new Color32(255, 255, 255, 255);
@@ -211,6 +223,92 @@ namespace GateRush.Tests
         }
 
         [Test]
+        public void Fraction_WideSpriteShapeTallerThanItsShare_IsTheShapesLargerSideOverTheSpritesInPixels()
+        {
+            // A 20 x 10 sprite; the shape is columns 8 to 11 and every row:
+            // 4 x 10 pixels, a fifth of the width and all of the height. Its
+            // larger side, 10 pixels, over the sprite's, 20, is a half; the
+            // larger share alone would say 1.
+            var pixels = ImageOf(WideWidth, WideHeight, (x, y) => x >= 8 && x <= 11);
+            var bounds = GlyphBounds.Measure(pixels, WideWidth, WideHeight);
+            var spriteSize = new Vector2(WideWidth, WideHeight);
+
+            var fraction = GlyphBounds.Fraction(bounds, spriteSize);
+
+            Assert.AreEqual(0.5f, fraction, Tolerance);
+        }
+
+        [Test]
+        public void BoxFor_WideSprite_ShowsTheShapeAtTheSizeAsked()
+        {
+            // The shape is columns 0 to 9 and rows 2 to 7 of a 20 x 10 sprite:
+            // 10 wide, 6 high, so a half of the sprite's larger side.
+            var pixels = ImageOf(WideWidth, WideHeight, (x, y) => x <= 9 && y >= 2 && y <= 7);
+            var bounds = GlyphBounds.Measure(pixels, WideWidth, WideHeight);
+            var spriteSize = new Vector2(WideWidth, WideHeight);
+            const float shapeSize = 30f;
+
+            var box = GlyphBounds.BoxFor(bounds, spriteSize, shapeSize);
+
+            var drawn = box * Mathf.Max(bounds.width * spriteSize.x, bounds.height * spriteSize.y) / Mathf.Max(spriteSize.x, spriteSize.y);
+            Assert.AreEqual(shapeSize, drawn, Tolerance, "the shape is the size asked at its larger side");
+            Assert.AreEqual(60f, box, Tolerance);
+        }
+
+        [Test]
+        public void Fraction_SpriteCoveringPartOfItsFile_IsMeasuredAgainstTheSpriteNotTheFile()
+        {
+            // The sprite is the region 2..6 x 1..8 (5 x 8) of a 10 x 10 file;
+            // its shape is 2 x 4 inside it, and a stray pixel lies outside.
+            var pixels = Image((x, y) => (x >= 3 && x <= 4 && y >= 2 && y <= 5) || (x == 0 && y == 0));
+            var region = new RectInt(2, 1, 5, 8);
+            var bounds = GlyphBounds.Measure(pixels, Size, Size, region);
+            var spriteSize = new Vector2(region.width, region.height);
+
+            var fraction = GlyphBounds.Fraction(bounds, spriteSize);
+            var box = GlyphBounds.BoxFor(bounds, spriteSize, 4f);
+
+            Assert.AreEqual(4f / 8f, fraction, Tolerance, "the shape's 4 over the sprite's 8, not the file's 10");
+            Assert.AreEqual(8f, box, Tolerance);
+        }
+
+        [Test]
+        public void Fraction_NoSize_Throws()
+        {
+            Assert.Throws<ArgumentException>(() => GlyphBounds.Fraction(new Rect(0f, 0f, 0.5f, 0.5f), Vector2.zero));
+        }
+
+        [Test]
+        public void Fraction_KenneyCross_IsItsDrawnSixtyFourOfAHundred()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(CrossPath);
+            Assert.IsNotNull(sprite, CrossPath);
+
+            var fraction = GlyphBounds.Fraction(sprite);
+
+            Assert.AreEqual(CrossFraction, fraction, PixelTolerance);
+        }
+
+        [Test]
+        public void Fraction_KenneyCrossWithTheUiAtlasPacked_IsStillSixtyFourOfAHundred()
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(UiAtlasPath);
+            Assert.IsNotNull(atlas, UiAtlasPath);
+            var watched = new[] { UiAtlasPath, UiAtlasPath + MetaExtension, CrossPath + MetaExtension };
+            var before = watched.Select(File.ReadAllBytes).ToList();
+            SpriteAtlasUtility.PackAtlases(new[] { atlas }, EditorUserBuildSettings.activeBuildTarget, false);
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(CrossPath);
+
+            var fraction = GlyphBounds.Fraction(sprite);
+
+            Assert.AreEqual(CrossFraction, fraction, PixelTolerance, "the cross in its file, not in the atlas page");
+            for (var i = 0; i < watched.Length; i++)
+            {
+                CollectionAssert.AreEqual(before[i], File.ReadAllBytes(watched[i]), $"{watched[i]} is left as it was");
+            }
+        }
+
+        [Test]
         public void Fit_OffCentreShape_DrawsItAtTheHeightCentredOnThePoint()
         {
             var bounds = new Rect(0.2f, 0.1f, 0.4f, 0.7f);
@@ -258,14 +356,17 @@ namespace GateRush.Tests
             }
         }
 
-        private static Color32[] Image(Func<int, int, bool> isDrawn)
+        private static Color32[] Image(Func<int, int, bool> isDrawn) => ImageOf(Size, Size, isDrawn);
+
+        /// <summary>A <paramref name="width"/> x <paramref name="height"/> image, rows bottom first, drawn where <paramref name="isDrawn"/> says.</summary>
+        private static Color32[] ImageOf(int width, int height, Func<int, int, bool> isDrawn)
         {
-            var pixels = new Color32[Size * Size];
-            for (var y = 0; y < Size; y++)
+            var pixels = new Color32[width * height];
+            for (var y = 0; y < height; y++)
             {
-                for (var x = 0; x < Size; x++)
+                for (var x = 0; x < width; x++)
                 {
-                    pixels[y * Size + x] = isDrawn(x, y) ? Drawn : Clear;
+                    pixels[y * width + x] = isDrawn(x, y) ? Drawn : Clear;
                 }
             }
 

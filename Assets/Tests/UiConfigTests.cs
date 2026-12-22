@@ -127,11 +127,11 @@ namespace GateRush.Tests
         [TestCase("restartLevelTitle", "Restart Level Title")]
         [TestCase("loseLifeLine", "Lose Life Line")]
         [TestCase("loseLifeAndStreakFormat", "Lose Life And Streak Format")]
-        [TestCase("loseLifeLabel", "Lose Life Label")]
+        [TestCase("leaveLabel", "Leave Label")]
         [TestCase("keepPlayingLabel", "Keep Playing Label")]
         [TestCase("jokerLockedBadgeFormat", "Joker Locked Badge Format")]
         [TestCase("unlocksAtFormat", "Unlocks At Format")]
-        [TestCase("lockedPrizeFormat", "Locked Prize Format")]
+        [TestCase("prizeUnlockFormat", "Prize Unlock Format")]
         public void Problems_EmptyText_IsReportedByName(string field, string shownName)
         {
             SetString(field, "  ");
@@ -174,7 +174,7 @@ namespace GateRush.Tests
         [TestCase("loseLifeAndStreakFormat", "Lose Life And Streak Format", "You will lose a life and your win streak of {1}.")]
         [TestCase("jokerLockedBadgeFormat", "Joker Locked Badge Format", "Lv {1}")]
         [TestCase("unlocksAtFormat", "Unlocks At Format", "Level {1}")]
-        [TestCase("lockedPrizeFormat", "Locked Prize Format", "+{0} {1}, opens at Level {3}")]
+        [TestCase("prizeUnlockFormat", "Prize Unlock Format", "Opens at Level {1}")]
         public void Problems_UnusableFormat_IsReportedByName(string field, string shownName, string format)
         {
             SetString(field, format);
@@ -187,14 +187,12 @@ namespace GateRush.Tests
         [TestCase("backgroundColor", "Background Color")]
         [TestCase("iconColor", "Icon Color")]
         [TestCase("idleTabIconColor", "Idle Tab Icon Color")]
-        [TestCase("streakColor", "Streak Color")]
         [TestCase("buttonLabelColor", "Button Label Color")]
         [TestCase("disabledButtonLabelColor", "Disabled Button Label Color")]
         [TestCase("disabledJokerIconColor", "Disabled Joker Icon Color")]
         [TestCase("leaderboardHighlightColor", "Leaderboard Highlight Color")]
         [TestCase("leaderboardRowColor", "Leaderboard Row Color")]
         [TestCase("jokerSelectedColor", "Joker Selected Color")]
-        [TestCase("scrimColor", "Scrim Color")]
         [TestCase("timerColor", "Timer Color")]
         [TestCase("timerWarningColor", "Timer Warning Color")]
         [TestCase("timeBonusColor", "Time Bonus Color")]
@@ -213,9 +211,7 @@ namespace GateRush.Tests
         [TestCase(UiColorRole.Background, "backgroundColor")]
         [TestCase(UiColorRole.Icon, "iconColor")]
         [TestCase(UiColorRole.IdleTabIcon, "idleTabIconColor")]
-        [TestCase(UiColorRole.Streak, "streakColor")]
         [TestCase(UiColorRole.JokerSelected, "jokerSelectedColor")]
-        [TestCase(UiColorRole.Scrim, "scrimColor")]
         public void ColorOf_Role_IsItsOwnField(UiColorRole role, string field)
         {
             // A colour no default has, so a role reading another field fails.
@@ -274,7 +270,7 @@ namespace GateRush.Tests
         {
             Assert.AreEqual("Lv {0}", config.JokerLockedBadgeFormat);
             Assert.AreEqual("Level {0}", config.UnlocksAtFormat, "the locked card's pill reads Level 10 (Module 50)");
-            Assert.AreEqual("+{0} {1}, opens at Level {2}", config.LockedPrizeFormat);
+            Assert.AreEqual("Opens at Level {0}", config.PrizeUnlockFormat, "on its own line under the prize's name (Module 50)");
             Assert.AreEqual(0.7f, config.LockedIconAlpha, "a locked joker's icon shows a little behind its lock");
         }
 
@@ -309,7 +305,7 @@ namespace GateRush.Tests
                 "analytics and no accounts. Purchases are simulated: no payment is ever taken. The leaderboard is local, and " +
                 "its other players are labelled demo players. Clearing this site's data resets your progress.",
                 config.PrivacyText);
-            Assert.AreEqual("You finished every level!", config.EndOfContentTitle);
+            Assert.AreEqual("All levels complete!", config.EndOfContentTitle);
             Assert.AreEqual("Restart", config.EndOfContentRestartLabel);
         }
 
@@ -331,8 +327,29 @@ namespace GateRush.Tests
             Assert.AreEqual("Restart level?", config.RestartLevelTitle);
             Assert.AreEqual("You will lose a life.", config.LoseLifeLine);
             Assert.AreEqual("You will lose a life and your win streak of {0}.", config.LoseLifeAndStreakFormat, "no hyphen to break the line at");
-            Assert.AreEqual("Lose a life", config.LoseLifeLabel);
+            Assert.AreEqual("Leave", config.LeaveLabel);
             Assert.AreEqual("Keep playing", config.KeepPlayingLabel);
+            Assert.AreEqual("You lost a life", config.LifeLostLine);
+        }
+
+        [Test]
+        public void Defaults_PopupTexts_AreTheSpecified()
+        {
+            Assert.AreEqual("Play the campaign again from the start.", config.EndOfContentLine);
+            Assert.AreEqual(0.8f, config.ScrimAlpha, "the dim behind every popup, in linear light");
+        }
+
+        [TestCase(0f)]
+        [TestCase(1.1f)]
+        public void Problems_ScrimAlphaOutOfRange_IsReportedByName(float alpha)
+        {
+            var serialized = new SerializedObject(config);
+            serialized.FindProperty("scrimAlpha").floatValue = alpha;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.Some.Contains("Scrim Alpha"), string.Join(" | ", problems));
         }
 
         [TestCase("overlayPopSeconds", "Overlay Pop Seconds must be positive")]

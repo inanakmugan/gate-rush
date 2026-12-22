@@ -6,13 +6,16 @@ namespace GateRush.UI
     /// change and are not part of the theme stay on the prefabs.
     /// </summary>
     /// <remarks>
-    /// The values are saved in prefabs, so each keeps its number. The coin,
-    /// heart and joker badge roles (3, 4 and 7) went with Module 45: those
-    /// sprites are drawn in their own colours and are not tinted. A tint
-    /// still holding one is reported by <see cref="UiTint.AddMissing"/>. The
-    /// scrim role takes 8, so no old badge tint can be read as a scrim. The
-    /// roles from 9 (Module 50) are the theme's colours: a view applies them
-    /// with the theme of its screen (<see cref="UiTint.IsThemeRole"/>).
+    /// The values are saved in prefabs, so each keeps its number, and a
+    /// number that is gone is never given again. The coin, heart and joker
+    /// badge roles (3, 4 and 7) went with Module 45: those sprites are drawn
+    /// in their own colours and are not tinted. The streak role (5) and the
+    /// board's floor, cell, body and rim (11 to 14) went with Module 50: no
+    /// builder writes them. A tint still holding a number that is gone is
+    /// reported by <see cref="UiTint.AddMissing"/>. The scrim role takes 8,
+    /// so no old badge tint can be read as a scrim. The roles from 9
+    /// (Module 50) are the theme's colours: a view applies them with the
+    /// theme of its screen (<see cref="UiTint.IsThemeRole"/>).
     /// </remarks>
     public enum UiColorRole
     {
@@ -25,9 +28,6 @@ namespace GateRush.UI
         /// <summary>A tab's icon and name while another tab is selected (<see cref="UiConfig.IdleTabIconColor"/>).</summary>
         IdleTabIcon = 2,
 
-        /// <summary>The highlight behind the next reward's marker on the streak bar (<see cref="UiConfig.StreakColor"/>).</summary>
-        Streak = 5,
-
         /// <summary>The ring around the selected joker's button in a level (<see cref="UiConfig.JokerSelectedColor"/>).</summary>
         JokerSelected = 6,
 
@@ -39,18 +39,6 @@ namespace GateRush.UI
 
         /// <summary>The theme's ink: dark text and badges (<see cref="GateRush.Runtime.Theme.Ink"/>).</summary>
         Ink = 10,
-
-        /// <summary>The theme's floor (<see cref="GateRush.Runtime.Theme.Floor"/>).</summary>
-        Floor = 11,
-
-        /// <summary>The theme's cell (<see cref="GateRush.Runtime.Theme.Cell"/>).</summary>
-        Cell = 12,
-
-        /// <summary>The theme's body (<see cref="GateRush.Runtime.Theme.Body"/>).</summary>
-        Body = 13,
-
-        /// <summary>The theme's rim line (<see cref="GateRush.Runtime.Theme.Rim"/>).</summary>
-        Rim = 14,
 
         /// <summary>The theme's high, the top of its gradients: the ring of a streak marker still ahead (<see cref="GateRush.Runtime.Theme.High"/>).</summary>
         High = 15

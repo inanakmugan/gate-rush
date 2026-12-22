@@ -60,7 +60,10 @@ namespace GateRush.UI
         /// Applies <paramref name="theme"/> and <paramref name="config"/> to
         /// every <see cref="UiTint"/> and <see cref="UiThemeSprite"/> under
         /// <paramref name="root"/>, inactive ones included, so a popup that
-        /// opens later already wears its screen's theme.
+        /// opens later already wears its screen's theme. A disabled
+        /// <see cref="UiThemeSprite"/> is skipped: Button Close, a variant of
+        /// Button Round, turns off the theme face it inherits so its red face
+        /// stays.
         /// </summary>
         public static void Apply(Component root, UiConfig config, Theme theme)
         {
@@ -68,7 +71,10 @@ namespace GateRush.UI
             var sprites = root.GetComponentsInChildren<UiThemeSprite>(true);
             for (var i = 0; i < sprites.Length; i++)
             {
-                sprites[i].Apply(theme);
+                if (sprites[i].enabled)
+                {
+                    sprites[i].Apply(theme);
+                }
             }
         }
     }

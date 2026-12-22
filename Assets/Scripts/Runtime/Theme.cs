@@ -71,6 +71,9 @@ namespace GateRush.Runtime
         [Tooltip("The tab bar's band in this theme's colours, drawn by Build UI Art.")]
         [SerializeField] private Sprite tabBand;
 
+        [Tooltip("A level's button in the Levels grid in this theme's colours: the square button's shape at the Level Button's size, sliced side to side, drawn by Build UI Art.")]
+        [SerializeField] private Sprite levelButton;
+
         /// <summary>The campaign level this theme starts at.</summary>
         public int StartLevel => startLevel;
 
@@ -119,6 +122,9 @@ namespace GateRush.Runtime
         /// <summary>The tab bar's band.</summary>
         public Sprite TabBand => tabBand;
 
+        /// <summary>A level's button in the Levels grid, sliced side to side.</summary>
+        public Sprite LevelButton => levelButton;
+
         /// <summary>
         /// True for a surface baked once per height it is drawn at, whose
         /// gradient runs over the whole face at each: the card and the
@@ -150,6 +156,8 @@ namespace GateRush.Runtime
                     return tabBand;
                 case ThemeSurface.Tray:
                     return tray;
+                case ThemeSurface.LevelButton:
+                    return levelButton;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(surface), surface, "Not a themed surface.");
             }
@@ -271,7 +279,10 @@ namespace GateRush.Runtime
         /// <summary>The tab bar's band: a rim line over body to deep.</summary>
         TabBand = 4,
 
-        /// <summary>The tray: the board's, and the Ranks list's, 9-sliced with its shadow margin.</summary>
-        Tray = 5
+        /// <summary>The tray: the board's, the Ranks list's and every popup's body, 9-sliced with its shadow margin.</summary>
+        Tray = 5,
+
+        /// <summary>A level's button in the Levels grid: the square button's shape at the Level Button's size.</summary>
+        LevelButton = 6
     }
 }

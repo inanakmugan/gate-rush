@@ -27,6 +27,17 @@ namespace GateRush.Tests
     /// </remarks>
     public class HandMadePrefabSettingsTests
     {
+        // Half a canvas unit: the drawn bounds are whole pixels of the sprite.
+        private const float CrossTolerance = 0.5f;
+
+        // The disabled main button (Module 50's last corrections).
+        private const string DisabledTopHex = "#C9CEE3";
+        private const string DisabledFootHex = "#AEB5D1";
+        private const string DisabledLipHex = "#8A92B5";
+
+        // One step of an 8-bit channel.
+        private const float ChannelTolerance = 1f / 255f;
+
         private GameObject buttonRound;
         private GameObject buttonPrimary;
         private GameObject buttonSecondary;
@@ -65,6 +76,25 @@ namespace GateRush.Tests
             Assert.AreEqual(Image.Type.Sliced, image.type);
             Assert.AreEqual(1f, image.pixelsPerUnitMultiplier, "drawn at its own scale");
             Assert.AreEqual(Color.white, image.color, "the sprite keeps its own colours");
+        }
+
+        [Test]
+        public void ButtonPrimary_Disabled_IsTheGreyMainButtonInTheSameBakedShapeWithAWhiteLabel()
+        {
+            var button = Rect(buttonPrimary, HandMadePrefabSettings.ButtonPrimaryRootPath).GetComponent<Button>();
+            var label = Rect(buttonPrimary, HandMadePrefabSettings.ButtonPrimaryLabelPath).GetComponent<TMPro.TMP_Text>();
+            var height = Mathf.RoundToInt(HandMadePrefabSettings.ButtonHeight);
+
+            var disabled = button.spriteState.disabledSprite;
+
+            Assert.AreEqual(Selectable.Transition.SpriteSwap, button.transition, "the disabled look is a sprite");
+            Assert.AreEqual(themes.DisabledMainButtonOf(height), disabled, "the Theme Config's disabled main button for its height");
+            Assert.AreEqual(themes.MainButtonOf(height).border, disabled.border, "the same baked shape as the green face");
+            Assert.AreEqual(themes.MainButtonOf(height).rect.size, disabled.rect.size, "the same baked shape as the green face");
+            Assert.AreEqual(Color.white, label.color, "its label stays white");
+            AssertColourNear(DisabledTopHex, themes.DisabledTop);
+            AssertColourNear(DisabledFootHex, themes.DisabledFoot);
+            AssertColourNear(DisabledLipHex, themes.DisabledLip);
         }
 
         [Test]
@@ -114,6 +144,82 @@ namespace GateRush.Tests
             var label = Rect(prefab, labelPath);
 
             Assert.AreEqual(new Vector2(0f, raise), label.anchoredPosition);
+        }
+
+        // ----- Module 50, pass 3: the level button and the red close ------------
+
+        [Test]
+        public void LevelButton_Face_IsTheThemesLevelButtonAtItsSideSwappedByTheTheme()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.LevelButtonPath);
+            var rect = Rect(prefab, HandMadePrefabSettings.LevelButtonRootPath);
+            var image = rect.GetComponent<Image>();
+            var themeSprite = rect.GetComponent<UiThemeSprite>();
+
+            var side = HandMadePrefabSettings.LevelButtonSize;
+
+            Assert.AreEqual(new Vector2(side, side), rect.sizeDelta);
+            Assert.AreEqual(themes.Themes[0].SurfaceOf(ThemeSurface.LevelButton), image.sprite);
+            Assert.AreEqual(Color.white, image.color, "the sprite keeps its own colours");
+            Assert.IsNotNull(themeSprite, "each screen's theme swaps it");
+            Assert.IsTrue(themeSprite.enabled);
+            Assert.AreEqual(Selectable.Transition.None, rect.GetComponent<Button>().transition, "its looks are children");
+        }
+
+        [Test]
+        public void LevelButton_Looks_AreTheGreenFaceAndTheDeepLockedLookUnderAWhiteNumber()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.LevelButtonPath);
+            var completed = Rect(prefab, HandMadePrefabSettings.LevelButtonCompletedPath);
+            var locked = Rect(prefab, HandMadePrefabSettings.LevelButtonLockedPath);
+            var number = Rect(prefab, HandMadePrefabSettings.LevelButtonNumberPath);
+
+            var lockedTint = locked.GetComponent<UiTint>();
+
+            Assert.AreEqual(themes.LevelButtonPlayed, completed.GetComponent<Image>().sprite, "played: the green face");
+            Assert.AreEqual(themes.RoundedShape, locked.GetComponent<Image>().sprite, "locked: the flat shape, no lip");
+            Assert.IsNotNull(lockedTint);
+            Assert.AreEqual(UiColorRole.Deep, lockedTint.Role, "locked: the theme's deep");
+            Assert.IsFalse(locked.gameObject.activeSelf, "saved hidden: the game never locks a level");
+            Assert.That(number.GetSiblingIndex(), Is.GreaterThan(completed.GetSiblingIndex()).And.GreaterThan(locked.GetSiblingIndex()));
+            Assert.AreEqual(Color.white, number.GetComponent<TMPro.TMP_Text>().color, "the numbers are white");
+        }
+
+        [Test]
+        public void ButtonClose_Face_IsTheRedSquareInEveryTheme()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.ButtonClosePath);
+            var rect = Rect(prefab, HandMadePrefabSettings.ButtonCloseRootPath);
+            var themeSprite = rect.GetComponent<UiThemeSprite>();
+
+            var image = rect.GetComponent<Image>();
+
+            Assert.AreEqual(themes.CloseButton, image.sprite);
+            Assert.AreEqual(HandMadePrefabSettings.ButtonCloseSize, rect.sizeDelta);
+            Assert.IsTrue(themeSprite == null || !themeSprite.enabled, "no theme swaps the red face");
+        }
+
+        private static void AssertColourNear(string hex, Color actual)
+        {
+            Assert.IsTrue(ColorUtility.TryParseHtmlString(hex, out var expected), hex);
+            Assert.AreEqual(expected.r, actual.r, ChannelTolerance, $"{hex}: red");
+            Assert.AreEqual(expected.g, actual.g, ChannelTolerance, $"{hex}: green");
+            Assert.AreEqual(expected.b, actual.b, ChannelTolerance, $"{hex}: blue");
+        }
+
+        [Test]
+        public void ButtonClose_Cross_DrawnShapeIsHalfTheFaceAboveTheLip()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.ButtonClosePath);
+            var icon = Rect(prefab, HandMadePrefabSettings.ButtonCloseIconPath);
+            var sprite = icon.GetComponent<Image>().sprite;
+
+            var faceHeight = UiArtRecipe.CloseButtonHeightPixels - UiArtRecipe.CloseButtonLipPixels;
+            var box = (icon.anchorMax.y - icon.anchorMin.y) * UiArtRecipe.CloseButtonHeightPixels;
+            var drawn = box * GlyphBounds.Fraction(sprite);
+
+            Assert.That(icon.GetComponent<Image>().preserveAspect, Is.True, "the cross keeps its shape in its box");
+            Assert.AreEqual(HandMadePrefabSettings.CrossShare * faceHeight, drawn, CrossTolerance, "the drawn cross, not its sprite's box, is half the face");
         }
 
         // ----- Module 47, pass 3: every hand-made button answers a press -----

@@ -156,6 +156,7 @@ namespace GateRush.UI.Editor
                 }
 
                 report.Add(Write(paths.TabBands[i], UiArtPainter.PaintTabBand(theme.Rim, theme.Body, theme.Deep)));
+                report.Add(Write(paths.LevelButtons[i], UiArtPainter.PaintLevelButton(colors, UiPrefabBuilder.LevelButtonHeight)));
                 var sky = SkyPainter.BlendTowards(PaintSky(AssetDatabase.GetAssetPath(theme.Painting)), theme.Body, UiArtRecipe.SkyBodyBlends[i]);
                 report.Add(UiArtImport.Write(paths.Skies[i], sky, UiArtRecipe.ShapePixelsPerUnit, SkyMaxSize));
 
@@ -166,6 +167,7 @@ namespace GateRush.UI.Editor
                 isChanged |= AssignSized(SerializedWrites.Find(element, "cards"), paths.CardHeights, CardPad, paths.Cards[i]);
                 isChanged |= AssignSized(SerializedWrites.Find(element, "secondaryButtons"), paths.SecondaryButtonHeights, 0, paths.SecondaryButtons[i]);
                 isChanged |= Assign(element, "tabBand", paths.TabBands[i]);
+                isChanged |= Assign(element, "levelButton", paths.LevelButtons[i]);
                 isChanged |= Assign(element, "sky", paths.Skies[i]);
             }
 
@@ -179,28 +181,52 @@ namespace GateRush.UI.Editor
                 config.GreenFoot, config.GreenLip, Color.clear);
             var plainGreen = new SurfaceColors(config.GreenTop, config.GreenTop, config.GreenFoot, config.GreenLip, Color.clear);
             var gold = new SurfaceColors(config.GoldTop, config.GoldTop, config.GoldFoot, config.GoldLip, Color.clear);
+            var red = new SurfaceColors(config.RedTop, config.RedTop, config.RedFoot, config.RedLip, Color.clear);
+            var disabled = new SurfaceColors(config.DisabledTop, config.DisabledTop, config.DisabledFoot, config.DisabledLip, Color.clear);
             report.Add(Write(paths.RoundedShape, UiArtPainter.PaintRoundedShape()));
             report.Add(Write(paths.CircleShape, UiArtPainter.PaintCircleShape()));
             for (var h = 0; h < paths.MainButtonHeights.Count; h++)
             {
                 report.Add(Write(paths.MainButtons[h], UiArtPainter.PaintMainButton(green, paths.MainButtonHeights[h])));
+                report.Add(Write(paths.DisabledMainButtons[h], UiArtPainter.PaintMainButton(disabled, paths.MainButtonHeights[h])));
             }
 
             report.Add(Write(paths.GoldTag, UiArtPainter.PaintTag(gold, UiPrefabBuilder.GoldTagHeight)));
-            report.Add(Write(paths.GoldFill, UiArtPainter.PaintGoldFill(config.GoldTop, config.GoldFoot, UiPrefabBuilder.GoldFillHeight)));
+            report.Add(Write(paths.GoldFill, UiArtPainter.PaintCapsule(config.GoldTop, config.GoldFoot, UiPrefabBuilder.GoldFillHeight)));
             report.Add(Write(paths.LightPanel, UiArtPainter.PaintLightPanel(config.PanelTop, config.PanelFoot)));
             report.Add(Write(paths.HighlightRow, UiArtPainter.PaintHighlightRow(config.HighlightTop, config.HighlightFoot, UiPrefabBuilder.HighlightRowHeight)));
             report.Add(Write(paths.PlusDisc, UiArtPainter.PaintPlusDisc(plainGreen)));
             report.Add(Write(paths.CogGlyph, UiArtPainter.PaintCogGlyph()));
+            report.Add(Write(paths.RedButton, UiArtPainter.PaintMainButton(red, UiPrefabBuilder.RedButtonHeight)));
+            report.Add(Write(paths.CloseButton, UiArtPainter.PaintCloseButton(red)));
+            report.Add(Write(paths.SwitchOnTrack, UiArtPainter.PaintCapsule(config.SwitchOnTop, config.SwitchOnFoot, UiArtRecipe.SwitchTrackHeightPixels)));
+            report.Add(Write(paths.SwitchOffTrack, UiArtPainter.PaintCapsule(config.SwitchOff, config.SwitchOff, UiArtRecipe.SwitchTrackHeightPixels)));
+            report.Add(Write(paths.ChevronGlyph, UiArtPainter.PaintChevronGlyph()));
+            report.Add(Write(paths.SpeakerGlyph, UiArtPainter.PaintSpeakerGlyph()));
+            report.Add(Write(paths.PhoneGlyph, UiArtPainter.PaintPhoneGlyph()));
+            report.Add(Write(paths.ShieldGlyph, UiArtPainter.PaintShieldGlyph()));
+            report.Add(Write(paths.RaysGlyph, UiArtPainter.PaintRaysGlyph(UiArtRecipe.RaysColour)));
+            report.Add(Write(paths.LevelButtonPlayed, UiArtPainter.PaintLevelButton(green, UiPrefabBuilder.LevelButtonHeight)));
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "roundedShape"), LoadSprite(paths.RoundedShape));
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "circleShape"), LoadSprite(paths.CircleShape));
             isChanged |= AssignSized(SerializedWrites.Find(serialized, "mainButtons"), paths.MainButtonHeights, 0, paths.MainButtons);
+            isChanged |= AssignSized(SerializedWrites.Find(serialized, "disabledMainButtons"), paths.MainButtonHeights, 0, paths.DisabledMainButtons);
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "goldTag"), LoadSprite(paths.GoldTag));
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "goldFill"), LoadSprite(paths.GoldFill));
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "lightPanel"), LoadSprite(paths.LightPanel));
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "highlightRow"), LoadSprite(paths.HighlightRow));
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "plusDisc"), LoadSprite(paths.PlusDisc));
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "cogGlyph"), LoadSprite(paths.CogGlyph));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "redButton"), LoadSprite(paths.RedButton));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "closeButton"), LoadSprite(paths.CloseButton));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "switchOnTrack"), LoadSprite(paths.SwitchOnTrack));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "switchOffTrack"), LoadSprite(paths.SwitchOffTrack));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "chevronGlyph"), LoadSprite(paths.ChevronGlyph));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "speakerGlyph"), LoadSprite(paths.SpeakerGlyph));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "phoneGlyph"), LoadSprite(paths.PhoneGlyph));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "shieldGlyph"), LoadSprite(paths.ShieldGlyph));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "raysGlyph"), LoadSprite(paths.RaysGlyph));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "levelButtonPlayed"), LoadSprite(paths.LevelButtonPlayed));
 
             report.IsConfigChanged = SerializedWrites.SaveIfChanged(serialized, isChanged);
             return report;
@@ -306,6 +332,7 @@ namespace GateRush.UI.Editor
                 var cards = new IReadOnlyList<string>[ThemeNames.Count];
                 var secondaries = new IReadOnlyList<string>[ThemeNames.Count];
                 var bands = new string[ThemeNames.Count];
+                var levelButtons = new string[ThemeNames.Count];
                 var skies = new string[ThemeNames.Count];
                 for (var i = 0; i < ThemeNames.Count; i++)
                 {
@@ -315,6 +342,7 @@ namespace GateRush.UI.Editor
                     cards[i] = PerHeight($"{folders.Shapes}/card_{ThemeNames[i]}", CardHeights);
                     secondaries[i] = PerHeight($"{folders.Shapes}/secondary_button_{ThemeNames[i]}", SecondaryButtonHeights);
                     bands[i] = $"{folders.Shapes}/tab_band_{ThemeNames[i]}.png";
+                    levelButtons[i] = $"{folders.Shapes}/level_button_{ThemeNames[i]}.png";
                     skies[i] = $"{folders.Skies}/sky_{ThemeNames[i]}.png";
                 }
 
@@ -324,16 +352,28 @@ namespace GateRush.UI.Editor
                 Cards = cards;
                 SecondaryButtons = secondaries;
                 TabBands = bands;
+                LevelButtons = levelButtons;
                 Skies = skies;
                 RoundedShape = $"{folders.Shapes}/rounded.png";
                 CircleShape = $"{folders.Shapes}/circle.png";
                 MainButtons = PerHeight($"{folders.Shapes}/main_button", MainButtonHeights);
+                DisabledMainButtons = PerHeight($"{folders.Shapes}/main_button_disabled", MainButtonHeights);
                 GoldTag = $"{folders.Shapes}/gold_tag.png";
                 GoldFill = $"{folders.Shapes}/gold_fill.png";
                 LightPanel = $"{folders.Shapes}/light_panel.png";
                 HighlightRow = $"{folders.Shapes}/highlight_row.png";
                 PlusDisc = $"{folders.Shapes}/plus_disc.png";
                 CogGlyph = $"{folders.Shapes}/cog_glyph.png";
+                RedButton = $"{folders.Shapes}/red_button_{UiPrefabBuilder.RedButtonHeight}.png";
+                CloseButton = $"{folders.Shapes}/close_button.png";
+                SwitchOnTrack = $"{folders.Shapes}/switch_on.png";
+                SwitchOffTrack = $"{folders.Shapes}/switch_off.png";
+                ChevronGlyph = $"{folders.Shapes}/chevron_glyph.png";
+                SpeakerGlyph = $"{folders.Shapes}/speaker_glyph.png";
+                PhoneGlyph = $"{folders.Shapes}/phone_glyph.png";
+                ShieldGlyph = $"{folders.Shapes}/shield_glyph.png";
+                RaysGlyph = $"{folders.Shapes}/rays_glyph.png";
+                LevelButtonPlayed = $"{folders.Shapes}/level_button_played.png";
 
                 var all = new List<string>();
                 all.AddRange(trays);
@@ -350,16 +390,28 @@ namespace GateRush.UI.Editor
                 }
 
                 all.AddRange(bands);
+                all.AddRange(levelButtons);
                 all.AddRange(skies);
                 all.Add(RoundedShape);
                 all.Add(CircleShape);
                 all.AddRange(MainButtons);
+                all.AddRange(DisabledMainButtons);
                 all.Add(GoldTag);
                 all.Add(GoldFill);
                 all.Add(LightPanel);
                 all.Add(HighlightRow);
                 all.Add(PlusDisc);
                 all.Add(CogGlyph);
+                all.Add(RedButton);
+                all.Add(CloseButton);
+                all.Add(SwitchOnTrack);
+                all.Add(SwitchOffTrack);
+                all.Add(ChevronGlyph);
+                all.Add(SpeakerGlyph);
+                all.Add(PhoneGlyph);
+                all.Add(ShieldGlyph);
+                all.Add(RaysGlyph);
+                all.Add(LevelButtonPlayed);
                 All = all;
             }
 
@@ -384,6 +436,9 @@ namespace GateRush.UI.Editor
             /// <summary>The green main buttons, by height in the order of <see cref="MainButtonHeights"/>.</summary>
             public IReadOnlyList<string> MainButtons { get; }
 
+            /// <summary>The main buttons' disabled look, grey in the same shape, by height as <see cref="MainButtons"/>.</summary>
+            public IReadOnlyList<string> DisabledMainButtons { get; }
+
             /// <summary>The gold tag.</summary>
             public string GoldTag { get; }
 
@@ -401,6 +456,39 @@ namespace GateRush.UI.Editor
 
             /// <summary>The white cog glyph.</summary>
             public string CogGlyph { get; }
+
+            /// <summary>The red destructive button at <see cref="UiPrefabBuilder.RedButtonHeight"/>.</summary>
+            public string RedButton { get; }
+
+            /// <summary>The red square close button.</summary>
+            public string CloseButton { get; }
+
+            /// <summary>A switch's track while it is on.</summary>
+            public string SwitchOnTrack { get; }
+
+            /// <summary>A switch's track while it is off.</summary>
+            public string SwitchOffTrack { get; }
+
+            /// <summary>The white chevron glyph.</summary>
+            public string ChevronGlyph { get; }
+
+            /// <summary>The Settings tiles' white glyphs: the speaker, the phone and the shield.</summary>
+            public string SpeakerGlyph { get; }
+
+            /// <inheritdoc cref="SpeakerGlyph"/>
+            public string PhoneGlyph { get; }
+
+            /// <inheritdoc cref="SpeakerGlyph"/>
+            public string ShieldGlyph { get; }
+
+            /// <summary>The gold rays.</summary>
+            public string RaysGlyph { get; }
+
+            /// <summary>A played level's green button.</summary>
+            public string LevelButtonPlayed { get; }
+
+            /// <summary>The level buttons, by theme.</summary>
+            public IReadOnlyList<string> LevelButtons { get; }
 
             // One file per height: the stem, then the face's and the lip's height.
             private static IReadOnlyList<string> PerHeight(string stem, IReadOnlyList<int> heights) =>

@@ -71,6 +71,12 @@ namespace GateRush.Tests
         // How far inside the cog's tip radius its teeth and gaps are read.
         private const double CogProbeInset = 4.0;
 
+        // The rays read near the middle, far enough out that a whole pixel
+        // lies inside one ray, and within the rounding of a pixel's position
+        // and its alpha byte.
+        private const double RaysNearPixels = 12.0;
+        private const double RaysAlphaTolerance = 0.02;
+
         [Test]
         public void PaintTray_SameColours_PaintsTheSameBytes()
         {
@@ -316,10 +322,10 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void PaintGoldFill_Height_RunsFromTopToFootWithNoLipAndNoOutline()
+        public void PaintCapsule_Height_RunsFromTopToFootWithNoLipAndNoOutline()
         {
             var height = UiPrefabBuilder.GoldFillHeight;
-            var fill = UiArtPainter.PaintGoldFill(High, Body, height);
+            var fill = UiArtPainter.PaintCapsule(High, Body, height);
             var x = fill.Width / 2;
 
             var column = Enumerable.Range(0, height).Select(y => Pixel(fill, x, y)).ToList();
@@ -344,6 +350,106 @@ namespace GateRush.Tests
             Assert.AreEqual(Clear, Pixel(cog, centre, centre).a, "the hole");
             Assert.AreEqual(Opaque, Pixel(cog, centre, centre + insideTip).a, "a tooth straight up");
             Assert.AreEqual(Clear, Pixel(cog, betweenTeethX, betweenTeethY).a, "a gap between two teeth");
+        }
+
+        [Test]
+        public void PaintSpeakerGlyph_Shape_IsAWhiteSpeakerWithTwoSeparateWaves()
+        {
+            var speaker = UiArtPainter.PaintSpeakerGlyph();
+            const int size = UiArtRecipe.SettingsGlyphPixels;
+            var middle = size / 2;
+            var box = (int)((UiArtRecipe.SpeakerBoxLeft + UiArtRecipe.SpeakerBoxRight) / 2.0 * size);
+            var innerWave = (int)((UiArtRecipe.SpeakerWaveCentreX + UiArtRecipe.SpeakerInnerWaveRadius) * size);
+            var outerWave = (int)((UiArtRecipe.SpeakerWaveCentreX + UiArtRecipe.SpeakerOuterWaveRadius) * size);
+            var betweenWaves = (innerWave + outerWave) / 2;
+
+            AssertWhiteGlyph(speaker, size);
+            Assert.AreEqual(Opaque, Pixel(speaker, box, middle).a, "the speaker's box");
+            Assert.AreEqual(Opaque, Pixel(speaker, innerWave, middle).a, "the inner wave");
+            Assert.AreEqual(Opaque, Pixel(speaker, outerWave, middle).a, "the outer wave");
+            Assert.AreEqual(Clear, Pixel(speaker, betweenWaves, middle).a, "a gap between the waves");
+        }
+
+        [Test]
+        public void PaintPhoneGlyph_Shape_IsAWhitePhoneOutlineWithVibrationMarksAtItsSides()
+        {
+            var phone = UiArtPainter.PaintPhoneGlyph();
+            const int size = UiArtRecipe.SettingsGlyphPixels;
+            var middle = size / 2;
+            var wall = (int)(middle + (UiArtRecipe.PhoneHalfWidth - UiArtRecipe.PhoneWall / 2.0) * size);
+            var innerMark = (int)(middle + UiArtRecipe.PhoneInnerMarkOffset * size);
+            var outerMark = (int)(middle + UiArtRecipe.PhoneOuterMarkOffset * size);
+            var betweenMarks = (innerMark + outerMark) / 2;
+            var leftMark = size - 1 - innerMark;
+
+            AssertWhiteGlyph(phone, size);
+            Assert.AreEqual(Opaque, Pixel(phone, wall, middle).a, "the phone's wall");
+            Assert.AreEqual(Clear, Pixel(phone, middle, middle).a, "its screen is clear");
+            Assert.AreEqual(Opaque, Pixel(phone, innerMark, middle).a, "the inner mark at the right");
+            Assert.AreEqual(Opaque, Pixel(phone, outerMark, middle).a, "the outer mark at the right");
+            Assert.AreEqual(Opaque, Pixel(phone, leftMark, middle).a, "the inner mark at the left");
+            Assert.AreEqual(Clear, Pixel(phone, betweenMarks, middle).a, "a gap between the marks");
+        }
+
+        [Test]
+        public void PaintShieldGlyph_Shape_IsAWhiteShieldWideAtTheTopAndPointedAtTheFoot()
+        {
+            var shield = UiArtPainter.PaintShieldGlyph();
+            const int size = UiArtRecipe.SettingsGlyphPixels;
+            var middle = size / 2;
+            var shoulder = (int)(UiArtRecipe.ShieldShoulder * size);
+            var nearTip = (int)(UiArtRecipe.ShieldTip * size) + 2;
+            var insideSide = (int)(middle + (UiArtRecipe.ShieldHalfWidth * size) - 2);
+
+            AssertWhiteGlyph(shield, size);
+            Assert.AreEqual(Opaque, Pixel(shield, middle, shoulder).a, "its middle");
+            Assert.AreEqual(Opaque, Pixel(shield, insideSide, shoulder).a, "full width at the shoulder");
+            Assert.AreEqual(Clear, Pixel(shield, insideSide, nearTip).a, "narrow by its foot");
+            Assert.AreEqual(Opaque, Pixel(shield, middle, nearTip).a, "down to its point");
+        }
+
+        /// <summary>A Settings glyph: square at the recipe's size, white throughout, clear at its corners.</summary>
+        private static void AssertWhiteGlyph(ArtImage glyph, int size)
+        {
+            Assert.AreEqual(size, glyph.Width);
+            Assert.AreEqual(size, glyph.Height);
+            Assert.That(glyph.Pixels.All(pixel => pixel.r == Opaque && pixel.g == Opaque && pixel.b == Opaque), Is.True, "white throughout");
+            Assert.AreEqual(Clear, Pixel(glyph, 0, 0).a, "clear at its corner");
+            Assert.AreEqual(Clear, Pixel(glyph, size - 1, size - 1).a, "clear at its opposite corner");
+        }
+
+        [Test]
+        public void PaintRaysGlyph_Rays_FadeInAStraightLineFromTheRecipesAlphaToNothingAtTheEdge()
+        {
+            var rays = UiArtPainter.PaintRaysGlyph(UiArtRecipe.RaysColour);
+            var centre = UiArtRecipe.RaysPixels / 2.0;
+            var turn = 2.0 * System.Math.PI / UiArtRecipe.RaysCount;
+            var inRay = -System.Math.PI + UiArtRecipe.RaysWidthShare / 2.0 * turn;
+            var inGap = -System.Math.PI + (UiArtRecipe.RaysWidthShare + 1.0) / 2.0 * turn;
+
+            var near = AlphaAt(rays, centre, inRay, RaysNearPixels);
+            var half = AlphaAt(rays, centre, inRay, centre / 2.0);
+            var gap = AlphaAt(rays, centre, inGap, centre / 2.0);
+
+            Assert.AreEqual(UiArtRecipe.RaysAlpha * (1.0 - RaysNearPixels / centre), near, RaysAlphaTolerance, "the recipe's alpha at the middle");
+            Assert.AreEqual(UiArtRecipe.RaysAlpha / 2.0, half, RaysAlphaTolerance, "half of it halfway out: a straight line");
+            Assert.AreEqual(0.0, gap, RaysAlphaTolerance, "clear between two rays");
+            Assert.AreEqual(Clear, Pixel(rays, 0, 0).a, "nothing at the edge");
+            Assert.That(
+                rays.Pixels.All(pixel => pixel.r == UiArtRecipe.RaysColour.r && pixel.g == UiArtRecipe.RaysColour.g && pixel.b == UiArtRecipe.RaysColour.b),
+                Is.True, "in the design's gold throughout");
+        }
+
+        /// <summary>
+        /// The alpha of the pixel <paramref name="distance"/> from
+        /// <paramref name="image"/>'s centre at <paramref name="angle"/>, as
+        /// atan2 measures it, from 0 to 1.
+        /// </summary>
+        private static double AlphaAt(ArtImage image, double centre, double angle, double distance)
+        {
+            var x = (int)(centre + distance * System.Math.Cos(angle));
+            var y = (int)(centre + distance * System.Math.Sin(angle));
+            return Pixel(image, x, y).a / 255.0;
         }
 
         /// <summary>

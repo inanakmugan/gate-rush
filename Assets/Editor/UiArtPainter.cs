@@ -109,7 +109,8 @@ namespace GateRush.Editor
     /// unsliced, with the gradient over the whole face.</para>
     /// <para><b>Determinism.</b> Only double-precision arithmetic,
     /// <c>Math.Sqrt</c>, <c>Min</c>, <c>Max</c> and <c>Floor</c>, and for the
-    /// cog's tooth directions <c>Math.Sin</c> and <c>Cos</c>, each value
+    /// cog's tooth directions <c>Math.Sin</c> and <c>Cos</c> and for the
+    /// rays' angle <c>Math.Atan2</c>, each value
     /// rounded to a byte with an explicit midpoint rule: the same colours
     /// always paint the same bytes.</para>
     /// </remarks>
@@ -151,12 +152,213 @@ namespace GateRush.Editor
             PaintBaked(0, UiArtRecipe.TagCornerPixels, UiArtRecipe.TagLipPixels, UiArtRecipe.TagRimPixels, 0.0, colors, height);
 
         /// <summary>
-        /// The streak track's fill baked at <paramref name="height"/>: round
-        /// ends, from <paramref name="top"/> to <paramref name="foot"/> over
-        /// its whole height, with no lip, no rim and no outline.
+        /// A capsule baked at <paramref name="height"/>: round ends, from
+        /// <paramref name="top"/> to <paramref name="foot"/> over its whole
+        /// height, with no lip, no rim and no outline. The streak track's gold
+        /// fill and a switch's two tracks.
         /// </summary>
-        public static ArtImage PaintGoldFill(Color top, Color foot, int height) =>
+        public static ArtImage PaintCapsule(Color top, Color foot, int height) =>
             PaintBaked(0, height / 2, 0, 0, 0.0, new SurfaceColors(top, top, foot, foot, foot), height);
+
+        /// <summary>
+        /// A level's button in the Levels grid in <paramref name="colors"/>,
+        /// baked at <paramref name="height"/>: the square icon button's corner,
+        /// lip and rim, with no shadow margin and no outline, sliced side to
+        /// side.
+        /// </summary>
+        public static ArtImage PaintLevelButton(SurfaceColors colors, int height) =>
+            PaintBaked(
+                0, UiArtRecipe.IconButtonCornerPixels, UiArtRecipe.IconButtonLipPixels, UiArtRecipe.ButtonRimPixels, 0.0, colors, height);
+
+        /// <summary>
+        /// The white chevron of the Privacy row, unsliced: two strokes of
+        /// <see cref="UiArtRecipe.ChevronStrokeShare"/> meeting at a point on
+        /// the right, with round ends; white where it is clear.
+        /// </summary>
+        public static ArtImage PaintChevronGlyph()
+        {
+            const int size = UiArtRecipe.ChevronGlyphPixels;
+            var half = UiArtRecipe.ChevronStrokeShare * size / 2.0;
+            var left = UiArtRecipe.ChevronArmLeft * size;
+            var bottom = UiArtRecipe.ChevronArmBottom * size;
+            var tipX = UiArtRecipe.ChevronTipRight * size;
+            var tipY = size / 2.0;
+            var top = size - bottom;
+            return PaintWhiteSampled(size, size, (x, y) =>
+                Math.Min(SegmentDistance(x, y, left, bottom, tipX, tipY), SegmentDistance(x, y, left, top, tipX, tipY)) <= half);
+        }
+
+        /// <summary>
+        /// The Sound tile's white glyph, unsliced: a speaker facing right, its
+        /// box and widening cone, with two round waves in front of it; white
+        /// where it is clear.
+        /// </summary>
+        public static ArtImage PaintSpeakerGlyph()
+        {
+            const int size = UiArtRecipe.SettingsGlyphPixels;
+            var middle = size / 2.0;
+            var boxLeft = UiArtRecipe.SpeakerBoxLeft * size;
+            var boxRight = UiArtRecipe.SpeakerBoxRight * size;
+            var boxHalf = UiArtRecipe.SpeakerBoxHalfHeight * size;
+            var coneRight = UiArtRecipe.SpeakerConeRight * size;
+            var coneHalf = UiArtRecipe.SpeakerConeHalfHeight * size;
+            var waveX = UiArtRecipe.SpeakerWaveCentreX * size;
+            var stroke = UiArtRecipe.SpeakerWaveHalfStroke * size;
+            var reach = UiArtRecipe.SpeakerWaveHalfAngleDegrees * Math.PI / 180.0;
+            var radii = new[] { UiArtRecipe.SpeakerInnerWaveRadius * size, UiArtRecipe.SpeakerOuterWaveRadius * size };
+            return PaintWhiteSampled(size, size, (x, y) =>
+            {
+                var dy = Math.Abs(y - middle);
+                if (x >= boxLeft && x <= boxRight && dy <= boxHalf)
+                {
+                    return true;
+                }
+
+                if (x >= boxRight && x <= coneRight && dy <= boxHalf + (coneHalf - boxHalf) * (x - boxRight) / (coneRight - boxRight))
+                {
+                    return true;
+                }
+
+                // A wave is an arc of its radius, as thick as its stroke, with round ends.
+                var angle = Math.Atan2(y - middle, x - waveX);
+                foreach (var radius in radii)
+                {
+                    var end = Math.Min(reach, Math.Abs(angle));
+                    var endX = waveX + radius * Math.Cos(end);
+                    var endY = middle + Math.Sign(angle) * radius * Math.Sin(end);
+                    var onArc = Math.Abs(angle) <= reach
+                        ? Math.Abs(Length(x - waveX, y - middle) - radius)
+                        : Length(x - endX, y - endY);
+                    if (onArc <= stroke)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            });
+        }
+
+        /// <summary>
+        /// The Haptics tile's white glyph, unsliced: a phone's rounded outline
+        /// round its screen, with two upright vibration marks at each side,
+        /// the outer one shorter; white where it is clear.
+        /// </summary>
+        public static ArtImage PaintPhoneGlyph()
+        {
+            const int size = UiArtRecipe.SettingsGlyphPixels;
+            var middle = size / 2.0;
+            var halfWidth = UiArtRecipe.PhoneHalfWidth * size;
+            var halfHeight = UiArtRecipe.PhoneHalfHeight * size;
+            var corner = UiArtRecipe.PhoneCorner * size;
+            var wall = UiArtRecipe.PhoneWall * size;
+            var markStroke = UiArtRecipe.PhoneMarkHalfStroke * size;
+            var marks = new[]
+            {
+                (UiArtRecipe.PhoneInnerMarkOffset * size, UiArtRecipe.PhoneInnerMarkHalfHeight * size),
+                (UiArtRecipe.PhoneOuterMarkOffset * size, UiArtRecipe.PhoneOuterMarkHalfHeight * size),
+            };
+            return PaintWhiteSampled(size, size, (x, y) =>
+            {
+                var px = x - middle;
+                var py = y - middle;
+                if (SdRoundedBox(px, py, halfWidth, halfHeight, corner) <= 0.0
+                    && SdRoundedBox(px, py, halfWidth - wall, halfHeight - wall, Math.Max(0.0, corner - wall)) > 0.0)
+                {
+                    return true;
+                }
+
+                foreach (var (offset, half) in marks)
+                {
+                    if (SegmentDistance(Math.Abs(px), py, offset, -half, offset, half) <= markStroke)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            });
+        }
+
+        /// <summary>
+        /// The Privacy tile's white glyph, unsliced: a shield, flat on top
+        /// with rounded corners, its straight sides curving in below the
+        /// shoulder to a point at its foot; white where it is clear.
+        /// </summary>
+        public static ArtImage PaintShieldGlyph()
+        {
+            const int size = UiArtRecipe.SettingsGlyphPixels;
+            var middle = size / 2.0;
+            var halfWidth = UiArtRecipe.ShieldHalfWidth * size;
+            var top = UiArtRecipe.ShieldTop * size;
+            var shoulder = UiArtRecipe.ShieldShoulder * size;
+            var tip = UiArtRecipe.ShieldTip * size;
+            var corner = UiArtRecipe.ShieldCorner * size;
+            return PaintWhiteSampled(size, size, (x, y) =>
+            {
+                if (y > top || y < tip)
+                {
+                    return false;
+                }
+
+                var dx = Math.Abs(x - middle);
+                if (y >= shoulder)
+                {
+                    // The top corners, rounded by their radius.
+                    var cornerY = top - corner;
+                    var reach = y <= cornerY ? halfWidth : halfWidth - corner + Math.Sqrt(Math.Max(0.0, corner * corner - (y - cornerY) * (y - cornerY)));
+                    return dx <= reach;
+                }
+
+                // Below the shoulder the half width falls as 1 - t squared, to a point at the tip.
+                var t = (shoulder - y) / (shoulder - tip);
+                return dx <= halfWidth * (1.0 - t * t);
+            });
+        }
+
+        /// <summary>
+        /// The rays behind a campaign win's coin, unsliced, in
+        /// <paramref name="colour"/>: <see cref="UiArtRecipe.RaysCount"/>
+        /// wedges round the middle, each <see cref="UiArtRecipe.RaysAlpha"/>
+        /// at the middle and fading in a straight line to nothing at the edge.
+        /// </summary>
+        public static ArtImage PaintRaysGlyph(Color colour)
+        {
+            const int size = UiArtRecipe.RaysPixels;
+            const int samples = UiArtRecipe.GlyphSamplesPerSide;
+            var centre = size / 2.0;
+            var pixels = new Color32[size * size];
+            for (var j = 0; j < size; j++)
+            {
+                for (var i = 0; i < size; i++)
+                {
+                    var inside = 0;
+                    for (var sj = 0; sj < samples; sj++)
+                    {
+                        for (var si = 0; si < samples; si++)
+                        {
+                            var x = i + (si + 0.5) / samples - centre;
+                            var y = j + (sj + 0.5) / samples - centre;
+
+                            // The share of a ray's turn this angle has come
+                            // through, from 0 to below 1; the ray covers its
+                            // first RaysWidthShare of it.
+                            var turn = (Math.Atan2(y, x) + Math.PI) / (2.0 * Math.PI) * UiArtRecipe.RaysCount;
+                            if (turn - Math.Floor(turn) < UiArtRecipe.RaysWidthShare)
+                            {
+                                inside++;
+                            }
+                        }
+                    }
+
+                    var fade = 1.0 - Clamp01(Length(i + 0.5 - centre, j + 0.5 - centre) / centre);
+                    var alpha = UiArtRecipe.RaysAlpha * fade * inside / (samples * samples);
+                    pixels[j * size + i] = new Color32(ToByte(colour.r), ToByte(colour.g), ToByte(colour.b), ToByte(alpha));
+                }
+            }
+
+            return new ArtImage(size, size, pixels, Vector4.zero);
+        }
 
         /// <summary>
         /// The light inner panel's shape baked at <paramref name="height"/>,
@@ -186,7 +388,6 @@ namespace GateRush.Editor
         public static ArtImage PaintCogGlyph()
         {
             const int size = UiArtRecipe.CogGlyphPixels;
-            const int samples = UiArtRecipe.CogSamplesPerSide;
             const double tip = UiArtRecipe.CogTipRadiusPixels;
             const double body = UiArtRecipe.CogBodyRadiusPixels;
             const double baseHalf = UiArtRecipe.CogToothBaseHalfWidthPixels;
@@ -204,30 +405,7 @@ namespace GateRush.Editor
                 sin[k] = Math.Sin(angle);
             }
 
-            var pixels = new Color32[size * size];
-            for (var j = 0; j < size; j++)
-            {
-                for (var i = 0; i < size; i++)
-                {
-                    var inside = 0;
-                    for (var sj = 0; sj < samples; sj++)
-                    {
-                        for (var si = 0; si < samples; si++)
-                        {
-                            var x = i + (si + 0.5) / samples - centre;
-                            var y = j + (sj + 0.5) / samples - centre;
-                            if (IsInCog(x, y))
-                            {
-                                inside++;
-                            }
-                        }
-                    }
-
-                    pixels[j * size + i] = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, ToByte((double)inside / (samples * samples)));
-                }
-            }
-
-            return new ArtImage(size, size, pixels, Vector4.zero);
+            return PaintWhiteSampled(size, size, (x, y) => IsInCog(x - centre, y - centre));
 
             bool IsInCog(double x, double y)
             {
@@ -289,17 +467,38 @@ namespace GateRush.Editor
         }
 
         /// <summary>The square icon button in <paramref name="colors"/>, unsliced, with its shadow margin.</summary>
-        public static ArtImage PaintIconButton(SurfaceColors colors)
+        public static ArtImage PaintIconButton(SurfaceColors colors) =>
+            PaintSquare(
+                UiArtRecipe.ShadowPadPixels, UiArtRecipe.IconButtonPixels, UiArtRecipe.IconButtonPixels, UiArtRecipe.IconButtonCornerPixels,
+                UiArtRecipe.IconButtonLipPixels, UiArtRecipe.ShadowAlpha, colors);
+
+        /// <summary>
+        /// The red square close button in <paramref name="colors"/>, unsliced:
+        /// 92 by 90, its lip included, corner 27, lip 8, with no shadow
+        /// margin, so its rect is the face and the lip.
+        /// </summary>
+        public static ArtImage PaintCloseButton(SurfaceColors colors) =>
+            PaintSquare(
+                0, UiArtRecipe.CloseButtonWidthPixels, UiArtRecipe.CloseButtonHeightPixels, UiArtRecipe.CloseButtonCornerPixels,
+                UiArtRecipe.CloseButtonLipPixels, 0.0, colors);
+
+        /// <summary>
+        /// A raised button drawn whole at its size, unsliced:
+        /// <paramref name="width"/> by <paramref name="height"/>, its lip
+        /// included, inside a margin of <paramref name="pad"/> on every side
+        /// that holds its shadow at <paramref name="shadowAlpha"/>, the
+        /// gradient over the face above the lip.
+        /// </summary>
+        private static ArtImage PaintSquare(int pad, int width, int height, int corner, int lip, double shadowAlpha, SurfaceColors colors)
         {
-            const int pad = UiArtRecipe.ShadowPadPixels;
-            const int side = UiArtRecipe.IconButtonPixels;
-            var size = side + 2 * pad;
-            double faceTop = size - pad;
-            double faceHeight = side - UiArtRecipe.IconButtonLipPixels;
+            var fullWidth = width + 2 * pad;
+            var fullHeight = height + 2 * pad;
+            double faceTop = fullHeight - pad;
+            double faceHeight = height - lip;
 
             return PaintRaised(
-                size, size, Vector4.zero, pad, UiArtRecipe.IconButtonCornerPixels, UiArtRecipe.IconButtonLipPixels,
-                UiArtRecipe.ButtonRimPixels, UiArtRecipe.ShadowAlpha, colors, y => Clamp01((faceTop - y) / faceHeight));
+                fullWidth, fullHeight, Vector4.zero, pad, corner, lip, UiArtRecipe.ButtonRimPixels, shadowAlpha, colors,
+                y => Clamp01((faceTop - y) / faceHeight));
         }
 
         /// <summary>The round joker button in <paramref name="colors"/>, unsliced, with its shadow margin.</summary>
@@ -468,6 +667,48 @@ namespace GateRush.Editor
             }
 
             return new ArtImage(width, height, pixels, border);
+        }
+
+        /// <summary>
+        /// A white shape, its alpha the share of each pixel's
+        /// <see cref="UiArtRecipe.GlyphSamplesPerSide"/> squared samples that
+        /// <paramref name="isInside"/> takes, at each sample's position from
+        /// the image's bottom left; white where it is clear.
+        /// </summary>
+        private static ArtImage PaintWhiteSampled(int width, int height, Func<double, double, bool> isInside)
+        {
+            const int samples = UiArtRecipe.GlyphSamplesPerSide;
+            var pixels = new Color32[width * height];
+            for (var j = 0; j < height; j++)
+            {
+                for (var i = 0; i < width; i++)
+                {
+                    var inside = 0;
+                    for (var sj = 0; sj < samples; sj++)
+                    {
+                        for (var si = 0; si < samples; si++)
+                        {
+                            if (isInside(i + (si + 0.5) / samples, j + (sj + 0.5) / samples))
+                            {
+                                inside++;
+                            }
+                        }
+                    }
+
+                    pixels[j * width + i] = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, ToByte((double)inside / (samples * samples)));
+                }
+            }
+
+            return new ArtImage(width, height, pixels, Vector4.zero);
+        }
+
+        /// <summary>The distance from (<paramref name="x"/>, <paramref name="y"/>) to the segment from (<paramref name="ax"/>, <paramref name="ay"/>) to (<paramref name="bx"/>, <paramref name="by"/>).</summary>
+        private static double SegmentDistance(double x, double y, double ax, double ay, double bx, double by)
+        {
+            var dx = bx - ax;
+            var dy = by - ay;
+            var t = Clamp01(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy));
+            return Length(x - (ax + t * dx), y - (ay + t * dy));
         }
 
         /// <summary>

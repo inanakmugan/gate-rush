@@ -11,7 +11,8 @@ namespace GateRush.Tests
     /// <summary>
     /// Covers what <see cref="ThemeDefaults"/> writes into the Runtime Config
     /// (Module 50): the link to the theme config and the floor's thin line,
-    /// 0.035 cells; and into the UI Config: the texts, ribbons and highlight
+    /// 0.035 cells, and the introduction cards' titles, glow, joker picture
+    /// and sparkles, their texts left alone; and into the UI Config: the texts, ribbons and highlight
     /// Module 50 changed, every other value left alone. Each value is
     /// compared before it is written, so a second run changes nothing.
     /// </summary>
@@ -24,6 +25,21 @@ namespace GateRush.Tests
 
         // How the Runtime Config's problems name the field.
         private const string FloorUnderlayName = "Floor Underlay";
+
+        // The introduction cards before Module 50's last corrections: a title
+        // with "!", a smaller joker picture, a fainter glow, fewer sparkles;
+        // and a card text of the owner's, which the command leaves alone.
+        private const string MechanicIntroductionsField = "mechanicIntroductions";
+        private const string MechanicKeyField = "mechanic";
+        private const string TitleField = "title";
+        private const string TextField = "text";
+        private const string NewJokerIconUnitsField = "newJokerIconUnits";
+        private const string IntroGlowAlphaField = "introGlowAlpha";
+        private const string IntroSparklesField = "introSparkles";
+        private const string OldTitle = "Gates!";
+        private const string OwnText = "A text of the owner's.";
+        private const float OldNewJokerIconUnits = 200f;
+        private const float OldGlowAlpha = 0.1f;
 
         private const string LargePackId = "gold_large";
         private const string OwnGoldHeader = "Coins";
@@ -85,6 +101,41 @@ namespace GateRush.Tests
             var problems = runtime.Problems();
 
             Assert.That(problems.Where(problem => problem.Contains(FloorUnderlayName)), Is.Empty, "the thin line is within the floor's rules");
+        }
+
+        [Test]
+        public void WriteRuntime_OldIntroCards_WritesTheTitlesGlowPictureAndSparklesAndKeepsTheTexts()
+        {
+            var expected = ScriptableObject.CreateInstance<RuntimeConfig>();
+            LevelMechanic mechanic;
+            try
+            {
+                using (var serialized = new SerializedObject(runtime))
+                {
+                    var first = serialized.FindProperty(MechanicIntroductionsField).GetArrayElementAtIndex(0);
+                    mechanic = (LevelMechanic)first.FindPropertyRelative(MechanicKeyField).intValue;
+                    first.FindPropertyRelative(TitleField).stringValue = OldTitle;
+                    first.FindPropertyRelative(TextField).stringValue = OwnText;
+                    serialized.FindProperty(NewJokerIconUnitsField).floatValue = OldNewJokerIconUnits;
+                    serialized.FindProperty(IntroGlowAlphaField).floatValue = OldGlowAlpha;
+                    serialized.FindProperty(IntroSparklesField).arraySize = 1;
+                    serialized.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                var isChanged = ThemeDefaults.WriteRuntime(runtime, themes);
+
+                Assert.IsTrue(isChanged);
+                Assert.AreEqual(expected.IntroductionTitle(mechanic), runtime.IntroductionTitle(mechanic), "the title the defaults give");
+                Assert.That(runtime.IntroductionTitle(mechanic), Does.Not.Contain("!"));
+                Assert.AreEqual(OwnText, runtime.IntroductionText(mechanic), "the card's text is left as it was");
+                Assert.AreEqual(expected.NewJokerIconUnits, runtime.NewJokerIconUnits);
+                Assert.AreEqual(expected.IntroGlowAlpha, runtime.IntroGlowAlpha);
+                Assert.AreEqual(expected.IntroSparkles.Count, runtime.IntroSparkles.Count, "every sparkle");
+            }
+            finally
+            {
+                Object.DestroyImmediate(expected);
+            }
         }
 
         [Test]

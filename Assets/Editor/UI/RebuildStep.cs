@@ -103,6 +103,26 @@ namespace GateRush.UI.Editor
             return true;
         }
 
+        /// <summary>
+        /// Copies the property <paramref name="path"/> of <paramref name="source"/>,
+        /// whole — an array with its elements, a struct with its fields — into
+        /// the same property of <paramref name="target"/> when the two differ;
+        /// true when it changed. For defaults read from a fresh instance of the
+        /// target's own type.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Either object has no such property.</exception>
+        public static bool CopyIfDifferent(SerializedObject target, SerializedObject source, string path)
+        {
+            var from = Find(source, path);
+            if (SerializedProperty.DataEquals(Find(target, path), from))
+            {
+                return false;
+            }
+
+            target.CopyFromSerializedProperty(from);
+            return true;
+        }
+
         /// <summary>Sets an array's size; true when it changed.</summary>
         public static bool SetArraySize(SerializedProperty array, int size)
         {

@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace GateRush.Editor
 {
     /// <summary>
@@ -99,8 +101,8 @@ namespace GateRush.Editor
         /// <summary>The main button's corner.</summary>
         public const int MainButtonCornerPixels = 58;
 
-        /// <summary>The main button's lip.</summary>
-        public const int MainButtonLipPixels = 14;
+        /// <summary>The main button's lip: <see cref="Runtime.PopupArt"/>'s, where the introduction card reads it too.</summary>
+        public const int MainButtonLipPixels = Runtime.PopupArt.MainButtonLipPixels;
 
         /// <summary>The secondary button's corner.</summary>
         public const int SecondaryButtonCornerPixels = 50;
@@ -111,14 +113,14 @@ namespace GateRush.Editor
         /// <summary>The tag's corner.</summary>
         public const int TagCornerPixels = 24;
 
-        /// <summary>The tag's lip.</summary>
-        public const int TagLipPixels = 5;
+        /// <summary>The tag's lip: <see cref="Runtime.PopupArt"/>'s, where the introduction card reads it too.</summary>
+        public const int TagLipPixels = Runtime.PopupArt.TagLipPixels;
 
         /// <summary>The tag's rim line, thinner than a button's on its smaller face.</summary>
         public const int TagRimPixels = 2;
 
-        /// <summary>The light inner panel's corner; it has no lip, no rim and no shadow.</summary>
-        public const int LightPanelCornerPixels = 36;
+        /// <summary>The light inner panel's corner; it has no lip, no rim and no shadow. <see cref="Runtime.PopupArt"/>'s.</summary>
+        public const int LightPanelCornerPixels = Runtime.PopupArt.LightPanelCornerPixels;
 
         /// <summary>The round green plus button's diameter, the width of the whole button.</summary>
         public const int PlusDiscPixels = 60;
@@ -147,8 +149,153 @@ namespace GateRush.Editor
         /// <summary>The radius of the hole in the cog's middle.</summary>
         public const double CogHoleRadiusPixels = 21.0;
 
-        /// <summary>How many samples per side each pixel of the cog takes for its edge's coverage.</summary>
-        public const int CogSamplesPerSide = 4;
+        /// <summary>The red square close button's width, the face and lip (Module 50: 92 by 90).</summary>
+        public const int CloseButtonWidthPixels = 92;
+
+        /// <summary>The red square close button's height, its lip included.</summary>
+        public const int CloseButtonHeightPixels = 90;
+
+        /// <summary>The red square close button's corner: the icon button's 38 at 128, scaled to its side.</summary>
+        public const int CloseButtonCornerPixels = 27;
+
+        /// <summary>The red square close button's lip.</summary>
+        public const int CloseButtonLipPixels = 8;
+
+        /// <summary>A switch's track, side to side (Module 50).</summary>
+        public const int SwitchTrackWidthPixels = 168;
+
+        /// <summary>A switch's track, top to bottom: its ends are half of it round.</summary>
+        public const int SwitchTrackHeightPixels = 84;
+
+        /// <summary>The switch's white knob's diameter.</summary>
+        public const int SwitchKnobPixels = 68;
+
+        /// <summary>How far the knob stands inside the track's end.</summary>
+        public const int SwitchKnobInsetPixels = 8;
+
+        /// <summary>The chevron glyph's square: drawn large, shown at about 44 units, so its edges stay smooth.</summary>
+        public const int ChevronGlyphPixels = 96;
+
+        /// <summary>The chevron's stroke, as a share of its square.</summary>
+        public const double ChevronStrokeShare = 0.16;
+
+        /// <summary>The chevron's left end and its tip, as shares of its square, from its bottom left: the right-hand end mirrors the left one about the middle.</summary>
+        public const double ChevronArmLeft = 0.32;
+
+        /// <inheritdoc cref="ChevronArmLeft"/>
+        public const double ChevronArmBottom = 0.16;
+
+        /// <inheritdoc cref="ChevronArmLeft"/>
+        public const double ChevronTipRight = 0.70;
+
+        // The Settings tiles' three white glyphs (settings.png): a speaker
+        // with two waves, a phone with vibration marks at its sides, and a
+        // shield. Each is drawn on a square of SettingsGlyphPixels, every
+        // measure a share of that square from its bottom left.
+
+        /// <summary>The Settings glyphs' square: drawn larger than shown, so their edges stay smooth.</summary>
+        public const int SettingsGlyphPixels = 96;
+
+        /// <summary>The speaker's box: its left and right edges, and half its height about the middle.</summary>
+        public const double SpeakerBoxLeft = 0.10;
+
+        /// <inheritdoc cref="SpeakerBoxLeft"/>
+        public const double SpeakerBoxRight = 0.27;
+
+        /// <inheritdoc cref="SpeakerBoxLeft"/>
+        public const double SpeakerBoxHalfHeight = 0.125;
+
+        /// <summary>The speaker's cone, widening from the box to this right edge and this half height.</summary>
+        public const double SpeakerConeRight = 0.48;
+
+        /// <inheritdoc cref="SpeakerConeRight"/>
+        public const double SpeakerConeHalfHeight = 0.31;
+
+        /// <summary>The waves' centre, on the middle line, and their two radii.</summary>
+        public const double SpeakerWaveCentreX = 0.42;
+
+        /// <inheritdoc cref="SpeakerWaveCentreX"/>
+        public const double SpeakerInnerWaveRadius = 0.23;
+
+        /// <inheritdoc cref="SpeakerWaveCentreX"/>
+        public const double SpeakerOuterWaveRadius = 0.40;
+
+        /// <summary>Half a wave's stroke, and the angle each wave reaches above and below the middle line, in degrees.</summary>
+        public const double SpeakerWaveHalfStroke = 0.045;
+
+        /// <inheritdoc cref="SpeakerWaveHalfStroke"/>
+        public const double SpeakerWaveHalfAngleDegrees = 50.0;
+
+        /// <summary>The phone's outline: half its width and height about the middle, its corner, and its wall round the screen.</summary>
+        public const double PhoneHalfWidth = 0.16;
+
+        /// <inheritdoc cref="PhoneHalfWidth"/>
+        public const double PhoneHalfHeight = 0.28;
+
+        /// <inheritdoc cref="PhoneHalfWidth"/>
+        public const double PhoneCorner = 0.06;
+
+        /// <inheritdoc cref="PhoneHalfWidth"/>
+        public const double PhoneWall = 0.07;
+
+        /// <summary>The vibration marks, two at each side: their distances from the middle, their half heights, and half their stroke.</summary>
+        public const double PhoneInnerMarkOffset = 0.25;
+
+        /// <inheritdoc cref="PhoneInnerMarkOffset"/>
+        public const double PhoneOuterMarkOffset = 0.36;
+
+        /// <inheritdoc cref="PhoneInnerMarkOffset"/>
+        public const double PhoneInnerMarkHalfHeight = 0.14;
+
+        /// <inheritdoc cref="PhoneInnerMarkOffset"/>
+        public const double PhoneOuterMarkHalfHeight = 0.08;
+
+        /// <inheritdoc cref="PhoneInnerMarkOffset"/>
+        public const double PhoneMarkHalfStroke = 0.035;
+
+        /// <summary>
+        /// The shield: half its width, its top, the shoulder where its straight
+        /// sides start to curve in, its tip at the foot, and its top corners.
+        /// </summary>
+        public const double ShieldHalfWidth = 0.27;
+
+        /// <inheritdoc cref="ShieldHalfWidth"/>
+        public const double ShieldTop = 0.83;
+
+        /// <inheritdoc cref="ShieldHalfWidth"/>
+        public const double ShieldShoulder = 0.52;
+
+        /// <inheritdoc cref="ShieldHalfWidth"/>
+        public const double ShieldTip = 0.12;
+
+        /// <inheritdoc cref="ShieldHalfWidth"/>
+        public const double ShieldCorner = 0.06;
+
+        /// <summary>The rays' square, drawn small and shown large: a soft shape, so its edges need few pixels.</summary>
+        public const int RaysPixels = 192;
+
+        /// <summary>How many rays fan out round the middle.</summary>
+        public const int RaysCount = 12;
+
+        /// <summary>A ray's share of its turn: the rest is the clear gap between two rays.</summary>
+        public const double RaysWidthShare = 0.45;
+
+        /// <summary>
+        /// The rays' strength at the middle, from 0 to 1; it falls in a
+        /// straight line to nothing at the edge. The canvas blends in linear
+        /// light, so 0.62 here shows the design's gold at about 55 percent
+        /// over the white panel, matched by luminance.
+        /// </summary>
+        public const double RaysAlpha = 0.62;
+
+        /// <summary>The rays' colour: the design's gold, #FFC93C.</summary>
+        public static readonly Color32 RaysColour = new Color32(0xFF, 0xC9, 0x3C, 0xFF);
+
+        /// <summary>How far from the coin's centre the rays fade to nothing, in canvas units: their square is shown twice this across.</summary>
+        public const float RaysFadeRadius = 330f;
+
+        /// <summary>How many samples per side each pixel of the cog, the chevron and the rays takes for its edge's coverage.</summary>
+        public const int GlyphSamplesPerSide = 4;
 
         /// <summary>The tab bar's band, top to bottom: the bar's height on the reference canvas.</summary>
         public const int TabBandHeightPixels = 220;

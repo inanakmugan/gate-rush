@@ -44,9 +44,10 @@ MonoBehaviour:
     secondaryButtons:
     - height: 150
       sprite: {fileID: 21300000, guid: 560a3278f914d534f816744c51734c3f, type: 3}
-    - height: 140
-      sprite: {fileID: 21300000, guid: 93883ddf76541f0418fce822c2bed7ff, type: 3}
+    - height: 158
+      sprite: {fileID: 21300000, guid: 7d3c525a4aa468541a9a966443c82eed, type: 3}
     tabBand: {fileID: 21300000, guid: 3f7caf556b541264493daddaa73186c6, type: 3}
+    levelButton: {fileID: 21300000, guid: e082f092fdbe4a64db531d3bde57461b, type: 3}
   - startLevel: 11
     painting: {fileID: 21300000, guid: 9bb5410bc4c6d0b41a136809029c0b2c, type: 3}
     sky: {fileID: 21300000, guid: daa2fcbc00acb3244b4dbdb68ea3ba67, type: 3}
@@ -78,9 +79,10 @@ MonoBehaviour:
     secondaryButtons:
     - height: 150
       sprite: {fileID: 21300000, guid: 094370e2807376a4ebe9c790c9a07034, type: 3}
-    - height: 140
-      sprite: {fileID: 21300000, guid: 277f7158c4fea594488f740031319d19, type: 3}
+    - height: 158
+      sprite: {fileID: 21300000, guid: 88bebf34a1675d34d9d485cbcda57b92, type: 3}
     tabBand: {fileID: 21300000, guid: 9bb84add9525e1a4c9097a30954c2968, type: 3}
+    levelButton: {fileID: 21300000, guid: 18b76af1f58f1a74ba856e5e23d33d23, type: 3}
   - startLevel: 21
     painting: {fileID: 21300000, guid: ea965f3f5037c6a4fba167e27ff68bf2, type: 3}
     sky: {fileID: 21300000, guid: 2c36a78e2bd26e8439ce804e3d98ce31, type: 3}
@@ -112,9 +114,10 @@ MonoBehaviour:
     secondaryButtons:
     - height: 150
       sprite: {fileID: 21300000, guid: e31c4a394fc888546a03fd5a5b96c20e, type: 3}
-    - height: 140
-      sprite: {fileID: 21300000, guid: 3a195a2c57eab3f429e4857b856da7ad, type: 3}
+    - height: 158
+      sprite: {fileID: 21300000, guid: ed96f5b33b3b9ac4bbb3db9aefd1f329, type: 3}
     tabBand: {fileID: 21300000, guid: 9a81eb8c6f773bf4081f3bfb59766017, type: 3}
+    levelButton: {fileID: 21300000, guid: 4d7abdfee36c0d14d9b897a3c95a10ca, type: 3}
   greenTop: {r: 0.54509807, g: 0.9098039, b: 0.3529412, a: 1}
   greenMiddle: {r: 0.2784314, g: 0.7607843, b: 0.18039216, a: 1}
   greenFoot: {r: 0.23921569, g: 0.7058824, b: 0.15294118, a: 1}
@@ -135,6 +138,12 @@ MonoBehaviour:
   firstPlaceRing: {r: 1, g: 0.68235296, b: 0.13333334, a: 1}
   secondPlaceRing: {r: 0.6627451, g: 0.7137255, b: 0.83137256, a: 1}
   thirdPlaceRing: {r: 0.8117647, g: 0.4862745, b: 0.24705882, a: 1}
+  switchOnTop: {r: 0.2784314, g: 0.7607843, b: 0.18039216, a: 1}
+  switchOnFoot: {r: 0.43529412, g: 0.8509804, b: 0.2901961, a: 1}
+  switchOff: {r: 0.7254902, g: 0.74509805, b: 0.85490197, a: 1}
+  disabledTop: {r: 0.7882353, g: 0.80784315, b: 0.8901961, a: 1}
+  disabledFoot: {r: 0.68235296, g: 0.70980394, b: 0.81960785, a: 1}
+  disabledLip: {r: 0.5411765, g: 0.57254905, b: 0.70980394, a: 1}
   roundedShape: {fileID: 21300000, guid: f9a03fabd9f4ffa409478c711afef03a, type: 3}
   circleShape: {fileID: 21300000, guid: b1e968a02b3fa674eb3c49a8b1a0fe4c, type: 3}
   mainButtons:
@@ -142,15 +151,36 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 59ed5a3b8456a6342be69a0b80ec53a7, type: 3}
   - height: 150
     sprite: {fileID: 21300000, guid: 576c86fee5e8c254493f32facd3f12d9, type: 3}
-  - height: 140
-    sprite: {fileID: 21300000, guid: 976a954d7939cfc4a90d7addf0ab9a82, type: 3}
+  - height: 158
+    sprite: {fileID: 21300000, guid: 5195868b98e86574abf96b2922f38d35, type: 3}
   - height: 99
     sprite: {fileID: 21300000, guid: 7070010035a78f0478be586b21918471, type: 3}
   - height: 89
     sprite: {fileID: 21300000, guid: 39c49d1e02f20394ea6c9c3107593bb5, type: 3}
+  disabledMainButtons:
+  - height: 209
+    sprite: {fileID: 21300000, guid: d72cfc3829401fe4798fba11e63fd3bf, type: 3}
+  - height: 150
+    sprite: {fileID: 21300000, guid: f3e509b01b2dfe44c944ead9298c119b, type: 3}
+  - height: 158
+    sprite: {fileID: 21300000, guid: b9055ff0f2be00348825e2998f2601ed, type: 3}
+  - height: 99
+    sprite: {fileID: 21300000, guid: 806693a3da2544647b9f2a50f55e2b2e, type: 3}
+  - height: 89
+    sprite: {fileID: 21300000, guid: 2707abd926581ab42bf960efedf982b2, type: 3}
   goldTag: {fileID: 21300000, guid: 5fc89fc92c64e674da3ad9191952db0f, type: 3}
   goldFill: {fileID: 21300000, guid: a46f4845db3b71342a0d90a01f7d512d, type: 3}
   lightPanel: {fileID: 21300000, guid: 3851203bc52b5be40bb62cc65b3bfe5f, type: 3}
   highlightRow: {fileID: 21300000, guid: 937c194ca834300468243ef732b13d03, type: 3}
   plusDisc: {fileID: 21300000, guid: 545f0589132909e4799fe409de53ac5a, type: 3}
   cogGlyph: {fileID: 21300000, guid: 8b708f816834ee54bbbb62b317a4117d, type: 3}
+  redButton: {fileID: 21300000, guid: 00bd2de1dd322094c91f3d298f14e00b, type: 3}
+  closeButton: {fileID: 21300000, guid: 4408e9c2623192441a9ae3b759431cb1, type: 3}
+  switchOnTrack: {fileID: 21300000, guid: f364e83516208c94bbec73c57e0fbcec, type: 3}
+  switchOffTrack: {fileID: 21300000, guid: 0cf7c98fba2946a4fba28ccad60c2dd5, type: 3}
+  chevronGlyph: {fileID: 21300000, guid: 847ebd213c8b5e047bfc5346e4a45e28, type: 3}
+  speakerGlyph: {fileID: 21300000, guid: fcf5f674c0c252348b48d9be0ae812fd, type: 3}
+  phoneGlyph: {fileID: 21300000, guid: bb48e29a757e10e4599e472fe6bfaec5, type: 3}
+  shieldGlyph: {fileID: 21300000, guid: 5e9a943f3e2d7b2418ca42df4e95e0a6, type: 3}
+  raysGlyph: {fileID: 21300000, guid: 7c937dac5ee85cf4eb42910cc35051f2, type: 3}
+  levelButtonPlayed: {fileID: 21300000, guid: b25bd47aa2092c446887f89e772487f0, type: 3}

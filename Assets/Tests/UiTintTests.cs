@@ -11,18 +11,14 @@ using Object = UnityEngine.Object;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="UiTint.AddMissing"/> since Module 45 removed the
-    /// coin, heart and joker badge roles: a tint still holding one of their
-    /// numbers is reported, naming its object, and a tint with a declared
+    /// Covers <see cref="UiTint.AddMissing"/>: a tint still holding the
+    /// number of a removed role is reported, naming its object, and a tint with a declared
     /// role and a target is not. Module 50: the theme roles take the given
     /// theme's colour of the same name, keep their colour with no theme, and
     /// the UI Config roles take the config's whatever the theme.
     /// </summary>
     public class UiTintTests
     {
-        // The coin role's number before Module 45, now undeclared.
-        private const int RemovedCoinRole = 3;
-
         private GameObject owner;
         private UiTint tint;
 
@@ -45,10 +41,18 @@ namespace GateRush.Tests
             Object.DestroyImmediate(owner);
         }
 
-        [Test]
-        public void AddMissing_RemovedRole_IsReportedByItsObject()
+        // The numbers of removed roles: the coin and heart (Module 45), the
+        // streak, and the board's floor, cell, body and rim (Module 50).
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        [TestCase(11)]
+        [TestCase(12)]
+        [TestCase(13)]
+        [TestCase(14)]
+        public void AddMissing_RemovedRole_IsReportedByItsObject(int removedRole)
         {
-            SetRole(RemovedCoinRole);
+            SetRole(removedRole);
             var missing = new List<string>();
 
             tint.AddMissing(missing);
@@ -69,11 +73,8 @@ namespace GateRush.Tests
 
         [TestCase(UiColorRole.Deep)]
         [TestCase(UiColorRole.Ink)]
-        [TestCase(UiColorRole.Floor)]
-        [TestCase(UiColorRole.Cell)]
-        [TestCase(UiColorRole.Body)]
-        [TestCase(UiColorRole.Rim)]
         [TestCase(UiColorRole.High)]
+        [TestCase(UiColorRole.Scrim)]
         public void IsThemeRole_ThemeRole_IsTrue(UiColorRole role)
         {
             var isThemeRole = UiTint.IsThemeRole(role);
@@ -83,7 +84,6 @@ namespace GateRush.Tests
 
         [TestCase(UiColorRole.Background)]
         [TestCase(UiColorRole.Icon)]
-        [TestCase(UiColorRole.Scrim)]
         public void IsThemeRole_ConfigRole_IsFalse(UiColorRole role)
         {
             var isThemeRole = UiTint.IsThemeRole(role);
@@ -114,10 +114,6 @@ namespace GateRush.Tests
 
         [TestCase(UiColorRole.Deep, ThemeColor.Deep)]
         [TestCase(UiColorRole.Ink, ThemeColor.Ink)]
-        [TestCase(UiColorRole.Floor, ThemeColor.Floor)]
-        [TestCase(UiColorRole.Cell, ThemeColor.Cell)]
-        [TestCase(UiColorRole.Body, ThemeColor.Body)]
-        [TestCase(UiColorRole.Rim, ThemeColor.Rim)]
         [TestCase(UiColorRole.High, ThemeColor.High)]
         public void ColorFor_ThemeRole_IsTheThemesColourOfThatName(UiColorRole role, ThemeColor expected)
         {
@@ -130,6 +126,27 @@ namespace GateRush.Tests
                 var color = UiTint.ColorFor(role, config, theme);
 
                 Assert.AreEqual(theme.ColorOf(expected), color);
+            }
+            finally
+            {
+                Object.DestroyImmediate(themes);
+                Object.DestroyImmediate(config);
+            }
+        }
+
+        [Test]
+        public void ColorFor_Scrim_IsTheThemesInkAtTheConfigsAlpha()
+        {
+            var config = ScriptableObject.CreateInstance<UiConfig>();
+            var themes = TestThemes.CreateDefaults();
+            try
+            {
+                var theme = themes.Themes[TestThemes.Sunset];
+
+                var color = UiTint.ColorFor(UiColorRole.Scrim, config, theme);
+
+                var ink = theme.ColorOf(ThemeColor.Ink);
+                Assert.AreEqual(new Color(ink.r, ink.g, ink.b, config.ScrimAlpha), color);
             }
             finally
             {

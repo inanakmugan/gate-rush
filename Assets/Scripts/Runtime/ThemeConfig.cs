@@ -111,6 +111,24 @@ namespace GateRush.Runtime
         [Tooltip("The ring round the third place's avatar on the Ranks podium." + WrittenByDefaults)]
         [SerializeField] private Color thirdPlaceRing;
 
+        [Tooltip("The top of a switch's track while it is on." + WrittenByDefaults)]
+        [SerializeField] private Color switchOnTop;
+
+        [Tooltip("The foot of a switch's track while it is on." + WrittenByDefaults)]
+        [SerializeField] private Color switchOnFoot;
+
+        [Tooltip("A switch's track while it is off." + WrittenByDefaults)]
+        [SerializeField] private Color switchOff;
+
+        [Tooltip("The disabled main button's face at its top." + WrittenByDefaults)]
+        [SerializeField] private Color disabledTop;
+
+        [Tooltip("The disabled main button's face at its foot." + WrittenByDefaults)]
+        [SerializeField] private Color disabledFoot;
+
+        [Tooltip("The disabled main button's lip." + WrittenByDefaults)]
+        [SerializeField] private Color disabledLip;
+
         [Header("White shapes, tinted at runtime (Build UI Art)")]
         [Tooltip("A white rounded rectangle, 9-sliced: the board's gate slots, floor and cell tiles, and the pills.")]
         [SerializeField] private Sprite roundedShape;
@@ -121,6 +139,9 @@ namespace GateRush.Runtime
         [Header("Fixed-colour shapes (Build UI Art)")]
         [Tooltip("The main button, green, one per height it is drawn at, its gradient over the whole face at each: Button Primary's face, Play and the Store's price buttons.")]
         [SerializeField] private SizedSprite[] mainButtons = Array.Empty<SizedSprite>();
+
+        [Tooltip("The main button's disabled look in the same baked shape, grey, one per height as the main buttons: Button Primary's disabled sprite.")]
+        [SerializeField] private SizedSprite[] disabledMainButtons = Array.Empty<SizedSprite>();
 
         [Tooltip("The gold tag at its one height, sliced side to side: the Store's \"Popular\" and \"Best value\".")]
         [SerializeField] private Sprite goldTag;
@@ -139,6 +160,36 @@ namespace GateRush.Runtime
 
         [Tooltip("The white cog glyph on the top bar's settings button.")]
         [SerializeField] private Sprite cogGlyph;
+
+        [Tooltip("The red destructive button at its one height, sliced side to side: the confirmation's Leave and Restart.")]
+        [SerializeField] private Sprite redButton;
+
+        [Tooltip("The red square close button, unsliced: Button Close's face, the X of every popup that has one.")]
+        [SerializeField] private Sprite closeButton;
+
+        [Tooltip("A switch's track while it is on, green, sliced side to side: the Settings rows.")]
+        [SerializeField] private Sprite switchOnTrack;
+
+        [Tooltip("A switch's track while it is off, sliced side to side.")]
+        [SerializeField] private Sprite switchOffTrack;
+
+        [Tooltip("The white chevron of the Privacy row, tinted the theme's ink.")]
+        [SerializeField] private Sprite chevronGlyph;
+
+        [Tooltip("The Sound tile's white glyph: a speaker with two waves. Build UI Art draws it.")]
+        [SerializeField] private Sprite speakerGlyph;
+
+        [Tooltip("The Haptics tile's white glyph: a phone with vibration marks. Build UI Art draws it.")]
+        [SerializeField] private Sprite phoneGlyph;
+
+        [Tooltip("The Privacy tile's white glyph: a shield. Build UI Art draws it.")]
+        [SerializeField] private Sprite shieldGlyph;
+
+        [Tooltip("The gold rays behind the coin of a campaign win.")]
+        [SerializeField] private Sprite raysGlyph;
+
+        [Tooltip("A played level's button in the Levels grid: the square button's shape in green, sliced side to side.")]
+        [SerializeField] private Sprite levelButtonPlayed;
 
         /// <summary>The themes, in the order their start levels rise.</summary>
         public IReadOnlyList<Theme> Themes => themes ?? Array.Empty<Theme>();
@@ -194,6 +245,54 @@ namespace GateRush.Runtime
         /// <summary>The foot of the player's fixed row on Ranks.</summary>
         public Color HighlightFoot => highlightFoot;
 
+        /// <summary>The top of a switch's track while it is on.</summary>
+        public Color SwitchOnTop => switchOnTop;
+
+        /// <summary>The foot of a switch's track while it is on.</summary>
+        public Color SwitchOnFoot => switchOnFoot;
+
+        /// <summary>A switch's track while it is off.</summary>
+        public Color SwitchOff => switchOff;
+
+        /// <summary>The disabled main button's face at its top, at its foot, and its lip.</summary>
+        public Color DisabledTop => disabledTop;
+
+        /// <inheritdoc cref="DisabledTop"/>
+        public Color DisabledFoot => disabledFoot;
+
+        /// <inheritdoc cref="DisabledTop"/>
+        public Color DisabledLip => disabledLip;
+
+        /// <summary>The red destructive button, sliced side to side.</summary>
+        public Sprite RedButton => redButton;
+
+        /// <summary>The red square close button, unsliced.</summary>
+        public Sprite CloseButton => closeButton;
+
+        /// <summary>A switch's track while it is on, sliced side to side.</summary>
+        public Sprite SwitchOnTrack => switchOnTrack;
+
+        /// <summary>A switch's track while it is off, sliced side to side.</summary>
+        public Sprite SwitchOffTrack => switchOffTrack;
+
+        /// <summary>The white chevron of the Privacy row.</summary>
+        public Sprite ChevronGlyph => chevronGlyph;
+
+        /// <summary>The Sound tile's white speaker.</summary>
+        public Sprite SpeakerGlyph => speakerGlyph;
+
+        /// <summary>The Haptics tile's white phone.</summary>
+        public Sprite PhoneGlyph => phoneGlyph;
+
+        /// <summary>The Privacy tile's white shield.</summary>
+        public Sprite ShieldGlyph => shieldGlyph;
+
+        /// <summary>The gold rays behind a campaign win's coin.</summary>
+        public Sprite RaysGlyph => raysGlyph;
+
+        /// <summary>A played level's green button, sliced side to side.</summary>
+        public Sprite LevelButtonPlayed => levelButtonPlayed;
+
         /// <summary>The rings round the podium's avatars, first, second and third.</summary>
         public IReadOnlyList<Color> PlaceRings => Array.AsReadOnly(new[] { firstPlaceRing, secondPlaceRing, thirdPlaceRing });
 
@@ -205,6 +304,9 @@ namespace GateRush.Runtime
 
         /// <summary>The main buttons, one per height they are drawn at.</summary>
         public IReadOnlyList<SizedSprite> MainButtons => mainButtons ?? Array.Empty<SizedSprite>();
+
+        /// <summary>The main buttons' disabled look, one per height they are drawn at.</summary>
+        public IReadOnlyList<SizedSprite> DisabledMainButtons => disabledMainButtons ?? Array.Empty<SizedSprite>();
 
         /// <summary>The gold tag, sliced side to side.</summary>
         public Sprite GoldTag => goldTag;
@@ -227,6 +329,10 @@ namespace GateRush.Runtime
         /// <summary>The main button baked to be drawn <paramref name="height"/> high in canvas units: its face and lip, as it has no shadow margin.</summary>
         /// <exception cref="ArgumentException">None is baked at that height.</exception>
         public Sprite MainButtonOf(int height) => SizedSprite.Of(MainButtons, height, "main button");
+
+        /// <summary>The main button's disabled look baked to be drawn <paramref name="height"/> high, as <see cref="MainButtonOf"/>.</summary>
+        /// <exception cref="ArgumentException">None is baked at that height.</exception>
+        public Sprite DisabledMainButtonOf(int height) => SizedSprite.Of(DisabledMainButtons, height, "disabled main button");
 
         /// <summary>The start levels of <see cref="Themes"/>, in order.</summary>
         public IReadOnlyList<int> StartLevels
@@ -313,6 +419,7 @@ namespace GateRush.Runtime
                 AddIfMissing(problems, element, theme.Cards, "Cards");
                 AddIfMissing(problems, element, theme.SecondaryButtons, "Secondary Buttons");
                 AddIfMissing(problems, element, theme.TabBand, "Tab Band", "Build UI Art");
+                AddIfMissing(problems, element, theme.LevelButton, "Level Button", "Build UI Art");
 
                 foreach (ThemeColor role in Enum.GetValues(typeof(ThemeColor)))
                 {
@@ -332,6 +439,8 @@ namespace GateRush.Runtime
                 (goldFoot, "Gold Foot"), (goldLip, "Gold Lip"), (panelTop, "Panel Top"), (panelFoot, "Panel Foot"), (tagText, "Tag Text"),
                 (lossText, "Loss Text"), (highlightTop, "Highlight Top"), (highlightFoot, "Highlight Foot"),
                 (firstPlaceRing, "First Place Ring"), (secondPlaceRing, "Second Place Ring"), (thirdPlaceRing, "Third Place Ring"),
+                (switchOnTop, "Switch On Top"), (switchOnFoot, "Switch On Foot"), (switchOff, "Switch Off"),
+                (disabledTop, "Disabled Top"), (disabledFoot, "Disabled Foot"), (disabledLip, "Disabled Lip"),
             };
             foreach (var (colour, field) in fixedColours)
             {
@@ -341,12 +450,23 @@ namespace GateRush.Runtime
             AddIfMissing(problems, name, roundedShape, "Rounded Shape", "Build UI Art");
             AddIfMissing(problems, name, circleShape, "Circle Shape", "Build UI Art");
             AddIfMissing(problems, name, MainButtons, "Main Buttons");
+            AddIfMissing(problems, name, DisabledMainButtons, "Disabled Main Buttons");
             AddIfMissing(problems, name, goldTag, "Gold Tag", "Build UI Art");
             AddIfMissing(problems, name, goldFill, "Gold Fill", "Build UI Art");
             AddIfMissing(problems, name, lightPanel, "Light Panel", "Build UI Art");
             AddIfMissing(problems, name, highlightRow, "Highlight Row", "Build UI Art");
             AddIfMissing(problems, name, plusDisc, "Plus Disc", "Build UI Art");
             AddIfMissing(problems, name, cogGlyph, "Cog Glyph", "Build UI Art");
+            AddIfMissing(problems, name, redButton, "Red Button", "Build UI Art");
+            AddIfMissing(problems, name, closeButton, "Close Button", "Build UI Art");
+            AddIfMissing(problems, name, switchOnTrack, "Switch On Track", "Build UI Art");
+            AddIfMissing(problems, name, switchOffTrack, "Switch Off Track", "Build UI Art");
+            AddIfMissing(problems, name, chevronGlyph, "Chevron Glyph", "Build UI Art");
+            AddIfMissing(problems, name, speakerGlyph, "Speaker Glyph", "Build UI Art");
+            AddIfMissing(problems, name, phoneGlyph, "Phone Glyph", "Build UI Art");
+            AddIfMissing(problems, name, shieldGlyph, "Shield Glyph", "Build UI Art");
+            AddIfMissing(problems, name, raysGlyph, "Rays Glyph", "Build UI Art");
+            AddIfMissing(problems, name, levelButtonPlayed, "Level Button Played", "Build UI Art");
             return problems;
         }
 
