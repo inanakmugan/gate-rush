@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GateRush.Editor;
 using GateRush.Meta;
 using GateRush.Runtime;
 using TMPro;
@@ -13,7 +14,7 @@ using Object = UnityEngine.Object;
 namespace GateRush.UI.Editor
 {
     /// <summary>
-    /// <i>Gate Rush → Build UI Prefabs</i>: builds the prefabs the owner does
+    /// <i>Gate Rush → UI → Build UI Prefabs</i>: builds the prefabs the owner does
     /// not lay out by hand — Module 35's Store Page, Leaderboard Page,
     /// Settings, Levels and Lives overlays and Front End, Module 36's Gold
     /// Pack Card and Not Enough Gold, Message and Test Purchase overlays, with
@@ -63,8 +64,11 @@ namespace GateRush.UI.Editor
     /// <para>Overwriting keeps each prefab's GUID, but the objects inside get
     /// new file IDs, so a scene reference into Front End is checked again
     /// after a rebuild.</para>
+    /// <para>The level's prefabs — the HUD, the joker bar and the level's
+    /// interface — are built in UiPrefabBuilder.Level.cs, and the inputs are
+    /// loaded in UiPrefabBuilder.Sources.cs.</para>
     /// </remarks>
-    public static class UiPrefabBuilder
+    public static partial class UiPrefabBuilder
     {
         /// <summary>Where the hand-made prefabs are read from, whatever the output folder.</summary>
         public const string HandMadeFolder = "Assets/Prefabs/UI";
@@ -75,55 +79,7 @@ namespace GateRush.UI.Editor
         private const string PrefabExtension = ".prefab";
         private const string LogPrefix = "Build UI Prefabs";
 
-        // Inputs.
-        /// <summary>The UI Config every built screen and every press reads.</summary>
-        public const string UiConfigPath = "Assets/Config/UiConfig.asset";
-        private const string JokerIconsPath = "Assets/Config/JokerIcons.asset";
-        private const string AvatarCatalogPath = "Assets/Config/AvatarCatalog.asset";
-
-        // Module 45 (D77): the owner's generated interface art. Every sprite
-        // here is drawn in its own colours, so it is drawn white and never
-        // tinted; the sliced ones take their borders from
-        // InterfaceArtImportRules.
-        private const string PanelSpritePath = "Assets/Art/Sprites/UI/panel.png";
-        private const string PillSpritePath = "Assets/Art/Sprites/UI/pill.png";
-        private const string RibbonSpritePath = "Assets/Art/Sprites/UI/ribbon.png";
-        private const string BarTrackSpritePath = "Assets/Art/Sprites/UI/bar_track.png";
-        private const string BarFillSpritePath = "Assets/Art/Sprites/UI/bar_fill.png";
-        private const string RedButtonSpritePath = "Assets/Art/Sprites/UI/button_rect_red.png";
-        private const string JokerButtonSpritePath = "Assets/Art/Sprites/UI/button_square_green.png";
-        private const string JokerButtonDisabledSpritePath = "Assets/Art/Sprites/UI/button_square_grey.png";
-        private const string CoinSpritePath = "Assets/Art/Sprites/UI/coin.png";
-        private const string CoinStackSpritePath = "Assets/Art/Sprites/UI/coins.png";
-        private const string HeartSpritePath = "Assets/Art/Sprites/UI/heart.png";
-        private const string FireSpritePath = "Assets/Art/Sprites/UI/fire.png";
-        private const string HourglassSpritePath = "Assets/Art/Sprites/UI/hourglass.png";
-        private const string LockSpritePath = "Assets/Art/Sprites/UI/lock.png";
-        private const string GoldMedalSpritePath = "Assets/Art/Sprites/UI/medal_gold.png";
-        private const string SilverMedalSpritePath = "Assets/Art/Sprites/UI/medal_silver.png";
-        private const string BronzeMedalSpritePath = "Assets/Art/Sprites/UI/medal_bronze.png";
-        private const string RingSelectSpritePath = "Assets/Art/Sprites/UI/ring_select.png";
-        private const string MarkerBaseSpritePath = "Assets/Art/Sprites/UI/button_round_blue.png";
-
-        // The game's own white rounded rectangle (D46), sliced: the plain
-        // shape behind a tinted highlight, ring or selection, which
-        // none of the outlined pieces can be.
-        private const string PlainSpritePath = "Assets/Art/Generated/RoundedRect.png";
-
-        // The game's own round glow (Gate Rush > Generate Art), white, opaque
-        // in its middle and clear at its rim: behind a marked joker button.
-        private const string RoundGlowSpritePath = "Assets/Art/Generated/RoundGlow.png";
-
-        // The white Kenney glyphs that stay on the new buttons (Module 45):
-        // the sound looks, the phone and its cross, the marker's check, and
-        // the HUD's and the result panel's Menu (home) and Restart (return).
-        private const string SoundOnSpritePath = "Assets/ThirdParty/Kenney/GameIcons/audioOn.png";
-        private const string SoundOffSpritePath = "Assets/ThirdParty/Kenney/GameIcons/audioOff.png";
-        private const string CheckSpritePath = "Assets/ThirdParty/Kenney/UIPack/Green/icon_checkmark.png";
-        private const string PhoneSpritePath = "Assets/ThirdParty/Kenney/GameIcons/phone.png";
-        private const string CrossSpritePath = "Assets/ThirdParty/Kenney/GameIcons/cross.png";
-        private const string HomeSpritePath = "Assets/ThirdParty/Kenney/GameIcons/home.png";
-        private const string ReturnSpritePath = "Assets/ThirdParty/Kenney/GameIcons/return.png";
+        // The inputs' paths are in UiPrefabBuilder.Sources.cs.
         private const string UiLayerName = "UI";
 
         // Hand-made prefabs.
@@ -265,8 +221,6 @@ namespace GateRush.UI.Editor
         private const string LevelLabelName = "Level";
         private const string GoldPillName = "Gold Pill";
         private const string GoldLabelName = "Gold";
-        private const string LivesPillName = "Lives Pill";
-        private const string PillsName = "Pills";
         private const string LossArtName = "Loss Art";
         private const string LifeLostName = "Life Lost";
         private const string NextLifeName = "Next Life";
@@ -276,8 +230,9 @@ namespace GateRush.UI.Editor
         private const string LockName = "Lock";
         private const string RingName = "Ring";
         private const string ButtonName = "Button";
-        private const string JokerPillName = "Pill";
-        private const string BadgeLabelName = "Label";
+        private const string CaptionName = "Caption";
+        private const string CaptionLabelName = "Label";
+        private const string BadgeName = "Badge";
         private const string PacksName = "Packs";
         private const string GoldRowName = "Gold";
         private const string MessageName = "Message";
@@ -346,16 +301,11 @@ namespace GateRush.UI.Editor
         private const int LevelNumberPlaceholder = 1;
         private const float TimerPlaceholderSeconds = 75f;
         private const int TimeBonusPlaceholder = 20;
-        private const int LivesCountPlaceholder = 5;
 
         // Module 41's placeholders: a campaign win's gold, as in the spec, and
         // a streak at risk, so the confirmation shows its longer line.
         private const int GoldEarnedPlaceholder = 50;
         private const int StreakAtRiskPlaceholder = 4;
-
-        // Module 45: the campaign level whose painting the Front End is saved
-        // with — a new save's, the first.
-        private const int PaintingLevelPlaceholder = 1;
 
         // Colours.
         private const string PageTitleColorHex = "#FFFFFF";
@@ -436,29 +386,14 @@ namespace GateRush.UI.Editor
         // The panel on cards and rows 120 to 200 units tall: 109 of border.
         private const float CardPanelPixelsPerUnitMultiplier = 1f;
 
-        // The timer pill, 106 tall, and the gold and lives pills, 66 tall:
-        // 102 and 61 units of border.
-        private const float TimerPillPixelsPerUnitMultiplier = 1.2f;
-        private const float HudPillPixelsPerUnitMultiplier = 2f;
-
         // Profile's name field, the pill 120 tall: 111 units of border.
         private const float NameFieldPixelsPerUnitMultiplier = 1.1f;
 
         // The Store's 220 by 52 ribbon: borders of 41 by 21 units.
         private const float RibbonPixelsPerUnitMultiplier = 2.5f;
 
-        // The HUD's 400 by 90 ribbon: borders of 146 by 76 units.
-        private const float HudRibbonPixelsPerUnitMultiplier = 1.4f;
-
         // The streak bar's 36-unit track and its fill: 34 units of border.
         private const float BarPixelsPerUnitMultiplier = 1.25f;
-
-        // The joker pill, 72 tall: 66 units of border, the HUD pills' share.
-        private const float JokerPillPixelsPerUnitMultiplier = 1.85f;
-
-        // The 235-unit square joker buttons: 143 units of border, the same
-        // share of the button as Module 45's 118 of 196.
-        private const float JokerButtonPixelsPerUnitMultiplier = 1.08f;
 
         // The plain rounded rectangle at its own scale: 13 units of border.
         private const float PlainPixelsPerUnitMultiplier = 1f;
@@ -806,144 +741,14 @@ namespace GateRush.UI.Editor
         private const float GoldPacksNoteHeight = 140f;
         private const float GoldPacksNoteFontSize = 40f;
 
-        // Module 40: the Level HUD's row, laid out at the 1080x1920
-        // reference and scaled down by BandFit when the top band is smaller.
-        //
-        // The Module 45 follow-up's layout, every top measured down from the
-        // row's top: Menu and Restart, the same large Button Rounds, mirrored
-        // at the sides; centred, the ribbon with the level label, the timer
-        // pill under it with the hourglass hanging off its left end, and the
-        // gold and lives pills under that, side by side about the centre,
-        // their icons larger than the pill and hanging off its left end. The
-        // hourglass reaches 99 to 215, the pill icons 218 to 304, inside the
-        // 306-unit row, which the top band (0.16 of the screen's height, 307
-        // units at the reference) holds unscaled. The lives heart's overhang,
-        // 34 units, stays inside the 90-unit gap between the pills.
-        private const float HudRowWidth = 1080f;
-        private const float HudRowHeight = 306f;
-        private const float HudSideInset = 40f;
-        private const float HudButtonTop = 16f;
-        private const float HudButtonSize = 160f;
-        private const float HudRibbonTop = 6f;
-        private const float HudRibbonWidth = 400f;
-        private const float HudRibbonHeight = 90f;
+        // The level HUD's and the joker bar's measures are in
+        // UiPrefabBuilder.Level.cs.
 
-        // The level label on the ribbon's face: in from the folded tails, and
-        // raised onto the face, which sits above the tails' tips.
-        private const float RibbonLabelInset = 50f;
-        private const float RibbonLabelRaise = 8f;
-        private const float LevelLabelFontSize = 48f;
-        private const float HudTimerTop = 106f;
-        private const float TimerPillWidth = 320f;
-        private const float TimerPillHeight = 106f;
-        private const float TimerFontSize = 64f;
-        private const float TimeBonusGap = 16f;
-        private const float TimeBonusWidth = 160f;
-        private const float TimeBonusFontSize = 64f;
-        private const float HudPillRowTop = 228f;
-        private const float HudPillWidth = 270f;
-        private const float HudPillHeight = 66f;
-        private const float HudPillGap = 90f;
-        private const float PillFontSize = 44f;
         /// <summary>
-        /// The lives count inside the heart, on the Level HUD and — through
-        /// <see cref="HandMadePrefabSettings"/> — on the hand-made Top Bar.
+        /// The lives count inside the heart, on the hand-made Top Bar, through
+        /// <see cref="HandMadePrefabSettings"/>.
         /// </summary>
         public const float LivesCountFontSize = 38f;
-        private const float PillStatusFontSize = 40f;
-
-        // An icon hanging off a HUD pill's left end: its height as a share of
-        // the pill's — the hourglass a little taller than the timer, the coin
-        // and the heart about 1.3 times their pills — and the share of its
-        // width outside the pill. The pill's text is centred between the
-        // icon's right edge, PillTextGap further in, and PillTextInset from
-        // the pill's right end.
-        private const float HourglassHeightShare = 1.1f;
-        private const float PillIconHeightShare = 1.3f;
-        private const float PillIconOutsideShare = 0.35f;
-        private const float PillTextGap = 8f;
-        private const float PillTextInset = 16f;
-
-        // Module 40: the Joker Bar's row, laid out at the reference and
-        // scaled down by BandFit when the bottom band is smaller.
-        //
-        // Module 46, from the reference's proportions: the three square
-        // buttons grouped in the centre a quarter of a button apart, each
-        // carrying its count, price or unlock level on a dark pill centred
-        // under it, overlapping its foot by half the pill's height, and its
-        // icon centred on the raised face (the UI polish pass). The row is as
-        // tall as its parts from the foot up: the clearance under the pill,
-        // the pill's lower half, the button, the selected raise and the room
-        // above it (92 + 36 + 235 + 20 + 16 = 399), so its foot is the
-        // band's and the clearance is the margin under the pill. The bottom
-        // band (0.145 of the screen's height) holds it at about 0.77 on a
-        // 1080 by 2340 phone — buttons about 18.5% of the screen's width, the
-        // pill's foot about 3.3% of its height up — and at about 0.70 in a
-        // 9:16 window.
-        //
-        // Each slot's centre is -199.5 + 92 + 36 + 117.5 = 46. The raised
-        // button's top reaches 46 + 117.5 + 20 = 183.5, and at the UI Config's
-        // default pulse of 1.06 about its centre 46 + 117.5 · 1.06 + 20 =
-        // 190.6, inside the row's half height of 199.5; the raised icon's
-        // 46 + 6.9 + 72.5 + 20 = 145.4. The round glow is not counted: its
-        // soft edge may reach past the row's top while it pulses.
-        //
-        // The icon is 145 units, not the 185 Module 46 gave it, whose foot
-        // touched the pill and whose sides nearly met the face's edges: on
-        // the button, the icon's top stands at 6.9 + 72.5 = 79.4 and its foot
-        // at 6.9 - 72.5 = -65.6, and the pill's top at -117.5 + 36 = -81.5,
-        // about 15.9 units clear. The pill is on the button, so the gap scales
-        // with the pulse and moves with the raise.
-        private const float JokerButtonSize = 235f;
-        private const float JokerGapShare = 0.25f;
-        private const float JokerSlotGap = JokerButtonSize * JokerGapShare;
-        private const float JokerRowSideMargin = 10f;
-        private const float JokerFootClearance = 92f;
-        private const float JokerRaise = 20f;
-        private const float JokerRingOutset = 13f;
-        private const float JokerIconSize = 145f;
-
-        // The raised face of button_square_green.png, measured on its 249
-        // pixel rows: its outline above the face is 15 pixels, and its lip and
-        // outline below it 30. Both lie inside the 77-pixel slice borders, so
-        // they draw at the face's multiplier whatever the button's size, and
-        // the face's centre stands half their difference above the button's.
-        private const float JokerFaceTopInsetPixels = 15f;
-        private const float JokerFaceBottomInsetPixels = 30f;
-        private const float JokerIconRaise =
-            (JokerFaceBottomInsetPixels - JokerFaceTopInsetPixels) / 2f / JokerButtonPixelsPerUnitMultiplier;
-        private const float JokerPillWidthShare = 0.9f;
-        private const float JokerPillWidth = JokerButtonSize * JokerPillWidthShare;
-        private const float JokerPillHeight = 72f;
-        private const float JokerPillFontSize = 52f;
-
-        // The coin hangs off the pill's left end as the HUD pills' icons do,
-        // PillIconOutsideShare of it outside, so it reaches this far past the
-        // button's left edge; the row leaves room for it.
-        private const float JokerCoinHeightShare = 1.1f;
-        private const float JokerCoinOverhang =
-            JokerPillHeight * JokerCoinHeightShare * PillIconOutsideShare - (JokerButtonSize - JokerPillWidth) / 2f;
-
-        private const float JokerRowWidth =
-            2f * (JokerButtonSize + JokerSlotGap + JokerButtonSize / 2f + JokerCoinOverhang + JokerRowSideMargin);
-
-        private const float JokerRowHeight = JokerFootClearance + JokerPillHeight / 2f + JokerButtonSize + JokerRaise + JokerTopClearance;
-
-        // The room the row keeps above a raised button, for the marked pulse;
-        // the height the square glow's outset once took, kept so the row and
-        // the band's fit stay as they were.
-        private const float JokerTopClearance = 16f;
-
-        // Module 43: a locked joker's lock, centred on its icon — about half
-        // the button since the interface review — and a marked joker's glow
-        // behind the button: the round glow, centred, its diameter this share
-        // of the button so its soft edge clears the button's corners (the
-        // corners stand at 0.71 of the button from its centre, the circle at
-        // 0.75). Raised, its rim reaches 46 + 20 + 176.25 = 242.25, about 43
-        // units past the row's top, where it is already near clear.
-        private const float JokerLockSize = 118f;
-        private const float JokerGlowDiameterShare = 1.5f;
-        private const float JokerGlowSize = JokerButtonSize * JokerGlowDiameterShare;
 
         // Module 43: a locked joker's lock on its Store card, centred on the
         // 140-unit card icon.
@@ -1021,6 +826,8 @@ namespace GateRush.UI.Editor
         // Serialized field names of the components wired here.
         private const string TintRoleField = "role";
         private const string TintTargetField = "target";
+        private const string ThemeSurfaceField = "surface";
+        private const string ThemeSpriteTargetField = "target";
         private const string CloseButtonField = "closeButton";
         private const string SoundButtonField = "soundButton";
         private const string SoundOnLookField = "soundOnLook";
@@ -1159,17 +966,14 @@ namespace GateRush.UI.Editor
         private const string TimeBonusLabelField = "timeBonusLabel";
         private const string LevelLabelField = "levelLabel";
         private const string GoldLabelField = "goldLabel";
-        private const string LivesPillField = "livesPill";
-        private const string LivesCountLabelField = "livesCountLabel";
-        private const string LivesStatusLabelField = "livesStatusLabel";
         private const string DesignSizeField = "designSize";
         private const string LiftField = "lift";
         private const string RingField = "ring";
         private const string CoinField = "coin";
-        private const string BadgeLabelField = "badgeLabel";
+        private const string CountBadgeField = "countBadge";
+        private const string CaptionField = "caption";
+        private const string CaptionLabelField = "captionLabel";
         private const string SelectedRaiseField = "selectedRaise";
-        private const string LabelInsetField = "labelInset";
-        private const string PriceLabelLeftField = "priceLabelLeft";
         private const string RewardPanelSizeField = "rewardPanelSize";
         private const string CompactPanelSizeField = "compactPanelSize";
         private const string LossPanelSizeField = "lossPanelSize";
@@ -1202,39 +1006,92 @@ namespace GateRush.UI.Editor
         private const string ResultOverlayField = "resultOverlay";
         private const string ConfirmOverlayField = "confirmOverlay";
 
-        // The overwrite prompt.
-        private const string DialogTitle = "Build UI Prefabs";
-        private const string DialogMessage = "These prefabs already exist and will be overwritten:";
-        private const string DialogOverwrite = "Overwrite";
-        private const string DialogCancel = "Cancel";
+        /// <summary>This command's place in the menu.</summary>
+        public const string MenuPath = "Gate Rush/UI/Build UI Prefabs";
 
         /// <summary>
-        /// Builds into <see cref="MenuOutputFolder"/>, after asking once when
-        /// any of the built prefabs already exists there. Logs what it wrote,
-        /// or why it wrote nothing.
+        /// Builds into <see cref="MenuOutputFolder"/> as one step of
+        /// <see cref="RebuildAllUi"/>, run alone: its inputs are checked first
+        /// and a failure is reported in a dialog.
         /// </summary>
-        [MenuItem("Gate Rush/Build UI Prefabs")]
-        public static void BuildFromMenu()
+        [MenuItem(MenuPath)]
+        public static void BuildFromMenu() => RebuildAllUi.RunAlone(new Step());
+
+        /// <summary>
+        /// Every asset the build reads, by path: the configs, the hand-made
+        /// prefabs, the sprites and the art <i>Build UI Art</i> draws. The
+        /// font and the theme's own sprites are read through these.
+        /// </summary>
+        public static IReadOnlyList<string> RequiredInputs()
         {
-            var existing = ExistingOutputs(MenuOutputFolder);
-            if (existing.Count > 0
-                && !EditorUtility.DisplayDialog(DialogTitle, $"{DialogMessage}\n\n{string.Join("\n", existing)}", DialogOverwrite, DialogCancel))
+            var inputs = new List<string>
             {
-                Debug.Log($"{LogPrefix}: cancelled; nothing was written.");
-                return;
+                UiConfigPath, JokerIconsPath, AvatarCatalogPath, ThemeDefaults.ConfigPath,
+                PanelSpritePath, PillSpritePath, RibbonSpritePath, BarTrackSpritePath, BarFillSpritePath, RedButtonSpritePath,
+                CoinSpritePath, CoinStackSpritePath, HeartSpritePath, FireSpritePath, HourglassSpritePath, LockSpritePath,
+                GoldMedalSpritePath, SilverMedalSpritePath, BronzeMedalSpritePath, RingSelectSpritePath, MarkerBaseSpritePath,
+                PlainSpritePath, RoundGlowSpritePath, RestartSpritePath, SoundOnSpritePath, SoundOffSpritePath, CheckSpritePath,
+                PhoneSpritePath, CrossSpritePath, HomeSpritePath,
+            };
+
+            foreach (var name in new[]
+                     {
+                         ButtonCloseName, ButtonPrimaryName, ButtonRoundName, ButtonSecondaryName, HomePageName, LevelButtonName,
+                         TabBarName, TopBarName,
+                     })
+            {
+                inputs.Add(PrefabPath(HandMadeFolder, name));
             }
 
-            try
+            inputs.AddRange(UiArtCommand.Paths(UiArtCommand.DefaultFolders).All);
+            return inputs;
+        }
+
+        /// <summary>
+        /// <i>Build UI Prefabs</i> as a step of <i>Rebuild All UI</i>: builds
+        /// every prefab into <see cref="MenuOutputFolder"/>.
+        /// </summary>
+        public sealed class Step : IRebuildStep
+        {
+            /// <inheritdoc />
+            public string Name => "Build UI Prefabs";
+
+            /// <inheritdoc />
+            public IReadOnlyList<string> Outputs { get; } = Array.ConvertAll(OutputNames(), name => PrefabPath(MenuOutputFolder, name));
+
+            /// <inheritdoc />
+            public IReadOnlyList<string> CheckInputs(Func<string, bool> willExist)
             {
-                Build(MenuOutputFolder);
-            }
-            catch (InvalidOperationException exception)
-            {
-                Debug.LogError($"{LogPrefix}: {exception.Message}");
-                return;
+                var missing = new List<string>();
+                foreach (var path in RequiredInputs())
+                {
+                    if (AssetDatabase.LoadMainAssetAtPath(path) == null && !willExist(path))
+                    {
+                        missing.Add($"{path} is missing.");
+                    }
+                }
+
+                return missing;
             }
 
-            Debug.Log($"{LogPrefix}: wrote {string.Join(", ", OutputNames())} into {MenuOutputFolder}.");
+            /// <inheritdoc />
+            public void Run()
+            {
+                var saved = Build(MenuOutputFolder);
+                if (saved.Count == 0)
+                {
+                    Debug.Log($"{LogPrefix}: every prefab in {MenuOutputFolder} already holds what the build makes; nothing was written.");
+                    return;
+                }
+
+                var lines = new List<string>();
+                foreach (var prefab in saved)
+                {
+                    lines.Add($"{prefab.Path} ({prefab.Reason})");
+                }
+
+                Debug.Log($"{LogPrefix}: saved {saved.Count} of {OutputNames().Length} prefabs into {MenuOutputFolder}:\n{string.Join("\n", lines)}");
+            }
         }
 
         /// <summary>The paths of the prefabs <see cref="Build"/> writes that already exist in <paramref name="outputFolder"/>.</summary>
@@ -1254,13 +1111,16 @@ namespace GateRush.UI.Editor
         }
 
         /// <summary>
-        /// Builds the twenty-five prefabs into <paramref name="outputFolder"/>,
-        /// overwriting any already there without asking. The hand-made
-        /// prefabs are read from <see cref="HandMadeFolder"/>.
+        /// Builds the twenty-six prefabs into <paramref name="outputFolder"/>
+        /// and saves each that differs from the one already there, without
+        /// asking (<see cref="PrefabSaver"/>); a run with nothing changed
+        /// saves nothing. The hand-made prefabs are read from
+        /// <see cref="HandMadeFolder"/>. Returns what was saved: each path
+        /// with the reason, in build order.
         /// </summary>
         /// <exception cref="ArgumentException"><paramref name="outputFolder"/> is not an existing asset folder.</exception>
         /// <exception cref="InvalidOperationException">An input is missing or unusable; nothing was written.</exception>
-        public static void Build(string outputFolder)
+        public static IReadOnlyList<SavedPrefab> Build(string outputFolder)
         {
             if (!AssetDatabase.IsValidFolder(outputFolder))
             {
@@ -1269,43 +1129,148 @@ namespace GateRush.UI.Editor
 
             var sources = Sources.Load();
             sources.WriteOutlinedText();
+            var saver = new PrefabSaver(sources, outputFolder);
             var scene = EditorSceneManager.NewPreviewScene();
             try
             {
-                var goldPackCard = Save(BuildGoldPackCard(scene, sources), sources, outputFolder);
-                var storePage = Save(BuildStorePage(scene, sources, goldPackCard), sources, outputFolder);
-                var leaderboardRow = Save(BuildLeaderboardRow(scene, sources), sources, outputFolder);
-                var leaderboardPage = Save(BuildLeaderboardPage(scene, sources, leaderboardRow), sources, outputFolder);
-                var settings = Save(BuildSettingsOverlay(scene, sources), sources, outputFolder);
-                var levels = Save(BuildLevelsOverlay(scene, sources), sources, outputFolder);
-                var lives = Save(BuildLivesOverlay(scene, sources), sources, outputFolder);
-                var notEnoughGold = Save(BuildNotEnoughGoldOverlay(scene, sources), sources, outputFolder);
-                var message = Save(BuildMessageOverlay(scene, sources), sources, outputFolder);
-                var testPurchase = Save(BuildTestPurchaseOverlay(scene, sources), sources, outputFolder);
-                var streakMarker = Save(BuildStreakMarker(scene, sources), sources, outputFolder);
-                var streakBar = Save(BuildStreakBar(scene, sources, streakMarker), sources, outputFolder);
-                var ladderRow = Save(BuildStreakLadderRow(scene, sources), sources, outputFolder);
-                var winStreak = Save(BuildWinStreakOverlay(scene, sources, ladderRow), sources, outputFolder);
-                var streakPrize = Save(BuildStreakPrize(scene, sources), sources, outputFolder);
-                var streakReward = Save(BuildStreakRewardOverlay(scene, sources, streakPrize), sources, outputFolder);
-                var avatarButton = Save(BuildAvatarButton(scene, sources), sources, outputFolder);
-                var profile = Save(BuildProfileOverlay(scene, sources, avatarButton), sources, outputFolder);
-                var endOfContent = Save(BuildEndOfContentOverlay(scene, sources), sources, outputFolder);
+                var goldPackCard = saver.Save(BuildGoldPackCard(scene, sources));
+                var storePage = saver.Save(BuildStorePage(scene, sources, goldPackCard));
+                var leaderboardRow = saver.Save(BuildLeaderboardRow(scene, sources));
+                var leaderboardPage = saver.Save(BuildLeaderboardPage(scene, sources, leaderboardRow));
+                var settings = saver.Save(BuildSettingsOverlay(scene, sources));
+                var levels = saver.Save(BuildLevelsOverlay(scene, sources));
+                var lives = saver.Save(BuildLivesOverlay(scene, sources));
+                var notEnoughGold = saver.Save(BuildNotEnoughGoldOverlay(scene, sources));
+                var message = saver.Save(BuildMessageOverlay(scene, sources));
+                var testPurchase = saver.Save(BuildTestPurchaseOverlay(scene, sources));
+                var streakMarker = saver.Save(BuildStreakMarker(scene, sources));
+                var streakBar = saver.Save(BuildStreakBar(scene, sources, streakMarker));
+                var ladderRow = saver.Save(BuildStreakLadderRow(scene, sources));
+                var winStreak = saver.Save(BuildWinStreakOverlay(scene, sources, ladderRow));
+                var streakPrize = saver.Save(BuildStreakPrize(scene, sources));
+                var streakReward = saver.Save(BuildStreakRewardOverlay(scene, sources, streakPrize));
+                var avatarButton = saver.Save(BuildAvatarButton(scene, sources));
+                var profile = saver.Save(BuildProfileOverlay(scene, sources, avatarButton));
+                var endOfContent = saver.Save(BuildEndOfContentOverlay(scene, sources));
                 var overlays = new OverlayAssets(
                     settings, levels, lives, notEnoughGold, message, testPurchase, winStreak, streakReward, profile, endOfContent);
-                Save(BuildFrontEnd(scene, sources, storePage, leaderboardPage, streakBar, overlays), sources, outputFolder);
+                saver.Save(BuildFrontEnd(scene, sources, storePage, leaderboardPage, streakBar, overlays));
 
-                var goldPacks = Save(BuildGoldPacksOverlay(scene, sources, goldPackCard), sources, outputFolder);
-                var levelHud = Save(BuildLevelHud(scene, sources), sources, outputFolder);
-                var jokerBar = Save(BuildJokerBar(scene, sources), sources, outputFolder);
-                var result = Save(BuildResultOverlay(scene, sources), sources, outputFolder);
-                var confirm = Save(BuildConfirmOverlay(scene, sources), sources, outputFolder);
+                var goldPacks = saver.Save(BuildGoldPacksOverlay(scene, sources, goldPackCard));
+                var levelHud = saver.Save(BuildLevelHud(scene, sources));
+                var jokerBar = saver.Save(BuildJokerBar(scene, sources));
+                var result = saver.Save(BuildResultOverlay(scene, sources));
+                var confirm = saver.Save(BuildConfirmOverlay(scene, sources));
                 var levelOverlays = new LevelOverlayAssets(notEnoughGold, goldPacks, testPurchase, message, result, confirm);
-                Save(BuildLevelUi(scene, sources, levelHud, jokerBar, levelOverlays), sources, outputFolder);
+                saver.Save(BuildLevelUi(scene, sources, levelHud, jokerBar, levelOverlays));
             }
             finally
             {
                 EditorSceneManager.ClosePreviewScene(scene);
+            }
+
+            return saver.Saved;
+        }
+
+        /// <summary>A prefab <see cref="Build"/> saved, and why.</summary>
+        public readonly struct SavedPrefab
+        {
+            /// <summary>Records that <paramref name="path"/> was saved for <paramref name="reason"/>.</summary>
+            public SavedPrefab(string path, string reason)
+            {
+                Path = path;
+                Reason = reason;
+            }
+
+            /// <summary>The prefab's asset path.</summary>
+            public string Path { get; }
+
+            /// <summary>Why it was saved: new, a prefab it uses was saved, or the first line that differed.</summary>
+            public string Reason { get; }
+        }
+
+        /// <summary>
+        /// Saves the prefabs one build makes into its folder, each only when
+        /// it differs from the saved one (Module 50): when there is none yet,
+        /// when an asset it depends on — a prefab it nests or references —
+        /// was saved earlier in the same build, or when its
+        /// <see cref="PrefabSnapshot"/> differs from that of the saved
+        /// prefab's contents. Otherwise the saved prefab is kept, its file
+        /// untouched.
+        /// </summary>
+        private sealed class PrefabSaver
+        {
+            private readonly Sources sources;
+            private readonly string outputFolder;
+            private readonly List<SavedPrefab> saved = new List<SavedPrefab>();
+            private readonly HashSet<string> savedPaths = new HashSet<string>(StringComparer.Ordinal);
+
+            public PrefabSaver(Sources sources, string outputFolder)
+            {
+                this.sources = sources;
+                this.outputFolder = outputFolder;
+            }
+
+            /// <summary>What this build saved, in order.</summary>
+            public IReadOnlyList<SavedPrefab> Saved => saved;
+
+            /// <summary>
+            /// Gives every tinted graphic under <paramref name="root"/> its
+            /// colour, saves <paramref name="root"/> as a prefab named after
+            /// it when it differs from the saved one, destroys it, and
+            /// returns the asset.
+            /// </summary>
+            public GameObject Save(GameObject root)
+            {
+                var path = PrefabPath(outputFolder, root.name);
+                try
+                {
+                    RequirePressFeedback(root, path);
+                    ApplyTints(root, sources);
+                    var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    var reason = existing == null ? "new" : ReasonToSave(root, path);
+                    if (reason == null)
+                    {
+                        return existing;
+                    }
+
+                    var asset = PrefabUtility.SaveAsPrefabAsset(root, path, out var isSaved);
+                    if (!isSaved || asset == null)
+                    {
+                        throw new InvalidOperationException($"{path} could not be saved.");
+                    }
+
+                    saved.Add(new SavedPrefab(path, reason));
+                    savedPaths.Add(path);
+                    return asset;
+                }
+                finally
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+
+            /// <summary>Why the prefab at <paramref name="path"/> must be saved again from <paramref name="root"/>; null when it holds the same.</summary>
+            private string ReasonToSave(GameObject root, string path)
+            {
+                foreach (var dependency in AssetDatabase.GetDependencies(path, true))
+                {
+                    if (dependency != path && savedPaths.Contains(dependency))
+                    {
+                        return $"it uses {dependency}, saved in this build";
+                    }
+                }
+
+                var built = PrefabSnapshot.Of(root);
+                var contents = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    return PrefabSnapshot.FirstDifference(PrefabSnapshot.Of(contents), built);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(contents);
+                }
             }
         }
 
@@ -2404,10 +2369,11 @@ namespace GateRush.UI.Editor
 
             // Module 45: the painting over the flat colour, enveloping the
             // screen at its own ratio — cropped and centred, never stretched.
-            // FrontEnd shows the campaign level's; the Editor shows level 1's.
+            // FrontEnd shows the campaign level's theme's; the Editor shows the
+            // first theme's, a new save's.
             var painting = UiBuilder.CreateRect(PaintingName, background);
             UiBuilder.Stretch(painting);
-            var paintingSprite = sources.Config.BackgroundFor(PaintingLevelPlaceholder);
+            var paintingSprite = sources.Theme.Painting;
             // The fitter keeps the ratio, so the image fills its rect.
             var paintingImage = UiBuilder.AddIcon(painting, paintingSprite, ParseColor(IconColorHex));
             paintingImage.preserveAspect = false;
@@ -2533,154 +2499,6 @@ namespace GateRush.UI.Editor
                 (PacksField, packs),
                 (GoldPackCardPrefabField, Single<GoldPackCard>(goldPackCardAsset, GoldPackCardName)));
             return frame.Root;
-        }
-
-        /// <summary>
-        /// The level's HUD (Module 40), laid out anew by the Module 45
-        /// follow-up: a row, fitted to the top band, of Menu at the left and
-        /// Restart at the right — Button Round instances at one large size,
-        /// whose own icon shows home and return on the instance only — and,
-        /// centred, the ribbon with the level label, the timer pill under it
-        /// with the hourglass hanging off its left end and the hidden time
-        /// bonus beside it, and under that the gold and lives pills side by
-        /// side, each icon hanging off its pill's left end. The pills sit in a
-        /// centred row, so with the lives pill hidden in free play the gold
-        /// pill is centred. Texts the game sets are written with the config's
-        /// values and placeholders.
-        /// </summary>
-        private static GameObject BuildLevelHud(Scene scene, Sources sources)
-        {
-            var config = sources.Config;
-            var root = CreateRoot(LevelHudName, scene, sources.Layer);
-            var row = AddBandRow(root.transform, new Vector2(HudRowWidth, HudRowHeight));
-
-            var menu = AddHudButton(row, sources, MenuName, sources.Home, AnchorLow, HudSideInset);
-            var restart = AddHudButton(row, sources, RestartName, sources.Return, AnchorHigh, -HudSideInset);
-
-            var ribbon = UiBuilder.CreateRect(RibbonName, row);
-            PlaceBelowTop(ribbon, AnchorMid, 0f, HudRibbonTop, new Vector2(HudRibbonWidth, HudRibbonHeight));
-            AddSliced(ribbon, sources.Ribbon, OwnColorsHex, HudRibbonPixelsPerUnitMultiplier);
-            var level = UiBuilder.CreateRect(LevelLabelName, ribbon);
-            // Its foot raised twice as far as its middle, so it stays within
-            // the ribbon.
-            HorizontalBand(level, RibbonLabelInset, RibbonLabelInset);
-            level.offsetMin = new Vector2(level.offsetMin.x, RibbonLabelRaise + RibbonLabelRaise);
-            var levelLabel = AddText(
-                level, sources, LevelHudTexts.LevelLabel(false, LevelNumberPlaceholder, config), LevelLabelFontSize, HudTextColorHex);
-
-            var timer = UiBuilder.CreateRect(TimerName, row);
-            PlaceBelowTop(timer, AnchorMid, 0f, HudTimerTop, new Vector2(TimerPillWidth, TimerPillHeight));
-            AddSliced(timer, sources.Pill, OwnColorsHex, TimerPillPixelsPerUnitMultiplier);
-            var hourglassRight = AddPillIcon(timer, HourglassName, sources.Hourglass, HourglassHeightShare);
-            var digits = UiBuilder.CreateRect(DigitsName, timer);
-            HorizontalBand(digits, hourglassRight + PillTextGap, PillTextInset);
-            var timerLabel = AddText(digits, sources, LevelHudTexts.Timer(TimerPlaceholderSeconds, config), TimerFontSize, HudTextColorHex);
-            timerLabel.color = config.TimerColor;
-
-            // Its left end beside the timer's right end, centred on the timer.
-            var bonus = UiBuilder.CreateRect(TimeBonusName, row);
-            bonus.anchorMin = new Vector2(AnchorMid, AnchorHigh);
-            bonus.anchorMax = new Vector2(AnchorMid, AnchorHigh);
-            bonus.pivot = new Vector2(AnchorLow, AnchorMid);
-            bonus.anchoredPosition = new Vector2(TimerPillWidth / 2f + TimeBonusGap, -(HudTimerTop + TimerPillHeight / 2f));
-            bonus.sizeDelta = new Vector2(TimeBonusWidth, TimerPillHeight);
-            var bonusLabel = AddText(bonus, sources, LevelHudTexts.TimeBonus(TimeBonusPlaceholder, config), TimeBonusFontSize, HudTextColorHex);
-            bonusLabel.color = config.TimeBonusColor;
-            bonusLabel.alignment = TextAlignmentOptions.MidlineLeft;
-            bonus.gameObject.SetActive(false);
-
-            // A centred row: a hidden pill takes no room, so the gold pill
-            // alone is centred.
-            var pills = UiBuilder.CreateRect(PillsName, row);
-            TopStretch(pills, 0f, -HudPillRowTop, HudPillHeight);
-            var pillsLayout = pills.gameObject.AddComponent<HorizontalLayoutGroup>();
-            pillsLayout.spacing = HudPillGap;
-            pillsLayout.childAlignment = TextAnchor.MiddleCenter;
-            pillsLayout.childControlWidth = false;
-            pillsLayout.childControlHeight = false;
-            pillsLayout.childForceExpandWidth = false;
-            pillsLayout.childForceExpandHeight = false;
-
-            var pillSize = new Vector2(HudPillWidth, HudPillHeight);
-            var goldPill = UiBuilder.CreateRect(GoldPillName, pills);
-            goldPill.sizeDelta = pillSize;
-            AddPillCanvas(goldPill);
-            AddSliced(goldPill, sources.Pill, OwnColorsHex, HudPillPixelsPerUnitMultiplier);
-            var coinRight = AddPillIcon(goldPill, CoinName, sources.Coin, PillIconHeightShare);
-            var gold = UiBuilder.CreateRect(GoldLabelName, goldPill);
-            HorizontalBand(gold, coinRight + PillTextGap, PillTextInset);
-            var goldLabel = AddText(gold, sources, HomeTexts.Gold(GoldPlaceholder, config), PillFontSize, HudTextColorHex);
-
-            var livesPill = UiBuilder.CreateRect(LivesPillName, pills);
-            livesPill.sizeDelta = pillSize;
-            AddSliced(livesPill, sources.Pill, OwnColorsHex, HudPillPixelsPerUnitMultiplier);
-            var heartRight = AddPillIcon(livesPill, HeartName, sources.Heart, PillIconHeightShare);
-            var heart = (RectTransform)livesPill.Find(HeartName);
-            var count = UiBuilder.CreateRect(CountName, heart);
-            UiBuilder.Stretch(count);
-            var countLabel = AddText(
-                count, sources, HomeTexts.LivesCount(LivesCountPlaceholder, config), LivesCountFontSize, LivesLabelColorHex);
-            var status = UiBuilder.CreateRect(StatusName, livesPill);
-            HorizontalBand(status, heartRight + PillTextGap, PillTextInset);
-            var statusLabel = AddText(status, sources, config.LivesFullLabel, PillStatusFontSize, HudTextColorHex);
-
-            // So the saved prefab, and the Editor, show the pills where the
-            // layout puts them.
-            LayoutRebuilder.ForceRebuildLayoutImmediate(pills);
-
-            var hud = root.AddComponent<LevelHud>();
-            SetReferences(
-                hud,
-                (MenuButtonField, Single<Button>(menu.gameObject, ButtonRoundName)),
-                (RestartButtonField, Single<Button>(restart.gameObject, ButtonRoundName)),
-                (TimerField, timer),
-                (TimerLabelField, timerLabel),
-                (TimeBonusField, bonus),
-                (TimeBonusLabelField, bonusLabel),
-                (LevelLabelField, levelLabel),
-                (GoldLabelField, goldLabel),
-                (LivesPillField, livesPill.gameObject),
-                (LivesCountLabelField, countLabel),
-                (LivesStatusLabelField, statusLabel));
-            return root;
-        }
-
-        /// <summary>
-        /// A Button Round at the HUD's large size in a top corner of the row —
-        /// the left one at <paramref name="anchorX"/> 0, the right at 1 —
-        /// <paramref name="x"/> across from it, named <paramref name="name"/>,
-        /// its own icon showing <paramref name="icon"/>: overrides of this
-        /// instance only, so Button Round's file stays unwritten. Its icon
-        /// keeps Button Round's share of the button.
-        /// </summary>
-        private static RectTransform AddHudButton(RectTransform row, Sources sources, string name, Sprite icon, float anchorX, float x)
-        {
-            var button = Nest(sources.ButtonRound, row);
-            button.name = name;
-            UiBuilder.Place(button, new Vector2(anchorX, AnchorHigh), new Vector2(x, -HudButtonTop), new Vector2(HudButtonSize, HudButtonSize));
-            Record(button);
-            Record(button.gameObject);
-            SetRoundIcon(button, icon);
-            return button;
-        }
-
-        /// <summary>
-        /// An icon named <paramref name="name"/> hanging off
-        /// <paramref name="pill"/>'s left end: <paramref name="heightShare"/>
-        /// of the pill's height at the sprite's own aspect, centred on the
-        /// pill's height, <see cref="PillIconOutsideShare"/> of its width
-        /// outside the pill, drawn in its own colours. Returns how far the
-        /// icon's right edge is in from the pill's left end, where the pill's
-        /// text may start.
-        /// </summary>
-        private static float AddPillIcon(RectTransform pill, string name, Sprite sprite, float heightShare)
-        {
-            var height = pill.sizeDelta.y * heightShare;
-            var width = height * sprite.rect.width / sprite.rect.height;
-            var icon = UiBuilder.CreateRect(name, pill);
-            UiBuilder.Place(icon, new Vector2(AnchorLow, AnchorMid), new Vector2(-width * PillIconOutsideShare, 0f), new Vector2(width, height));
-            UiBuilder.AddIcon(icon, sprite, ParseColor(IconColorHex));
-            return width * (1f - PillIconOutsideShare);
         }
 
         /// <summary>
@@ -2903,211 +2721,6 @@ namespace GateRush.UI.Editor
         }
 
         /// <summary>
-        /// The level's joker bar (Module 40): a row, fitted to the bottom band,
-        /// of the Clock, the Rocket and the Broom, left to right.
-        /// </summary>
-        private static GameObject BuildJokerBar(Scene scene, Sources sources)
-        {
-            var root = CreateRoot(JokerBarName, scene, sources.Layer);
-            var row = AddBandRow(root.transform, new Vector2(JokerRowWidth, JokerRowHeight));
-
-            var pitch = JokerButtonSize + JokerSlotGap;
-            var clock = BuildJokerSlot(row, sources, JokerKind.Clock, -pitch);
-            var rocket = BuildJokerSlot(row, sources, JokerKind.Rocket, 0f);
-            var broom = BuildJokerSlot(row, sources, JokerKind.Broom, pitch);
-
-            var bar = root.AddComponent<JokerBarView>();
-            SetReferences(bar, (ClockField, clock), (RocketField, rocket), (BroomField, broom));
-            return root;
-        }
-
-        /// <summary>
-        /// One joker's slot, <paramref name="x"/> from the row's centre and
-        /// raised off the row's foot by the clearance under its pill and the
-        /// pill's lower half: the lift, raised while selected, holding the round
-        /// glow (hidden; shown while marked, Module 43) and the ring (hidden)
-        /// behind a Button Primary instance made square on this instance — the
-        /// green square face and its grey disabled look, with no pressed look —
-        /// with its own label switched off; on the button, the joker's icon
-        /// from the Joker Icons asset, centred on the raised face, with
-        /// the lock (hidden; Module 43) centred on it, and the dark pill
-        /// centred under the button, over its foot, with the coin (hidden)
-        /// hanging off its left end and the count (Module 46). The pill is on
-        /// the button, so it rises with the lift and pulses with the button.
-        /// The button sits in the pulse rect, stretched over the slot inside
-        /// the lift (Module 47): the mark scales the pulse rect, a press the
-        /// button, the selection raises the lift.
-        /// </summary>
-        private static JokerBarButton BuildJokerSlot(RectTransform row, Sources sources, JokerKind kind, float x)
-        {
-            var config = sources.Config;
-            var slot = UiBuilder.CreateRect(kind.ToString(), row);
-            UiBuilder.PlaceCentered(slot, new Vector2(JokerButtonSize, JokerButtonSize));
-            var slotY = -JokerRowHeight / 2f + JokerFootClearance + JokerPillHeight / 2f + JokerButtonSize / 2f;
-            slot.anchoredPosition = new Vector2(x, slotY);
-
-            var lift = UiBuilder.CreateRect(LiftName, slot);
-            UiBuilder.Stretch(lift);
-
-            // First under the lift, so it draws behind the ring and the
-            // button; JokerBarButton sets its colour while it pulses. Wider
-            // than the slot, so it is no raycast target: a press beside the
-            // button stays the neighbour's.
-            var glow = UiBuilder.CreateRect(GlowName, lift);
-            UiBuilder.PlaceCentered(glow, new Vector2(JokerGlowSize, JokerGlowSize));
-            var glowImage = UiBuilder.AddIcon(glow, sources.RoundGlow, config.MarkedGlowColor);
-            glow.gameObject.SetActive(false);
-
-            var ring = UiBuilder.CreateRect(RingName, lift);
-            UiBuilder.Stretch(ring);
-            ring.offsetMin = new Vector2(-JokerRingOutset, -JokerRingOutset);
-            ring.offsetMax = new Vector2(JokerRingOutset, JokerRingOutset);
-            var ringImage = AddSliced(ring, sources.Plain, PanelColorHex, PlainPixelsPerUnitMultiplier);
-            AddTint(ring.gameObject, ringImage, UiColorRole.JokerSelected);
-            ring.gameObject.SetActive(false);
-
-            // Module 47: the mark's pulse scales this rect, stretched over the
-            // slot as the button was, so the button's own scale is its press's.
-            var pulse = UiBuilder.CreateRect(PulseName, lift);
-            UiBuilder.Stretch(pulse);
-
-            var button = Nest(sources.ButtonPrimary, pulse);
-            button.name = ButtonName;
-            UiBuilder.Stretch(button);
-            Record(button);
-            Record(button.gameObject);
-            var buttonComponent = Single<Button>(button.gameObject, ButtonPrimaryName);
-            var face = FaceOf(buttonComponent, "the joker button's square face");
-            face.sprite = sources.JokerFace;
-            face.pixelsPerUnitMultiplier = JokerButtonPixelsPerUnitMultiplier;
-            Record(face);
-            var looks = buttonComponent.spriteState;
-            looks.pressedSprite = null;
-            looks.disabledSprite = sources.JokerFaceDisabled;
-            buttonComponent.spriteState = looks;
-            Record(buttonComponent);
-            var ownLabel = Single<TMP_Text>(button.gameObject, ButtonPrimaryName);
-            ownLabel.gameObject.SetActive(false);
-            Record(ownLabel.gameObject);
-
-            var icon = UiBuilder.CreateRect(IconName, button);
-            UiBuilder.Place(
-                icon, new Vector2(AnchorMid, AnchorMid), new Vector2(0f, JokerIconRaise), new Vector2(JokerIconSize, JokerIconSize));
-            var iconImage = UiBuilder.AddIcon(icon, sources.JokerIcons.IconOf(kind), config.IconColor);
-            var lockIcon = AddLock(icon, sources, JokerLockSize);
-
-            // Centred on the button's foot, so half of it hangs below.
-            var pill = UiBuilder.CreateRect(JokerPillName, button);
-            UiBuilder.Place(
-                pill, new Vector2(AnchorMid, AnchorLow), Vector2.zero, new Vector2(JokerPillWidth, JokerPillHeight));
-            pill.pivot = new Vector2(AnchorMid, AnchorMid);
-            AddSliced(pill, sources.Pill, OwnColorsHex, JokerPillPixelsPerUnitMultiplier);
-
-            // The text centres on the pill, and beside the coin when a price
-            // shows it: JokerBarButton moves the text's left edge between the two.
-            var coinRight = AddPillIcon(pill, CoinName, sources.Coin, JokerCoinHeightShare);
-            var coin = pill.Find(CoinName).gameObject;
-            coin.SetActive(false);
-            var priceLabelLeft = coinRight + PillTextGap;
-
-            var label = UiBuilder.CreateRect(BadgeLabelName, pill);
-            HorizontalBand(label, PillTextInset, PillTextInset);
-            var placeholder = new JokerButton(JokerBadge.Count, CountPlaceholder, true, 0, false);
-            var badgeLabel = AddText(label, sources, LevelHudTexts.JokerBadge(placeholder, config), JokerPillFontSize, HudTextColorHex);
-            badgeLabel.color = config.JokerBadgeTextColor;
-            badgeLabel.fontStyle = FontStyles.Bold;
-
-            var view = slot.gameObject.AddComponent<JokerBarButton>();
-            SetReferences(
-                view,
-                (ButtonField, buttonComponent),
-                (LiftField, lift),
-                (PulseField, pulse),
-                (RingField, ring.gameObject),
-                (IconField, iconImage),
-                (LockIconField, lockIcon),
-                (GlowField, glowImage),
-                (CoinField, coin),
-                (BadgeLabelField, badgeLabel));
-            SetFloat(view, SelectedRaiseField, JokerRaise);
-            SetFloat(view, LabelInsetField, PillTextInset);
-            SetFloat(view, PriceLabelLeftField, priceLabelLeft);
-            return view;
-        }
-
-        /// <summary>
-        /// The level's interface (Modules 40 and 41), set as
-        /// <see cref="LevelUi.Show"/> leaves it: the Level HUD along the top and
-        /// the Joker Bar along the bottom — <see cref="LevelUi.PlaceBands"/>
-        /// anchors both to their bands at runtime — and every overlay, the
-        /// result panel and the confirmation among them, hidden under
-        /// Overlays, a direct child of the root so the scrims cover everything. Its root
-        /// is saved inactive, so only <see cref="LevelUi.Show"/> opens it.
-        /// </summary>
-        private static GameObject BuildLevelUi(
-            Scene scene, Sources sources, GameObject hudAsset, GameObject jokerBarAsset, LevelOverlayAssets overlayAssets)
-        {
-            var root = CreateRoot(LevelUiName, scene, sources.Layer);
-
-            var hud = Nest(hudAsset, root.transform);
-            TopStretch(hud, 0f, 0f, HudRowHeight);
-            Record(hud);
-
-            var bar = Nest(jokerBarAsset, root.transform);
-            BottomStretch(bar, 0f, 0f, JokerRowHeight);
-            Record(bar);
-
-            var overlays = UiBuilder.CreateRect(OverlaysName, root.transform);
-            UiBuilder.Stretch(overlays);
-
-            // The level's panels first: the stack's overlays are moved last
-            // when they open (Module 41).
-            var result = NestStretched(overlayAssets.Result, overlays, false);
-            var confirm = NestStretched(overlayAssets.Confirm, overlays, false);
-            var notEnoughGold = NestStretched(overlayAssets.NotEnoughGold, overlays, false);
-            var goldPacks = NestStretched(overlayAssets.GoldPacks, overlays, false);
-            var testPurchase = NestStretched(overlayAssets.TestPurchase, overlays, false);
-            var message = NestStretched(overlayAssets.Message, overlays, false);
-
-            var coinFlight = AddCoinFlight(root.transform, sources);
-
-            var levelUi = root.AddComponent<LevelUi>();
-            SetReferences(
-                levelUi,
-                (ConfigField, sources.Config),
-                (HudField, Single<LevelHud>(hud.gameObject, LevelHudName)),
-                (JokerBarField, Single<JokerBarView>(bar.gameObject, JokerBarName)),
-                (NotEnoughGoldField, Single<NotEnoughGoldOverlay>(notEnoughGold.gameObject, NotEnoughGoldOverlayName)),
-                (GoldPacksField, Single<GoldPacksOverlay>(goldPacks.gameObject, GoldPacksOverlayName)),
-                (TestPurchaseField, Single<TestPurchaseOverlay>(testPurchase.gameObject, TestPurchaseOverlayName)),
-                (MessageField, Single<MessageOverlay>(message.gameObject, MessageOverlayName)),
-                (ResultOverlayField, Single<ResultOverlay>(result.gameObject, ResultOverlayName)),
-                (ConfirmOverlayField, Single<ConfirmOverlay>(confirm.gameObject, ConfirmOverlayName)),
-                (CoinFlightField, coinFlight));
-
-            root.SetActive(false);
-            return root;
-        }
-
-        /// <summary>
-        /// The row a band holds, centred at <paramref name="designSize"/>, with
-        /// a <see cref="BandFit"/> that scales it down to the band.
-        /// </summary>
-        private static RectTransform AddBandRow(Transform band, Vector2 designSize)
-        {
-            var row = UiBuilder.CreateRect(RowName, band);
-            UiBuilder.PlaceCentered(row, designSize);
-            var fit = row.gameObject.AddComponent<BandFit>();
-            using (var serialized = new SerializedObject(fit))
-            {
-                Property(serialized, DesignSizeField).vector2Value = designSize;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
-            }
-
-            return row;
-        }
-
-        /// <summary>
         /// Gives <paramref name="rect"/> a fixed <paramref name="size"/>,
         /// <paramref name="x"/> across from its parent's top edge at
         /// <paramref name="anchorX"/>, its top <paramref name="top"/> below
@@ -3208,43 +2821,18 @@ namespace GateRush.UI.Editor
         }
 
         /// <summary>
-        /// Gives every tinted graphic under <paramref name="root"/> its colour,
-        /// saves <paramref name="root"/> as a prefab named after it, destroys
-        /// it, and returns the saved asset.
-        /// </summary>
-        private static GameObject Save(GameObject root, Sources sources, string outputFolder)
-        {
-            var path = PrefabPath(outputFolder, root.name);
-            try
-            {
-                RequirePressFeedback(root, path);
-                ApplyTints(root, sources.Config);
-                var asset = PrefabUtility.SaveAsPrefabAsset(root, path, out var isSaved);
-                if (!isSaved || asset == null)
-                {
-                    throw new InvalidOperationException($"{path} could not be saved.");
-                }
-
-                return asset;
-            }
-            finally
-            {
-                Object.DestroyImmediate(root);
-            }
-        }
-
-        /// <summary>
         /// Tints every graphic of a <see cref="UiTint"/> under
-        /// <paramref name="root"/> with <paramref name="config"/>'s colour for
-        /// its role; on a nested instance the colour is kept as that
-        /// instance's override, so the hand-made prefab stays unwritten.
+        /// <paramref name="root"/> with its role's colour — the UI Config's,
+        /// or the first theme's for a theme role (Module 50); on a nested
+        /// instance the colour is kept as that instance's override, so the
+        /// hand-made prefab stays unwritten.
         /// </summary>
-        private static void ApplyTints(GameObject root, UiConfig config)
+        private static void ApplyTints(GameObject root, Sources sources)
         {
             var tints = root.GetComponentsInChildren<UiTint>(true);
             for (var i = 0; i < tints.Length; i++)
             {
-                tints[i].Apply(config);
+                tints[i].Apply(sources.Config, sources.Theme);
                 using (var serialized = new SerializedObject(tints[i]))
                 {
                     var target = Property(serialized, TintTargetField).objectReferenceValue;
@@ -3303,7 +2891,7 @@ namespace GateRush.UI.Editor
             {
                 throw new InvalidOperationException(
                     $"{path} was not saved: these Buttons have no Press Feedback with a UI Config: {string.Join(", ", missing)}. " +
-                    "Run Gate Rush → Apply Hand-Made Prefab Settings for a hand-made button, or add the press where the builder makes the button.");
+                    "Run Gate Rush → UI → Apply Hand-Made Prefab Settings for a hand-made button, or add the press where the builder makes the button.");
             }
         }
 
@@ -3853,6 +3441,18 @@ namespace GateRush.UI.Editor
             return sprite;
         }
 
+        /// <summary><paramref name="sprite"/>, refused when it has no slice border, naming it as <paramref name="what"/>.</summary>
+        private static Sprite RequireSliced(Sprite sprite, string what)
+        {
+            if (sprite == null || sprite.border == Vector4.zero)
+            {
+                throw new InvalidOperationException(
+                    $"{what} is drawn 9-sliced, so it needs a border; run Gate Rush → UI → Build UI Art. Nothing was written.");
+            }
+
+            return sprite;
+        }
+
         private static JokerIcons LoadJokerIcons()
         {
             var icons = AssetDatabase.LoadAssetAtPath<JokerIcons>(JokerIconsPath);
@@ -3882,7 +3482,7 @@ namespace GateRush.UI.Editor
             if (catalog == null)
             {
                 throw new InvalidOperationException(
-                    $"{AvatarCatalogPath} is missing (Gate Rush > Fill Avatar Catalog). Nothing was written.");
+                    $"{AvatarCatalogPath} is missing (Gate Rush > UI > Fill Avatar Catalog). Nothing was written.");
             }
 
             var problems = catalog.Problems();
@@ -4027,218 +3627,6 @@ namespace GateRush.UI.Editor
             public GameObject Message { get; }
             public GameObject Result { get; }
             public GameObject Confirm { get; }
-        }
-
-        /// <summary>Every asset the build reads, loaded and checked before anything is written.</summary>
-        private sealed class Sources
-        {
-            public int Layer { get; private set; }
-            public TMP_FontAsset Font { get; private set; }
-            public UiConfig Config { get; private set; }
-
-            /// <summary>The outlined text material, written by <see cref="WriteOutlinedText"/> once every input has loaded.</summary>
-            public Material OutlinedText { get; private set; }
-            /// <summary>The light pop-up panel, 9-sliced: overlays, cards, rows, the streak bar and its marker discs.</summary>
-            public Sprite Panel { get; private set; }
-
-            /// <summary>The dark counter, 9-sliced: the HUD's timer, gold and lives.</summary>
-            public Sprite Pill { get; private set; }
-
-            /// <summary>The game's own white rounded rectangle, 9-sliced: every tinted plain shape.</summary>
-            public Sprite Plain { get; private set; }
-
-            /// <summary>The game's own round glow, white, clear at its rim: a marked joker's glow (Module 43).</summary>
-            public Sprite RoundGlow { get; private set; }
-
-            public Sprite Ribbon { get; private set; }
-            public Sprite BarTrack { get; private set; }
-            public Sprite BarFill { get; private set; }
-
-            public Sprite SoundOn { get; private set; }
-            public Sprite SoundOff { get; private set; }
-            public Sprite Heart { get; private set; }
-            public Sprite Coin { get; private set; }
-            public Sprite CoinStack { get; private set; }
-            public Sprite Fire { get; private set; }
-            public Sprite Check { get; private set; }
-            public Sprite Phone { get; private set; }
-            public Sprite Cross { get; private set; }
-            public Sprite GoldMedal { get; private set; }
-            public Sprite SilverMedal { get; private set; }
-            public Sprite BronzeMedal { get; private set; }
-
-            /// <summary>The gold ring over the chosen avatar's disc, drawn in its own colours.</summary>
-            public Sprite RingSelect { get; private set; }
-
-            /// <summary>The round base of every streak marker: the theme's blue round button.</summary>
-            public Sprite MarkerBase { get; private set; }
-
-            public Sprite Home { get; private set; }
-            public Sprite Return { get; private set; }
-            public Sprite Hourglass { get; private set; }
-
-            /// <summary>The red face of the confirmation's Lose a life, 9-sliced.</summary>
-            public Sprite RedButton { get; private set; }
-
-            /// <summary>A joker button's square green face, 9-sliced, its lip at the foot.</summary>
-            public Sprite JokerFace { get; private set; }
-
-            /// <summary>A joker button's look while it cannot be pressed: the square grey face.</summary>
-            public Sprite JokerFaceDisabled { get; private set; }
-
-            /// <summary>The lock over a locked joker's icon (Module 43).</summary>
-            public Sprite Lock { get; private set; }
-
-            public JokerIcons JokerIcons { get; private set; }
-            public AvatarCatalog AvatarCatalog { get; private set; }
-            public GameObject ButtonClose { get; private set; }
-            public GameObject ButtonPrimary { get; private set; }
-            public GameObject ButtonRound { get; private set; }
-            public GameObject ButtonSecondary { get; private set; }
-            public GameObject HomePage { get; private set; }
-            public GameObject TabBar { get; private set; }
-            public GameObject TopBar { get; private set; }
-            public LevelButton LevelButton { get; private set; }
-
-            public static Sources Load()
-            {
-                var layer = LayerMask.NameToLayer(UiLayerName);
-                if (layer < 0)
-                {
-                    throw new InvalidOperationException($"The project has no '{UiLayerName}' layer. Nothing was written.");
-                }
-
-                var buttonPrimary = LoadHandMade(ButtonPrimaryName);
-                var font = Single<TMP_Text>(buttonPrimary, ButtonPrimaryName).font;
-                if (font == null)
-                {
-                    throw new InvalidOperationException($"{ButtonPrimaryName}'s label has no font asset. Nothing was written.");
-                }
-
-                var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiConfigPath);
-                if (config == null)
-                {
-                    throw new InvalidOperationException($"{UiConfigPath} is missing. Nothing was written.");
-                }
-
-                // The texts written from the config are formatted here, so a
-                // config that would throw is refused before anything is written.
-                var problems = config.Problems();
-                if (problems.Count > 0)
-                {
-                    throw new InvalidOperationException($"{UiConfigPath} has problems: {string.Join(" ", problems)} Nothing was written.");
-                }
-
-                var sources = new Sources
-                {
-                    Layer = layer,
-                    Font = font,
-                    Config = config,
-                    Panel = LoadSlicedSprite(PanelSpritePath),
-                    Pill = LoadSlicedSprite(PillSpritePath),
-                    Plain = LoadSlicedSprite(PlainSpritePath),
-                    RoundGlow = LoadSprite(RoundGlowSpritePath),
-                    Ribbon = LoadSlicedSprite(RibbonSpritePath),
-                    BarTrack = LoadSlicedSprite(BarTrackSpritePath),
-                    BarFill = LoadSlicedSprite(BarFillSpritePath),
-                    SoundOn = LoadSprite(SoundOnSpritePath),
-                    SoundOff = LoadSprite(SoundOffSpritePath),
-                    Heart = LoadSprite(HeartSpritePath),
-                    Coin = LoadSprite(CoinSpritePath),
-                    CoinStack = LoadSprite(CoinStackSpritePath),
-                    Fire = LoadSprite(FireSpritePath),
-                    Check = LoadSprite(CheckSpritePath),
-                    Phone = LoadSprite(PhoneSpritePath),
-                    Cross = LoadSprite(CrossSpritePath),
-                    GoldMedal = LoadSprite(GoldMedalSpritePath),
-                    SilverMedal = LoadSprite(SilverMedalSpritePath),
-                    BronzeMedal = LoadSprite(BronzeMedalSpritePath),
-                    RingSelect = LoadSprite(RingSelectSpritePath),
-                    MarkerBase = LoadSprite(MarkerBaseSpritePath),
-                    Home = LoadSprite(HomeSpritePath),
-                    Return = LoadSprite(ReturnSpritePath),
-                    Hourglass = LoadSprite(HourglassSpritePath),
-                    RedButton = LoadSlicedSprite(RedButtonSpritePath),
-                    JokerFace = LoadSlicedSprite(JokerButtonSpritePath),
-                    JokerFaceDisabled = LoadSlicedSprite(JokerButtonDisabledSpritePath),
-                    Lock = LoadSprite(LockSpritePath),
-                    JokerIcons = LoadJokerIcons(),
-                    AvatarCatalog = LoadAvatarCatalog(),
-                    ButtonClose = LoadHandMade(ButtonCloseName),
-                    ButtonPrimary = buttonPrimary,
-                    ButtonRound = LoadHandMade(ButtonRoundName),
-                    ButtonSecondary = LoadHandMade(ButtonSecondaryName),
-                    HomePage = LoadHomePage(),
-                    TabBar = LoadHandMade(TabBarName),
-                    TopBar = LoadHandMade(TopBarName),
-                    LevelButton = Single<LevelButton>(LoadHandMade(LevelButtonName), LevelButtonName)
-                };
-
-                RequireUsableTints(
-                    sources.ButtonClose, sources.ButtonPrimary, sources.ButtonRound, sources.ButtonSecondary, sources.HomePage,
-                    sources.TabBar, sources.TopBar, sources.LevelButton.gameObject);
-                RequireHandMadePresses(
-                    sources.ButtonClose, sources.ButtonPrimary, sources.ButtonRound, sources.ButtonSecondary, sources.HomePage,
-                    sources.TabBar, sources.TopBar, sources.LevelButton.gameObject);
-                return sources;
-            }
-
-            /// <summary>
-            /// Refuses hand-made prefabs whose buttons have no press yet
-            /// (Module 47), naming each prefab and button, before anything is
-            /// written: Apply Hand-Made Prefab Settings adds them.
-            /// </summary>
-            private static void RequireHandMadePresses(params GameObject[] prefabs)
-            {
-                var missing = new List<string>();
-                foreach (var prefab in prefabs)
-                {
-                    foreach (var button in ButtonsWithoutPress(prefab))
-                    {
-                        missing.Add($"{prefab.name}: {button}");
-                    }
-                }
-
-                if (missing.Count > 0)
-                {
-                    throw new InvalidOperationException(
-                        $"These hand-made Buttons have no Press Feedback with a UI Config: {string.Join("; ", missing)}. " +
-                        "Run Gate Rush → Apply Hand-Made Prefab Settings first. Nothing was written.");
-                }
-            }
-
-            /// <summary>
-            /// Creates or updates the outlined text material from the button
-            /// font: the build's first write, after every input has loaded and
-            /// been checked.
-            /// </summary>
-            public void WriteOutlinedText()
-            {
-                OutlinedText = WriteOutlinedTextMaterial(Font);
-            }
-
-            /// <summary>
-            /// Refuses a hand-made prefab holding a tint the build could not
-            /// apply — one with no target, or a role removed by Module 45,
-            /// such as a coin or heart tint the Top Bar still carries.
-            /// </summary>
-            private static void RequireUsableTints(params GameObject[] prefabs)
-            {
-                var missing = new List<string>();
-                foreach (var prefab in prefabs)
-                {
-                    foreach (var tint in prefab.GetComponentsInChildren<UiTint>(true))
-                    {
-                        tint.AddMissing(missing);
-                    }
-                }
-
-                if (missing.Count > 0)
-                {
-                    throw new InvalidOperationException(
-                        $"The hand-made prefabs hold tints the build cannot apply: {string.Join("; ", missing)}. Nothing was written.");
-                }
-            }
         }
     }
 }
