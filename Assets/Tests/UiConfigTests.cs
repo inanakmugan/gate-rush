@@ -75,15 +75,13 @@ namespace GateRush.Tests
         [TestCase("purchaseFailedTitle", "Purchase Failed Title")]
         [TestCase("purchaseFailedText", "Purchase Failed Text")]
         [TestCase("streakCountFormat", "Streak Count Format")]
-        [TestCase("firstRewardFormat", "First Reward Format")]
-        [TestCase("moreWinsFormat", "More Wins Format")]
-        [TestCase("oneMoreWinFormat", "One More Win Format")]
-        [TestCase("allRewardsCollectedLabel", "All Rewards Collected Label")]
         [TestCase("currentStreakFormat", "Current Streak Format")]
         [TestCase("bestStreakFormat", "Best Streak Format")]
         [TestCase("ladderWinsFormat", "Ladder Wins Format")]
         [TestCase("ladderRewardFormat", "Ladder Reward Format")]
-        [TestCase("markerCountFormat", "Marker Count Format")]
+        [TestCase("markerWinsFormat", "Marker Wins Format")]
+        [TestCase("ranksTitle", "Ranks Title")]
+        [TestCase("youLabel", "You Label")]
         [TestCase("collectedLabel", "Collected Label")]
         [TestCase("nextLabel", "Next Label")]
         [TestCase("streakRuleText", "Streak Rule Text")]
@@ -153,18 +151,15 @@ namespace GateRush.Tests
         [TestCase("levelNumberFormat", "Level Number Format", "{1}")]
         [TestCase("goldAmountFormat", "Gold Amount Format", "{1:N0}")]
         [TestCase("goldPriceFormat", "Gold Price Format", "{1}")]
-        [TestCase("jokerCountFormat", "Joker Count Format", "You have {1}")]
+        [TestCase("jokerCountFormat", "Joker Count Format", "{1}")]
         [TestCase("shortfallFormat", "Shortfall Format", "You need {1} more gold.")]
         [TestCase("testPurchaseOfferFormat", "Test Purchase Offer Format", "{0} gold for {2}")]
         [TestCase("streakCountFormat", "Streak Count Format", "{1}")]
-        [TestCase("firstRewardFormat", "First Reward Format", "Win {0} in a row: {2}")]
-        [TestCase("moreWinsFormat", "More Wins Format", "{0} more wins: {2}")]
-        [TestCase("oneMoreWinFormat", "One More Win Format", "1 more win: {1}")]
         [TestCase("currentStreakFormat", "Current Streak Format", "Streak: {1}")]
         [TestCase("bestStreakFormat", "Best Streak Format", "Best: {1}")]
         [TestCase("ladderWinsFormat", "Ladder Wins Format", "{1} wins")]
         [TestCase("ladderRewardFormat", "Ladder Reward Format", "{0} x{2}")]
-        [TestCase("markerCountFormat", "Marker Count Format", "x{1}")]
+        [TestCase("markerWinsFormat", "Marker Wins Format", "{1}")]
         [TestCase("rewardHeadlineFormat", "Reward Headline Format", "{1} wins in a row!")]
         [TestCase("prizeFormat", "Prize Format", "+{0} {2}")]
         [TestCase("statisticFormat", "Statistic Format", "{1:N0}")]
@@ -178,7 +173,7 @@ namespace GateRush.Tests
         [TestCase("goldEarnedFormat", "Gold Earned Format", "+{1}")]
         [TestCase("loseLifeAndStreakFormat", "Lose Life And Streak Format", "You will lose a life and your win streak of {1}.")]
         [TestCase("jokerLockedBadgeFormat", "Joker Locked Badge Format", "Lv {1}")]
-        [TestCase("unlocksAtFormat", "Unlocks At Format", "Unlocks at Level {1}")]
+        [TestCase("unlocksAtFormat", "Unlocks At Format", "Level {1}")]
         [TestCase("lockedPrizeFormat", "Locked Prize Format", "+{0} {1}, opens at Level {3}")]
         public void Problems_UnusableFormat_IsReportedByName(string field, string shownName, string format)
         {
@@ -278,9 +273,20 @@ namespace GateRush.Tests
         public void Defaults_JokerUnlockTexts_AreTheSpecified()
         {
             Assert.AreEqual("Lv {0}", config.JokerLockedBadgeFormat);
-            Assert.AreEqual("Unlocks at Level {0}", config.UnlocksAtFormat);
+            Assert.AreEqual("Level {0}", config.UnlocksAtFormat, "the locked card's pill reads Level 10 (Module 50)");
             Assert.AreEqual("+{0} {1}, opens at Level {2}", config.LockedPrizeFormat);
             Assert.AreEqual(0.7f, config.LockedIconAlpha, "a locked joker's icon shows a little behind its lock");
+        }
+
+        [Test]
+        public void Defaults_InterfaceRedesignTexts_AreTheSpecified()
+        {
+            Assert.AreEqual("Ranks", config.RanksTitle);
+            Assert.AreEqual("You", config.YouLabel, "the player's row while the name is the default");
+            Assert.AreEqual("{0}", config.MarkerWinsFormat, "a marker's wins read as the bare number");
+            Assert.AreEqual("{0}", config.JokerCountFormat, "the count badge reads as the bare number");
+            Assert.AreEqual("Best value", config.RibbonFor("gold_large"));
+            Assert.AreEqual((Color32)new Color(1f, 0.788f, 0.290f), (Color32)config.LeaderboardHighlightColor, "#FFC94A");
         }
 
         [Test]

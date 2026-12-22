@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GateRush.Runtime
@@ -61,6 +62,15 @@ namespace GateRush.Runtime
         [Tooltip("The round joker button in this theme's colours, drawn by Build UI Art.")]
         [SerializeField] private Sprite jokerButton;
 
+        [Tooltip("The card in this theme's colours, one per height it is drawn at, each with its gradient over the whole face and its shadow margin, drawn by Build UI Art: the Store's cards, the streak panel, the podium's blocks and the selected tab's tile.")]
+        [SerializeField] private SizedSprite[] cards = Array.Empty<SizedSprite>();
+
+        [Tooltip("The secondary button in this theme's colours, one per height it is drawn at, drawn by Build UI Art.")]
+        [SerializeField] private SizedSprite[] secondaryButtons = Array.Empty<SizedSprite>();
+
+        [Tooltip("The tab bar's band in this theme's colours, drawn by Build UI Art.")]
+        [SerializeField] private Sprite tabBand;
+
         /// <summary>The campaign level this theme starts at.</summary>
         public int StartLevel => startLevel;
 
@@ -100,9 +110,31 @@ namespace GateRush.Runtime
         /// <summary>The round joker button.</summary>
         public Sprite JokerButton => jokerButton;
 
-        /// <summary>The sprite of <paramref name="surface"/> in this theme.</summary>
+        /// <summary>The cards, one per height they are drawn at.</summary>
+        public IReadOnlyList<SizedSprite> Cards => cards ?? Array.Empty<SizedSprite>();
+
+        /// <summary>The secondary buttons, one per height they are drawn at.</summary>
+        public IReadOnlyList<SizedSprite> SecondaryButtons => secondaryButtons ?? Array.Empty<SizedSprite>();
+
+        /// <summary>The tab bar's band.</summary>
+        public Sprite TabBand => tabBand;
+
+        /// <summary>
+        /// True for a surface baked once per height it is drawn at, whose
+        /// gradient runs over the whole face at each: the card and the
+        /// secondary button. The others are drawn at one size or stretched.
+        /// </summary>
+        public static bool IsSized(ThemeSurface surface) => surface == ThemeSurface.Card || surface == ThemeSurface.SecondaryButton;
+
+        /// <summary>
+        /// The sprite of <paramref name="surface"/> in this theme: for a sized
+        /// surface (<see cref="IsSized"/>) the one baked to be drawn
+        /// <paramref name="height"/> high in canvas units, its shadow margin
+        /// included; for the others their one sprite, whatever the height.
+        /// </summary>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="surface"/> is not a themed surface.</exception>
-        public Sprite SurfaceOf(ThemeSurface surface)
+        /// <exception cref="ArgumentException">A sized surface has no sprite at <paramref name="height"/>: Build UI Art does not bake it.</exception>
+        public Sprite SurfaceOf(ThemeSurface surface, int height = 0)
         {
             switch (surface)
             {
@@ -110,6 +142,14 @@ namespace GateRush.Runtime
                     return iconButton;
                 case ThemeSurface.JokerButton:
                     return jokerButton;
+                case ThemeSurface.Card:
+                    return SizedSprite.Of(Cards, height, nameof(ThemeSurface.Card));
+                case ThemeSurface.SecondaryButton:
+                    return SizedSprite.Of(SecondaryButtons, height, nameof(ThemeSurface.SecondaryButton));
+                case ThemeSurface.TabBand:
+                    return tabBand;
+                case ThemeSurface.Tray:
+                    return tray;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(surface), surface, "Not a themed surface.");
             }
@@ -167,8 +207,52 @@ namespace GateRush.Runtime
     }
 
     /// <summary>
-    /// The interface surfaces baked once per theme (Module 50). The numbers
-    /// are saved in prefabs, so each keeps its own.
+    /// One sprite of a surface baked at one height (Module 50): the height
+    /// its Image is drawn at in canvas units, its shadow margin included, and
+    /// the sprite, whose gradient runs over the whole face at that height. It
+    /// is sliced side to side only, so it is drawn at exactly that height.
+    /// </summary>
+    [Serializable]
+    public struct SizedSprite
+    {
+        [Tooltip("The height its Image is drawn at in canvas units, its shadow margin included.")]
+        [SerializeField] private int height;
+
+        [Tooltip("The sprite baked at that height.")]
+        [SerializeField] private Sprite sprite;
+
+        /// <summary>Pairs <paramref name="sprite"/> with the <paramref name="height"/> it was baked at.</summary>
+        public SizedSprite(int height, Sprite sprite)
+        {
+            this.height = height;
+            this.sprite = sprite;
+        }
+
+        /// <summary>The height its Image is drawn at in canvas units, its shadow margin included.</summary>
+        public int Height => height;
+
+        /// <summary>The sprite baked at <see cref="Height"/>.</summary>
+        public Sprite Sprite => sprite;
+
+        /// <summary>The sprite of <paramref name="sprites"/> baked at <paramref name="height"/>.</summary>
+        /// <exception cref="ArgumentException">None is baked at that height; <paramref name="what"/> names the surface.</exception>
+        public static Sprite Of(IReadOnlyList<SizedSprite> sprites, int height, string what)
+        {
+            for (var i = 0; i < sprites.Count; i++)
+            {
+                if (sprites[i].height == height && sprites[i].sprite != null)
+                {
+                    return sprites[i].sprite;
+                }
+            }
+
+            throw new ArgumentException($"No {what} is baked at height {height}; run Gate Rush → UI → Build UI Art.", nameof(height));
+        }
+    }
+
+    /// <summary>
+    /// The interface surfaces baked per theme (Module 50). The numbers are
+    /// saved in prefabs, so each keeps its own.
     /// </summary>
     public enum ThemeSurface
     {
@@ -176,6 +260,18 @@ namespace GateRush.Runtime
         IconButton = 0,
 
         /// <summary>The round joker button, 148 across, its lip below.</summary>
-        JokerButton = 1
+        JokerButton = 1,
+
+        /// <summary>The card: corner 44, lip 11, high to body over the whole face, one sprite per height, with its shadow margin.</summary>
+        Card = 2,
+
+        /// <summary>The secondary button: corner 50, lip 11, one sprite per height.</summary>
+        SecondaryButton = 3,
+
+        /// <summary>The tab bar's band: a rim line over body to deep.</summary>
+        TabBand = 4,
+
+        /// <summary>The tray: the board's, and the Ranks list's, 9-sliced with its shadow margin.</summary>
+        Tray = 5
     }
 }

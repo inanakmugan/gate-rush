@@ -54,8 +54,14 @@ namespace GateRush.Runtime
         [Tooltip("The main button's top." + WrittenByDefaults)]
         [SerializeField] private Color greenTop;
 
+        [Tooltip("The main button's colour at its middle stop, the share of the face the art recipe names." + WrittenByDefaults)]
+        [SerializeField] private Color greenMiddle;
+
         [Tooltip("The main button's foot." + WrittenByDefaults)]
         [SerializeField] private Color greenFoot;
+
+        [Tooltip("The main button's light line along its top, drawn at the strength the art recipe names." + WrittenByDefaults)]
+        [SerializeField] private Color greenRim;
 
         [Tooltip("The main button's lip." + WrittenByDefaults)]
         [SerializeField] private Color greenLip;
@@ -90,12 +96,49 @@ namespace GateRush.Runtime
         [Tooltip("A \"-1\" on the light panel." + WrittenByDefaults)]
         [SerializeField] private Color lossText;
 
+        [Tooltip("The top of the player's fixed row on Ranks." + WrittenByDefaults)]
+        [SerializeField] private Color highlightTop;
+
+        [Tooltip("The foot of the player's fixed row on Ranks." + WrittenByDefaults)]
+        [SerializeField] private Color highlightFoot;
+
+        [Tooltip("The ring round the first place's avatar on the Ranks podium." + WrittenByDefaults)]
+        [SerializeField] private Color firstPlaceRing;
+
+        [Tooltip("The ring round the second place's avatar on the Ranks podium." + WrittenByDefaults)]
+        [SerializeField] private Color secondPlaceRing;
+
+        [Tooltip("The ring round the third place's avatar on the Ranks podium." + WrittenByDefaults)]
+        [SerializeField] private Color thirdPlaceRing;
+
         [Header("White shapes, tinted at runtime (Build UI Art)")]
         [Tooltip("A white rounded rectangle, 9-sliced: the board's gate slots, floor and cell tiles, and the pills.")]
         [SerializeField] private Sprite roundedShape;
 
-        [Tooltip("A white disc: the count badges.")]
+        [Tooltip("A white disc: the count badges and the streak markers.")]
         [SerializeField] private Sprite circleShape;
+
+        [Header("Fixed-colour shapes (Build UI Art)")]
+        [Tooltip("The main button, green, one per height it is drawn at, its gradient over the whole face at each: Button Primary's face, Play and the Store's price buttons.")]
+        [SerializeField] private SizedSprite[] mainButtons = Array.Empty<SizedSprite>();
+
+        [Tooltip("The gold tag at its one height, sliced side to side: the Store's \"Popular\" and \"Best value\".")]
+        [SerializeField] private Sprite goldTag;
+
+        [Tooltip("The streak track's fill at the track's height, gold, sliced side to side.")]
+        [SerializeField] private Sprite goldFill;
+
+        [Tooltip("The light inner panel, 9-sliced: a card's picture area and the Ranks rows.")]
+        [SerializeField] private Sprite lightPanel;
+
+        [Tooltip("The player's fixed row on Ranks: the light panel's shape at a row's height in the highlight's gradient, sliced side to side.")]
+        [SerializeField] private Sprite highlightRow;
+
+        [Tooltip("The round green plus button of the top bar's pills.")]
+        [SerializeField] private Sprite plusDisc;
+
+        [Tooltip("The white cog glyph on the top bar's settings button.")]
+        [SerializeField] private Sprite cogGlyph;
 
         /// <summary>The themes, in the order their start levels rise.</summary>
         public IReadOnlyList<Theme> Themes => themes ?? Array.Empty<Theme>();
@@ -103,8 +146,14 @@ namespace GateRush.Runtime
         /// <summary>The main button's top.</summary>
         public Color GreenTop => greenTop;
 
+        /// <summary>The main button's colour at its middle stop.</summary>
+        public Color GreenMiddle => greenMiddle;
+
         /// <summary>The main button's foot.</summary>
         public Color GreenFoot => greenFoot;
+
+        /// <summary>The main button's light line along its top.</summary>
+        public Color GreenRim => greenRim;
 
         /// <summary>The main button's lip.</summary>
         public Color GreenLip => greenLip;
@@ -139,11 +188,45 @@ namespace GateRush.Runtime
         /// <summary>A "-1" on the light panel.</summary>
         public Color LossText => lossText;
 
+        /// <summary>The top of the player's fixed row on Ranks.</summary>
+        public Color HighlightTop => highlightTop;
+
+        /// <summary>The foot of the player's fixed row on Ranks.</summary>
+        public Color HighlightFoot => highlightFoot;
+
+        /// <summary>The rings round the podium's avatars, first, second and third.</summary>
+        public IReadOnlyList<Color> PlaceRings => Array.AsReadOnly(new[] { firstPlaceRing, secondPlaceRing, thirdPlaceRing });
+
         /// <summary>The white rounded rectangle, 9-sliced.</summary>
         public Sprite RoundedShape => roundedShape;
 
         /// <summary>The white disc.</summary>
         public Sprite CircleShape => circleShape;
+
+        /// <summary>The main buttons, one per height they are drawn at.</summary>
+        public IReadOnlyList<SizedSprite> MainButtons => mainButtons ?? Array.Empty<SizedSprite>();
+
+        /// <summary>The gold tag, sliced side to side.</summary>
+        public Sprite GoldTag => goldTag;
+
+        /// <summary>The streak track's gold fill, sliced side to side.</summary>
+        public Sprite GoldFill => goldFill;
+
+        /// <summary>The light inner panel, 9-sliced.</summary>
+        public Sprite LightPanel => lightPanel;
+
+        /// <summary>The player's fixed row on Ranks, sliced side to side.</summary>
+        public Sprite HighlightRow => highlightRow;
+
+        /// <summary>The round green plus button.</summary>
+        public Sprite PlusDisc => plusDisc;
+
+        /// <summary>The white cog glyph.</summary>
+        public Sprite CogGlyph => cogGlyph;
+
+        /// <summary>The main button baked to be drawn <paramref name="height"/> high in canvas units: its face and lip, as it has no shadow margin.</summary>
+        /// <exception cref="ArgumentException">None is baked at that height.</exception>
+        public Sprite MainButtonOf(int height) => SizedSprite.Of(MainButtons, height, "main button");
 
         /// <summary>The start levels of <see cref="Themes"/>, in order.</summary>
         public IReadOnlyList<int> StartLevels
@@ -227,6 +310,9 @@ namespace GateRush.Runtime
                 AddIfMissing(problems, element, theme.Tray, "Tray", "Build UI Art");
                 AddIfMissing(problems, element, theme.IconButton, "Icon Button", "Build UI Art");
                 AddIfMissing(problems, element, theme.JokerButton, "Joker Button", "Build UI Art");
+                AddIfMissing(problems, element, theme.Cards, "Cards");
+                AddIfMissing(problems, element, theme.SecondaryButtons, "Secondary Buttons");
+                AddIfMissing(problems, element, theme.TabBand, "Tab Band", "Build UI Art");
 
                 foreach (ThemeColor role in Enum.GetValues(typeof(ThemeColor)))
                 {
@@ -241,10 +327,11 @@ namespace GateRush.Runtime
 
             var fixedColours = new (Color colour, string field)[]
             {
-                (greenTop, "Green Top"), (greenFoot, "Green Foot"), (greenLip, "Green Lip"), (redTop, "Red Top"),
-                (redFoot, "Red Foot"), (redLip, "Red Lip"), (goldTop, "Gold Top"), (goldFoot, "Gold Foot"),
-                (goldLip, "Gold Lip"), (panelTop, "Panel Top"), (panelFoot, "Panel Foot"), (tagText, "Tag Text"),
-                (lossText, "Loss Text"),
+                (greenTop, "Green Top"), (greenMiddle, "Green Middle"), (greenFoot, "Green Foot"), (greenRim, "Green Rim"),
+                (greenLip, "Green Lip"), (redTop, "Red Top"), (redFoot, "Red Foot"), (redLip, "Red Lip"), (goldTop, "Gold Top"),
+                (goldFoot, "Gold Foot"), (goldLip, "Gold Lip"), (panelTop, "Panel Top"), (panelFoot, "Panel Foot"), (tagText, "Tag Text"),
+                (lossText, "Loss Text"), (highlightTop, "Highlight Top"), (highlightFoot, "Highlight Foot"),
+                (firstPlaceRing, "First Place Ring"), (secondPlaceRing, "Second Place Ring"), (thirdPlaceRing, "Third Place Ring"),
             };
             foreach (var (colour, field) in fixedColours)
             {
@@ -253,6 +340,13 @@ namespace GateRush.Runtime
 
             AddIfMissing(problems, name, roundedShape, "Rounded Shape", "Build UI Art");
             AddIfMissing(problems, name, circleShape, "Circle Shape", "Build UI Art");
+            AddIfMissing(problems, name, MainButtons, "Main Buttons");
+            AddIfMissing(problems, name, goldTag, "Gold Tag", "Build UI Art");
+            AddIfMissing(problems, name, goldFill, "Gold Fill", "Build UI Art");
+            AddIfMissing(problems, name, lightPanel, "Light Panel", "Build UI Art");
+            AddIfMissing(problems, name, highlightRow, "Highlight Row", "Build UI Art");
+            AddIfMissing(problems, name, plusDisc, "Plus Disc", "Build UI Art");
+            AddIfMissing(problems, name, cogGlyph, "Cog Glyph", "Build UI Art");
             return problems;
         }
 
@@ -280,6 +374,24 @@ namespace GateRush.Runtime
             if (sprite == null)
             {
                 problems.Add($"{element}: {field} is not assigned; run Gate Rush → UI → {command}.");
+            }
+        }
+
+        /// <summary>Names <paramref name="field"/> when it holds no sprite, or an entry without one.</summary>
+        private static void AddIfMissing(List<string> problems, string element, IReadOnlyList<SizedSprite> sprites, string field)
+        {
+            if (sprites.Count == 0)
+            {
+                problems.Add($"{element}: {field} is empty; run Gate Rush → UI → Build UI Art.");
+                return;
+            }
+
+            for (var i = 0; i < sprites.Count; i++)
+            {
+                if (sprites[i].Sprite == null)
+                {
+                    problems.Add($"{element}: {field} element {i} has no sprite; run Gate Rush → UI → Build UI Art.");
+                }
             }
         }
 

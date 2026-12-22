@@ -26,6 +26,27 @@ MonoBehaviour:
     tray: {fileID: 21300000, guid: 563141ab4bfb6184d874f01ff66f70bf, type: 3}
     iconButton: {fileID: 21300000, guid: 82b49f0ddadb45a42bf612fa07e29848, type: 3}
     jokerButton: {fileID: 21300000, guid: a7211283bb5792947b49fe71466defed, type: 3}
+    cards:
+    - height: 473
+      sprite: {fileID: 21300000, guid: 9d007ed46ee33d74b8009e56ea018997, type: 3}
+    - height: 190
+      sprite: {fileID: 21300000, guid: 85ad4b086ba8af94491722ee9105359c, type: 3}
+    - height: 228
+      sprite: {fileID: 21300000, guid: 8b77d19271b83154e995382b639bae57, type: 3}
+    - height: 256
+      sprite: {fileID: 21300000, guid: 0a09375af21a59d48ba51dc77021e101, type: 3}
+    - height: 387
+      sprite: {fileID: 21300000, guid: 23a19548d0c3fd54f8d3ec4cf9f02872, type: 3}
+    - height: 321
+      sprite: {fileID: 21300000, guid: 04c48549eed424b4fbe6022e3f81c9f5, type: 3}
+    - height: 297
+      sprite: {fileID: 21300000, guid: a014a076d8d8aee4ebdf5cfef737ff68, type: 3}
+    secondaryButtons:
+    - height: 150
+      sprite: {fileID: 21300000, guid: 560a3278f914d534f816744c51734c3f, type: 3}
+    - height: 140
+      sprite: {fileID: 21300000, guid: 93883ddf76541f0418fce822c2bed7ff, type: 3}
+    tabBand: {fileID: 21300000, guid: 3f7caf556b541264493daddaa73186c6, type: 3}
   - startLevel: 11
     painting: {fileID: 21300000, guid: 9bb5410bc4c6d0b41a136809029c0b2c, type: 3}
     sky: {fileID: 21300000, guid: daa2fcbc00acb3244b4dbdb68ea3ba67, type: 3}
@@ -39,6 +60,27 @@ MonoBehaviour:
     tray: {fileID: 21300000, guid: 2966caed59fe179468605ed3f06c55bd, type: 3}
     iconButton: {fileID: 21300000, guid: befdaa3a3343bbd40bf231026b3a5045, type: 3}
     jokerButton: {fileID: 21300000, guid: 4c29986e5681f844a87632db12e80d4a, type: 3}
+    cards:
+    - height: 473
+      sprite: {fileID: 21300000, guid: 012b5050833682a469762fa21e711f3e, type: 3}
+    - height: 190
+      sprite: {fileID: 21300000, guid: a7295fde3905b7b42aab5c676b13b1ea, type: 3}
+    - height: 228
+      sprite: {fileID: 21300000, guid: 465ef4193a118c6418a812ea05403ba3, type: 3}
+    - height: 256
+      sprite: {fileID: 21300000, guid: 0d4d93735051e9645baa48f2362e42c3, type: 3}
+    - height: 387
+      sprite: {fileID: 21300000, guid: 1a7993abd41e7af4d8bb1ec4265e6e53, type: 3}
+    - height: 321
+      sprite: {fileID: 21300000, guid: 2d30bf91f5c584f4db5ecbbb9a1b4aa3, type: 3}
+    - height: 297
+      sprite: {fileID: 21300000, guid: 46415055ec506cc4792ec2ba1c3e6368, type: 3}
+    secondaryButtons:
+    - height: 150
+      sprite: {fileID: 21300000, guid: 094370e2807376a4ebe9c790c9a07034, type: 3}
+    - height: 140
+      sprite: {fileID: 21300000, guid: 277f7158c4fea594488f740031319d19, type: 3}
+    tabBand: {fileID: 21300000, guid: 9bb84add9525e1a4c9097a30954c2968, type: 3}
   - startLevel: 21
     painting: {fileID: 21300000, guid: ea965f3f5037c6a4fba167e27ff68bf2, type: 3}
     sky: {fileID: 21300000, guid: 2c36a78e2bd26e8439ce804e3d98ce31, type: 3}
@@ -52,8 +94,31 @@ MonoBehaviour:
     tray: {fileID: 21300000, guid: 7012fdcab7777bd4a877b487579d2fe8, type: 3}
     iconButton: {fileID: 21300000, guid: 3496bf8c12aacb242b1f47625f3acfd7, type: 3}
     jokerButton: {fileID: 21300000, guid: 1d056e51f997a5541a6d9831d9089e83, type: 3}
+    cards:
+    - height: 473
+      sprite: {fileID: 21300000, guid: 400b5b646af98ff428d373ed12b4a77c, type: 3}
+    - height: 190
+      sprite: {fileID: 21300000, guid: 8fdeba25767046142923a1cfa585bc8e, type: 3}
+    - height: 228
+      sprite: {fileID: 21300000, guid: 3ef20455f98479943b4e8dbac6699214, type: 3}
+    - height: 256
+      sprite: {fileID: 21300000, guid: f17013e24ff14a94195c4b11609d2cc8, type: 3}
+    - height: 387
+      sprite: {fileID: 21300000, guid: 6d32a1e6ca2b99b4783ff0b0f1aca17b, type: 3}
+    - height: 321
+      sprite: {fileID: 21300000, guid: 1e8420d2ce4875d4784b49a247a0e934, type: 3}
+    - height: 297
+      sprite: {fileID: 21300000, guid: 49ee76c3e04d5934f8868e3a2e839ce5, type: 3}
+    secondaryButtons:
+    - height: 150
+      sprite: {fileID: 21300000, guid: e31c4a394fc888546a03fd5a5b96c20e, type: 3}
+    - height: 140
+      sprite: {fileID: 21300000, guid: 3a195a2c57eab3f429e4857b856da7ad, type: 3}
+    tabBand: {fileID: 21300000, guid: 9a81eb8c6f773bf4081f3bfb59766017, type: 3}
   greenTop: {r: 0.54509807, g: 0.9098039, b: 0.3529412, a: 1}
+  greenMiddle: {r: 0.2784314, g: 0.7607843, b: 0.18039216, a: 1}
   greenFoot: {r: 0.23921569, g: 0.7058824, b: 0.15294118, a: 1}
+  greenRim: {r: 0.8235294, g: 1, b: 0.6901961, a: 1}
   greenLip: {r: 0.16470589, g: 0.5411765, b: 0.10980392, a: 1}
   redTop: {r: 1, g: 0.50980395, b: 0.53333336, a: 1}
   redFoot: {r: 0.93333334, g: 0.26666668, b: 0.3254902, a: 1}
@@ -65,5 +130,27 @@ MonoBehaviour:
   panelFoot: {r: 0.93333334, g: 0.94509804, b: 1, a: 1}
   tagText: {r: 0.41960785, g: 0.22745098, b: 0, a: 1}
   lossText: {r: 0.93333334, g: 0.26666668, b: 0.3254902, a: 1}
+  highlightTop: {r: 1, g: 0.9137255, b: 0.56078434, a: 1}
+  highlightFoot: {r: 1, g: 0.7882353, b: 0.2901961, a: 1}
+  firstPlaceRing: {r: 1, g: 0.68235296, b: 0.13333334, a: 1}
+  secondPlaceRing: {r: 0.6627451, g: 0.7137255, b: 0.83137256, a: 1}
+  thirdPlaceRing: {r: 0.8117647, g: 0.4862745, b: 0.24705882, a: 1}
   roundedShape: {fileID: 21300000, guid: f9a03fabd9f4ffa409478c711afef03a, type: 3}
   circleShape: {fileID: 21300000, guid: b1e968a02b3fa674eb3c49a8b1a0fe4c, type: 3}
+  mainButtons:
+  - height: 209
+    sprite: {fileID: 21300000, guid: 59ed5a3b8456a6342be69a0b80ec53a7, type: 3}
+  - height: 150
+    sprite: {fileID: 21300000, guid: 576c86fee5e8c254493f32facd3f12d9, type: 3}
+  - height: 140
+    sprite: {fileID: 21300000, guid: 976a954d7939cfc4a90d7addf0ab9a82, type: 3}
+  - height: 99
+    sprite: {fileID: 21300000, guid: 7070010035a78f0478be586b21918471, type: 3}
+  - height: 89
+    sprite: {fileID: 21300000, guid: 39c49d1e02f20394ea6c9c3107593bb5, type: 3}
+  goldTag: {fileID: 21300000, guid: 5fc89fc92c64e674da3ad9191952db0f, type: 3}
+  goldFill: {fileID: 21300000, guid: a46f4845db3b71342a0d90a01f7d512d, type: 3}
+  lightPanel: {fileID: 21300000, guid: 3851203bc52b5be40bb62cc65b3bfe5f, type: 3}
+  highlightRow: {fileID: 21300000, guid: 937c194ca834300468243ef732b13d03, type: 3}
+  plusDisc: {fileID: 21300000, guid: 545f0589132909e4799fe409de53ac5a, type: 3}
+  cogGlyph: {fileID: 21300000, guid: 8b708f816834ee54bbbb62b317a4117d, type: 3}

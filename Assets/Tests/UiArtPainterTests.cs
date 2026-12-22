@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using GateRush.Editor;
+using GateRush.UI.Editor;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -11,8 +12,14 @@ namespace GateRush.Tests
     /// paint the same bytes; the tray's stretchable middle is at least 16
     /// pixels tall, its gradient runs in even steps and reaches body within
     /// the top 30 percent of it; the buttons run their gradient over the
-    /// whole face, with the lip in deep beneath; and the white shapes are
-    /// white, clear at their corners and sliced at theirs.
+    /// whole face, with the lip in deep beneath; the cards and the secondary
+    /// buttons, at every height the interface draws them, run evenly from high
+    /// to body over the whole face, corners included, read at a quarter, a
+    /// half and three quarters of it, and their borders take the whole height;
+    /// the main button passes its middle colour at its stop and shows its
+    /// light line at its strength; the gold fill has no lip and no outline;
+    /// the cog is white with a tooth up, gaps and a hole; and the white
+    /// shapes are white, clear at their corners and sliced at theirs.
     /// </summary>
     /// <remarks>
     /// High is black and body white, so the gradient reads off one channel;
@@ -46,6 +53,23 @@ namespace GateRush.Tests
         private static readonly Color Shadow = Color.black;
 
         private static SurfaceColors Colors => new SurfaceColors(Rim, High, Body, Deep, Shadow);
+
+        // The main button's three stops in the same channel: black, a grey
+        // at the recipe's stop, white; its rim red at the recipe's strength.
+        private const double MiddleGrey = 0.5;
+
+        private static SurfaceColors ThreeStops => new SurfaceColors(
+            Rim, UiArtRecipe.MainButtonRimStrength, High, new Color((float)MiddleGrey, (float)MiddleGrey, (float)MiddleGrey, 1f),
+            UiArtRecipe.MainButtonMiddleStop, Body, Deep, Shadow);
+
+        // The shares of the face, from its top, the gradient is read at.
+        private static readonly double[] FaceShares = { 0.25, 0.5, 0.75 };
+
+        // The light line's channel after rounding and its anti-aliased edge.
+        private const double RimTolerance = 4.0;
+
+        // How far inside the cog's tip radius its teeth and gaps are read.
+        private const double CogProbeInset = 4.0;
 
         [Test]
         public void PaintTray_SameColours_PaintsTheSameBytes()
@@ -230,6 +254,136 @@ namespace GateRush.Tests
             Assert.AreEqual(Clear, Pixel(shape, 0, 0).a, "clear at its corner");
             Assert.AreEqual(Opaque, Pixel(shape, shape.Width / 2, shape.Height / 2).a, "opaque in its middle");
         }
+
+        [Test]
+        public void PaintCard_EveryHeightUsed_RunsEvenlyFromHighToBodyAtAQuarterHalfAndThreeQuartersOfTheFace()
+        {
+            foreach (var height in UiPrefabBuilder.CardHeights)
+            {
+                var card = UiArtPainter.PaintCard(Colors, height);
+
+                AssertEvenFace(card, UiArtRecipe.ShadowPadPixels, height, UiArtRecipe.CardLipPixels, t => t, $"card at {height}");
+            }
+        }
+
+        [Test]
+        public void PaintSecondaryButton_EveryHeightUsed_RunsEvenlyFromHighToBodyAtAQuarterHalfAndThreeQuartersOfTheFace()
+        {
+            foreach (var height in UiPrefabBuilder.SecondaryButtonHeights)
+            {
+                var button = UiArtPainter.PaintSecondaryButton(Colors, height);
+
+                AssertEvenFace(button, 0, height, UiArtRecipe.SecondaryButtonLipPixels, t => t, $"secondary button at {height}");
+            }
+        }
+
+        [Test]
+        public void PaintMainButton_EveryHeightUsed_PassesTheMiddleColourAtItsStopEvenlyBetweenTheStops()
+        {
+            foreach (var height in UiPrefabBuilder.MainButtonHeights)
+            {
+                var button = UiArtPainter.PaintMainButton(ThreeStops, height);
+
+                AssertEvenFace(button, 0, height, UiArtRecipe.MainButtonLipPixels, ThreeStopShare, $"main button at {height}");
+            }
+        }
+
+        [Test]
+        public void PaintMainButton_TopRow_CarriesTheLightLineAtItsStrength()
+        {
+            var height = UiPrefabBuilder.MainButtonHeights[0];
+            var button = UiArtPainter.PaintMainButton(ThreeStops, height);
+
+            var pixel = Pixel(button, button.Width / 2, button.Height - 1);
+
+            // Rim red at two thirds over the face's top, which is black.
+            var expected = UiArtRecipe.MainButtonRimStrength * byte.MaxValue;
+            Assert.AreEqual(expected, pixel.r, RimTolerance, "the light line's red, at its strength");
+            Assert.AreEqual(0, pixel.g, RimTolerance, "nothing of the face's middle colour so near its top");
+        }
+
+        [Test]
+        public void PaintCard_EveryHeightUsed_BordersTakeTheWholeHeightSoNothingStretches()
+        {
+            foreach (var height in UiPrefabBuilder.CardHeights)
+            {
+                var card = UiArtPainter.PaintCard(Colors, height);
+
+                Assert.AreEqual(height + 2 * UiArtRecipe.ShadowPadPixels, card.Height, $"card at {height}: its face, lip and margin");
+                Assert.AreEqual(card.Height, card.Border.y + card.Border.w, $"card at {height}: top and bottom borders");
+                Assert.AreEqual(UiArtRecipe.ShadowPadPixels + UiArtRecipe.CardCornerPixels, card.Border.x, $"card at {height}: left");
+            }
+        }
+
+        [Test]
+        public void PaintGoldFill_Height_RunsFromTopToFootWithNoLipAndNoOutline()
+        {
+            var height = UiPrefabBuilder.GoldFillHeight;
+            var fill = UiArtPainter.PaintGoldFill(High, Body, height);
+            var x = fill.Width / 2;
+
+            var column = Enumerable.Range(0, height).Select(y => Pixel(fill, x, y)).ToList();
+
+            Assert.AreEqual(height, fill.Height);
+            Assert.That(column.All(pixel => pixel.a == Opaque), Is.True, "opaque to its edges: no outline, no lip");
+            Assert.That(column.Zip(column.Skip(1), (lower, upper) => lower.r >= upper.r).All(isDarker => isDarker), Is.True, "lighter towards its foot");
+            Assert.That(column[0].r, Is.GreaterThan(column[height - 1].r), "the foot's colour at the foot");
+        }
+
+        [Test]
+        public void PaintCogGlyph_Shape_IsAWhiteCogWithAToothUpAndAHole()
+        {
+            var cog = UiArtPainter.PaintCogGlyph();
+            var centre = UiArtRecipe.CogGlyphPixels / 2;
+            var insideTip = (int)(UiArtRecipe.CogTipRadiusPixels - CogProbeInset);
+            var betweenTeethX = (int)(centre + insideTip * System.Math.Cos(System.Math.PI / 2 + System.Math.PI / UiArtRecipe.CogTeeth));
+            var betweenTeethY = (int)(centre + insideTip * System.Math.Sin(System.Math.PI / 2 + System.Math.PI / UiArtRecipe.CogTeeth));
+
+            Assert.That(cog.Pixels.All(pixel => pixel.r == Opaque && pixel.g == Opaque && pixel.b == Opaque), Is.True, "white throughout");
+            Assert.AreEqual(Clear, Pixel(cog, 0, 0).a, "clear at its corner");
+            Assert.AreEqual(Clear, Pixel(cog, centre, centre).a, "the hole");
+            Assert.AreEqual(Opaque, Pixel(cog, centre, centre + insideTip).a, "a tooth straight up");
+            Assert.AreEqual(Clear, Pixel(cog, betweenTeethX, betweenTeethY).a, "a gap between two teeth");
+        }
+
+        /// <summary>
+        /// Reads <paramref name="image"/>'s face, <paramref name="height"/>
+        /// high with its <paramref name="lip"/> inside a margin of
+        /// <paramref name="pad"/>, at a quarter, a half and three quarters of
+        /// the way down: the middle column, and a column halfway across the
+        /// rounded corner's border, each as <paramref name="share"/> of the way from
+        /// high (black) to body (white) at that row's centre.
+        /// </summary>
+        private static void AssertEvenFace(ArtImage image, int pad, int height, int lip, System.Func<double, double> share, string what)
+        {
+            var faceTop = image.Height - pad;
+            var faceHeight = height - lip;
+            // Halfway across the left border: inside the rounded corner's
+            // columns, which a stretched middle would never reach.
+            var cornerColumn = (pad + (int)image.Border.x) / 2;
+            foreach (var at in FaceShares)
+            {
+                var row = (int)System.Math.Floor(faceTop - at * faceHeight);
+                var t = (faceTop - (row + 0.5)) / faceHeight;
+                var expected = share(t) * byte.MaxValue;
+
+                var middle = Pixel(image, image.Width / 2, row);
+                var corner = Pixel(image, cornerColumn, row);
+
+                Assert.AreEqual(expected, middle.r, StepTolerance, $"{what}: the middle at {at} of the face");
+                if (corner.a == Opaque)
+                {
+                    Assert.AreEqual(middle.r, corner.r, StepTolerance, $"{what}: the corner's column carries its row's share at {at}");
+                }
+            }
+        }
+
+        // The share of the main button's face from high (black) to body
+        // (white) through the grey middle at its stop, even between the stops.
+        private static double ThreeStopShare(double t) =>
+            t <= UiArtRecipe.MainButtonMiddleStop
+                ? MiddleGrey * t / UiArtRecipe.MainButtonMiddleStop
+                : MiddleGrey + (1.0 - MiddleGrey) * (t - UiArtRecipe.MainButtonMiddleStop) / (1.0 - UiArtRecipe.MainButtonMiddleStop);
 
         /// <summary>The middle column's gradient rows of <paramref name="tray"/>, from the middle's top down.</summary>
         private static IEnumerable<Color32> GradientRows(ArtImage tray)

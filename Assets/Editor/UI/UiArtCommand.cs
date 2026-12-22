@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using GateRush.Editor;
 using GateRush.Runtime;
 using UnityEditor;
@@ -12,12 +13,18 @@ namespace GateRush.UI.Editor
     /// <summary>
     /// <i>Gate Rush → UI → Build UI Art</i> (Module 50, D84): draws the
     /// interface's shapes from <see cref="UiArtRecipe"/> and the theme
-    /// config's colours — per theme the board's tray, the square icon button
-    /// and the round joker button; once, the white rounded shape and disc
-    /// tinted at runtime — and each theme's sky from its painting, drawn
+    /// config's colours — per theme the board's tray, the square icon button,
+    /// the round joker button, the card and the secondary button at every
+    /// height the interface draws them at (<see cref="UiPrefabBuilder.CardHeights"/>),
+    /// and the tab bar's band; once, the white rounded shape and disc tinted
+    /// at runtime, and in the config's fixed colours the green main button
+    /// at each of its heights, the gold tag, the streak's gold fill, the
+    /// light panel, the player's fixed row, the green plus disc and the white
+    /// cog — and each theme's sky from its painting, drawn
     /// towards the theme's body colour by its blend in the recipe
     /// (<see cref="SkyPainter"/>); writes them with their import settings
-    /// (<see cref="UiArtImport"/>) and assigns them in the theme config.
+    /// (<see cref="UiArtImport"/>) and assigns them in the theme config. Run
+    /// from the menu, it also makes the logo's font (<see cref="LogoFont"/>).
     /// </summary>
     /// <remarks>
     /// Every file and every config value is compared before it is written,
@@ -52,7 +59,7 @@ namespace GateRush.UI.Editor
         public string Name => "Build UI Art";
 
         /// <inheritdoc />
-        public IReadOnlyList<string> Outputs => Paths(DefaultFolders).All;
+        public IReadOnlyList<string> Outputs => new List<string>(Paths(DefaultFolders).All) { LogoFont.AssetPath };
 
         /// <summary>The folders of the project's art.</summary>
         public static ArtFolders DefaultFolders => new ArtFolders(InterfaceFolder, SkiesFolder, ShapesFolder);
@@ -68,6 +75,11 @@ namespace GateRush.UI.Editor
             if (AssetDatabase.LoadAssetAtPath<ThemeConfig>(ThemeDefaults.ConfigPath) == null && !willExist(ThemeDefaults.ConfigPath))
             {
                 missing.Add($"{ThemeDefaults.ConfigPath} is missing; Apply Theme Defaults makes it.");
+            }
+
+            if (!File.Exists(LogoFont.SourceFontPath))
+            {
+                missing.Add($"{LogoFont.SourceFontPath} is missing; the logo's font is made from it.");
             }
 
             foreach (var painting in ThemeDefaults.PaintingPaths)
@@ -91,6 +103,7 @@ namespace GateRush.UI.Editor
             }
 
             var report = Build(config, DefaultFolders);
+            report.Add(LogoFont.Build(LogoFont.AssetPath));
             Debug.Log($"{LogPrefix}: {report}");
         }
 
@@ -129,9 +142,20 @@ namespace GateRush.UI.Editor
                 }
 
                 var colors = new SurfaceColors(theme.Rim, theme.High, theme.Body, theme.Deep, theme.Ink);
-                report.Add(UiArtImport.Write(paths.Trays[i], UiArtPainter.PaintTray(colors), UiArtRecipe.ShapePixelsPerUnit, ShapeMaxSize));
-                report.Add(UiArtImport.Write(paths.IconButtons[i], UiArtPainter.PaintIconButton(colors), UiArtRecipe.ShapePixelsPerUnit, ShapeMaxSize));
-                report.Add(UiArtImport.Write(paths.JokerButtons[i], UiArtPainter.PaintJokerButton(colors), UiArtRecipe.ShapePixelsPerUnit, ShapeMaxSize));
+                report.Add(Write(paths.Trays[i], UiArtPainter.PaintTray(colors)));
+                report.Add(Write(paths.IconButtons[i], UiArtPainter.PaintIconButton(colors)));
+                report.Add(Write(paths.JokerButtons[i], UiArtPainter.PaintJokerButton(colors)));
+                for (var h = 0; h < paths.CardHeights.Count; h++)
+                {
+                    report.Add(Write(paths.Cards[i][h], UiArtPainter.PaintCard(colors, paths.CardHeights[h])));
+                }
+
+                for (var h = 0; h < paths.SecondaryButtonHeights.Count; h++)
+                {
+                    report.Add(Write(paths.SecondaryButtons[i][h], UiArtPainter.PaintSecondaryButton(colors, paths.SecondaryButtonHeights[h])));
+                }
+
+                report.Add(Write(paths.TabBands[i], UiArtPainter.PaintTabBand(theme.Rim, theme.Body, theme.Deep)));
                 var sky = SkyPainter.BlendTowards(PaintSky(AssetDatabase.GetAssetPath(theme.Painting)), theme.Body, UiArtRecipe.SkyBodyBlends[i]);
                 report.Add(UiArtImport.Write(paths.Skies[i], sky, UiArtRecipe.ShapePixelsPerUnit, SkyMaxSize));
 
@@ -139,13 +163,44 @@ namespace GateRush.UI.Editor
                 isChanged |= Assign(element, "tray", paths.Trays[i]);
                 isChanged |= Assign(element, "iconButton", paths.IconButtons[i]);
                 isChanged |= Assign(element, "jokerButton", paths.JokerButtons[i]);
+                isChanged |= AssignSized(SerializedWrites.Find(element, "cards"), paths.CardHeights, CardPad, paths.Cards[i]);
+                isChanged |= AssignSized(SerializedWrites.Find(element, "secondaryButtons"), paths.SecondaryButtonHeights, 0, paths.SecondaryButtons[i]);
+                isChanged |= Assign(element, "tabBand", paths.TabBands[i]);
                 isChanged |= Assign(element, "sky", paths.Skies[i]);
             }
 
-            report.Add(UiArtImport.Write(paths.RoundedShape, UiArtPainter.PaintRoundedShape(), UiArtRecipe.ShapePixelsPerUnit, ShapeMaxSize));
-            report.Add(UiArtImport.Write(paths.CircleShape, UiArtPainter.PaintCircleShape(), UiArtRecipe.ShapePixelsPerUnit, ShapeMaxSize));
+            // The fixed-colour shapes: their colours are the config's own, the
+            // same in every theme. The main button passes its middle colour
+            // and shows its light line at the recipe's strength; the others'
+            // rim is their top colour, so they show no light line, as in the
+            // design.
+            var green = new SurfaceColors(
+                config.GreenRim, UiArtRecipe.MainButtonRimStrength, config.GreenTop, config.GreenMiddle, UiArtRecipe.MainButtonMiddleStop,
+                config.GreenFoot, config.GreenLip, Color.clear);
+            var plainGreen = new SurfaceColors(config.GreenTop, config.GreenTop, config.GreenFoot, config.GreenLip, Color.clear);
+            var gold = new SurfaceColors(config.GoldTop, config.GoldTop, config.GoldFoot, config.GoldLip, Color.clear);
+            report.Add(Write(paths.RoundedShape, UiArtPainter.PaintRoundedShape()));
+            report.Add(Write(paths.CircleShape, UiArtPainter.PaintCircleShape()));
+            for (var h = 0; h < paths.MainButtonHeights.Count; h++)
+            {
+                report.Add(Write(paths.MainButtons[h], UiArtPainter.PaintMainButton(green, paths.MainButtonHeights[h])));
+            }
+
+            report.Add(Write(paths.GoldTag, UiArtPainter.PaintTag(gold, UiPrefabBuilder.GoldTagHeight)));
+            report.Add(Write(paths.GoldFill, UiArtPainter.PaintGoldFill(config.GoldTop, config.GoldFoot, UiPrefabBuilder.GoldFillHeight)));
+            report.Add(Write(paths.LightPanel, UiArtPainter.PaintLightPanel(config.PanelTop, config.PanelFoot)));
+            report.Add(Write(paths.HighlightRow, UiArtPainter.PaintHighlightRow(config.HighlightTop, config.HighlightFoot, UiPrefabBuilder.HighlightRowHeight)));
+            report.Add(Write(paths.PlusDisc, UiArtPainter.PaintPlusDisc(plainGreen)));
+            report.Add(Write(paths.CogGlyph, UiArtPainter.PaintCogGlyph()));
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "roundedShape"), LoadSprite(paths.RoundedShape));
             isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "circleShape"), LoadSprite(paths.CircleShape));
+            isChanged |= AssignSized(SerializedWrites.Find(serialized, "mainButtons"), paths.MainButtonHeights, 0, paths.MainButtons);
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "goldTag"), LoadSprite(paths.GoldTag));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "goldFill"), LoadSprite(paths.GoldFill));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "lightPanel"), LoadSprite(paths.LightPanel));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "highlightRow"), LoadSprite(paths.HighlightRow));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "plusDisc"), LoadSprite(paths.PlusDisc));
+            isChanged |= SerializedWrites.Set(SerializedWrites.Find(serialized, "cogGlyph"), LoadSprite(paths.CogGlyph));
 
             report.IsConfigChanged = SerializedWrites.SaveIfChanged(serialized, isChanged);
             return report;
@@ -154,8 +209,35 @@ namespace GateRush.UI.Editor
         /// <summary>Every file <see cref="Build"/> writes under <paramref name="folders"/>.</summary>
         public static ArtPaths Paths(ArtFolders folders) => new ArtPaths(folders);
 
+        // The card's shadow margin, on every side: its sprite is drawn this
+        // much taller than its face and lip, at each end.
+        private const int CardPad = UiArtRecipe.ShadowPadPixels;
+
+        private static UiArtImport.Outcome Write(string path, ArtImage image) =>
+            UiArtImport.Write(path, image, UiArtRecipe.ShapePixelsPerUnit, ShapeMaxSize);
+
         private static bool Assign(SerializedProperty theme, string field, string path) =>
             SerializedWrites.Set(SerializedWrites.Find(theme, field), LoadSprite(path));
+
+        /// <summary>
+        /// Fills the <see cref="SizedSprite"/> array <paramref name="array"/>
+        /// with one entry per height: the height its Image is drawn at — the
+        /// face and lip of <paramref name="heights"/> and the margin of
+        /// <paramref name="pad"/> at each end — and the sprite at the path of
+        /// the same index. True when anything changed.
+        /// </summary>
+        private static bool AssignSized(SerializedProperty array, IReadOnlyList<int> heights, int pad, IReadOnlyList<string> paths)
+        {
+            var isChanged = SerializedWrites.SetArraySize(array, heights.Count);
+            for (var i = 0; i < heights.Count; i++)
+            {
+                var element = array.GetArrayElementAtIndex(i);
+                isChanged |= SerializedWrites.Set(SerializedWrites.Find(element, "height"), heights[i] + 2 * pad);
+                isChanged |= SerializedWrites.Set(SerializedWrites.Find(element, "sprite"), LoadSprite(paths[i]));
+            }
+
+            return isChanged;
+        }
 
         private static Sprite LoadSprite(string path)
         {
@@ -214,34 +296,115 @@ namespace GateRush.UI.Editor
             /// <summary>The paths under <paramref name="folders"/>.</summary>
             public ArtPaths(ArtFolders folders)
             {
+                CardHeights = UiPrefabBuilder.CardHeights;
+                SecondaryButtonHeights = UiPrefabBuilder.SecondaryButtonHeights;
+                MainButtonHeights = UiPrefabBuilder.MainButtonHeights;
+
                 var trays = new string[ThemeNames.Count];
                 var icons = new string[ThemeNames.Count];
                 var jokers = new string[ThemeNames.Count];
+                var cards = new IReadOnlyList<string>[ThemeNames.Count];
+                var secondaries = new IReadOnlyList<string>[ThemeNames.Count];
+                var bands = new string[ThemeNames.Count];
                 var skies = new string[ThemeNames.Count];
                 for (var i = 0; i < ThemeNames.Count; i++)
                 {
                     trays[i] = $"{folders.Interface}/tray_{ThemeNames[i]}.png";
                     icons[i] = $"{folders.Shapes}/icon_button_{ThemeNames[i]}.png";
                     jokers[i] = $"{folders.Shapes}/joker_button_{ThemeNames[i]}.png";
+                    cards[i] = PerHeight($"{folders.Shapes}/card_{ThemeNames[i]}", CardHeights);
+                    secondaries[i] = PerHeight($"{folders.Shapes}/secondary_button_{ThemeNames[i]}", SecondaryButtonHeights);
+                    bands[i] = $"{folders.Shapes}/tab_band_{ThemeNames[i]}.png";
                     skies[i] = $"{folders.Skies}/sky_{ThemeNames[i]}.png";
                 }
 
                 Trays = trays;
                 IconButtons = icons;
                 JokerButtons = jokers;
+                Cards = cards;
+                SecondaryButtons = secondaries;
+                TabBands = bands;
                 Skies = skies;
                 RoundedShape = $"{folders.Shapes}/rounded.png";
                 CircleShape = $"{folders.Shapes}/circle.png";
+                MainButtons = PerHeight($"{folders.Shapes}/main_button", MainButtonHeights);
+                GoldTag = $"{folders.Shapes}/gold_tag.png";
+                GoldFill = $"{folders.Shapes}/gold_fill.png";
+                LightPanel = $"{folders.Shapes}/light_panel.png";
+                HighlightRow = $"{folders.Shapes}/highlight_row.png";
+                PlusDisc = $"{folders.Shapes}/plus_disc.png";
+                CogGlyph = $"{folders.Shapes}/cog_glyph.png";
 
                 var all = new List<string>();
                 all.AddRange(trays);
                 all.AddRange(icons);
                 all.AddRange(jokers);
+                foreach (var perTheme in cards)
+                {
+                    all.AddRange(perTheme);
+                }
+
+                foreach (var perTheme in secondaries)
+                {
+                    all.AddRange(perTheme);
+                }
+
+                all.AddRange(bands);
                 all.AddRange(skies);
                 all.Add(RoundedShape);
                 all.Add(CircleShape);
+                all.AddRange(MainButtons);
+                all.Add(GoldTag);
+                all.Add(GoldFill);
+                all.Add(LightPanel);
+                all.Add(HighlightRow);
+                all.Add(PlusDisc);
+                all.Add(CogGlyph);
                 All = all;
             }
+
+            /// <summary>The heights the cards are baked at, each its face and lip: <see cref="UiPrefabBuilder.CardHeights"/>.</summary>
+            public IReadOnlyList<int> CardHeights { get; }
+
+            /// <summary>The heights the secondary buttons are baked at: <see cref="UiPrefabBuilder.SecondaryButtonHeights"/>.</summary>
+            public IReadOnlyList<int> SecondaryButtonHeights { get; }
+
+            /// <summary>The heights the main buttons are baked at: <see cref="UiPrefabBuilder.MainButtonHeights"/>.</summary>
+            public IReadOnlyList<int> MainButtonHeights { get; }
+
+            /// <summary>The cards, by theme, then by height in the order of <see cref="CardHeights"/>.</summary>
+            public IReadOnlyList<IReadOnlyList<string>> Cards { get; }
+
+            /// <summary>The secondary buttons, by theme, then by height in the order of <see cref="SecondaryButtonHeights"/>.</summary>
+            public IReadOnlyList<IReadOnlyList<string>> SecondaryButtons { get; }
+
+            /// <summary>The tab bar's bands, by theme.</summary>
+            public IReadOnlyList<string> TabBands { get; }
+
+            /// <summary>The green main buttons, by height in the order of <see cref="MainButtonHeights"/>.</summary>
+            public IReadOnlyList<string> MainButtons { get; }
+
+            /// <summary>The gold tag.</summary>
+            public string GoldTag { get; }
+
+            /// <summary>The streak track's gold fill.</summary>
+            public string GoldFill { get; }
+
+            /// <summary>The light inner panel.</summary>
+            public string LightPanel { get; }
+
+            /// <summary>The player's fixed row on Ranks.</summary>
+            public string HighlightRow { get; }
+
+            /// <summary>The round green plus button.</summary>
+            public string PlusDisc { get; }
+
+            /// <summary>The white cog glyph.</summary>
+            public string CogGlyph { get; }
+
+            // One file per height: the stem, then the face's and the lip's height.
+            private static IReadOnlyList<string> PerHeight(string stem, IReadOnlyList<int> heights) =>
+                heights.Select(height => $"{stem}_{height}.png").ToList();
 
             /// <summary>The trays, by theme.</summary>
             public IReadOnlyList<string> Trays { get; }

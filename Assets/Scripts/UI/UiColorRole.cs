@@ -22,7 +22,7 @@ namespace GateRush.UI
         /// <summary>A white icon on a button or a selected tab (<see cref="UiConfig.IconColor"/>).</summary>
         Icon = 1,
 
-        /// <summary>A tab's icon while another tab is selected (<see cref="UiConfig.IdleTabIconColor"/>).</summary>
+        /// <summary>A tab's icon and name while another tab is selected (<see cref="UiConfig.IdleTabIconColor"/>).</summary>
         IdleTabIcon = 2,
 
         /// <summary>The highlight behind the next reward's marker on the streak bar (<see cref="UiConfig.StreakColor"/>).</summary>
@@ -50,6 +50,9 @@ namespace GateRush.UI
         Body = 13,
 
         /// <summary>The theme's rim line (<see cref="GateRush.Runtime.Theme.Rim"/>).</summary>
-        Rim = 14
+        Rim = 14,
+
+        /// <summary>The theme's high, the top of its gradients: the ring of a streak marker still ahead (<see cref="GateRush.Runtime.Theme.High"/>).</summary>
+        High = 15
     }
 }

@@ -116,6 +116,8 @@ namespace GateRush.UI
                     return ThemeColor.Body;
                 case UiColorRole.Rim:
                     return ThemeColor.Rim;
+                case UiColorRole.High:
+                    return ThemeColor.High;
                 default:
                     return null;
             }

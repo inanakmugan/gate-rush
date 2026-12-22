@@ -55,6 +55,18 @@ namespace GateRush.UI.Editor
             return true;
         }
 
+        /// <summary>Sets <paramref name="property"/> to <paramref name="value"/>, compared by ordinal; true when it changed.</summary>
+        public static bool Set(SerializedProperty property, string value)
+        {
+            if (string.Equals(property.stringValue, value, System.StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            property.stringValue = value;
+            return true;
+        }
+
         /// <summary>Sets <paramref name="property"/> to <paramref name="value"/>; true when it changed.</summary>
         public static bool Set(SerializedProperty property, float value)
         {

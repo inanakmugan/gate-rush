@@ -52,7 +52,9 @@ namespace GateRush.UI.Editor
 
         // Module 50's colours that are the same in every theme.
         private static readonly Color32 GreenTop = Hex(0x8BE85A);
+        private static readonly Color32 GreenMiddle = Hex(0x47C22E);
         private static readonly Color32 GreenFoot = Hex(0x3DB427);
+        private static readonly Color32 GreenRim = Hex(0xD2FFB0);
         private static readonly Color32 GreenLip = Hex(0x2A8A1C);
         private static readonly Color32 RedTop = Hex(0xFF8288);
         private static readonly Color32 RedFoot = Hex(0xEE4453);
@@ -64,6 +66,28 @@ namespace GateRush.UI.Editor
         private static readonly Color32 PanelFoot = Hex(0xEEF1FF);
         private static readonly Color32 TagText = Hex(0x6B3A00);
         private static readonly Color32 LossText = Hex(0xEE4453);
+        private static readonly Color32 HighlightTop = Hex(0xFFE98F);
+        private static readonly Color32 HighlightFoot = Hex(0xFFC94A);
+        private static readonly Color32 FirstPlaceRing = Hex(0xFFAE22);
+        private static readonly Color32 SecondPlaceRing = Hex(0xA9B6D4);
+        private static readonly Color32 ThirdPlaceRing = Hex(0xCF7C3F);
+
+        // The UI Config's values Module 50 changed or added: the gold packs'
+        // ribbons, the player's highlight on Ranks, the idle tabs' colour, the
+        // Store's count and unlock lines, the markers' wins, the Ranks title
+        // and "You". The defaults are the UI Config's own field values, so
+        // they are written in one place, UiConfig.cs; this command carries
+        // them into the asset, which keeps the values it was created with.
+        private const string RibbonsField = "ribbons";
+        private const string RibbonProductIdField = "productId";
+        private const string RibbonTextField = "text";
+
+        private static readonly string[] UiColorFields = { "leaderboardHighlightColor", "idleTabIconColor" };
+
+        private static readonly string[] UiTextFields =
+        {
+            "jokerCountFormat", "unlocksAtFormat", "markerWinsFormat", "ranksTitle", "youLabel",
+        };
 
         private const string ThemesField = "themes";
         private const string RuntimeThemeField = "themeConfig";
@@ -77,7 +101,7 @@ namespace GateRush.UI.Editor
         public string Name => "Apply Theme Defaults";
 
         /// <inheritdoc />
-        public IReadOnlyList<string> Outputs { get; } = Array.AsReadOnly(new[] { ConfigPath });
+        public IReadOnlyList<string> Outputs { get; } = Array.AsReadOnly(new[] { ConfigPath, UiPrefabBuilder.UiConfigPath });
 
         /// <summary>Runs this step alone, as its menu item.</summary>
         [MenuItem(MenuPath)]
@@ -127,6 +151,11 @@ namespace GateRush.UI.Editor
                 missing.Add(error);
             }
 
+            if (AssetDatabase.LoadAssetAtPath<UiConfig>(UiPrefabBuilder.UiConfigPath) == null)
+            {
+                missing.Add($"{UiPrefabBuilder.UiConfigPath} is missing.");
+            }
+
             return missing;
         }
 
@@ -150,10 +179,77 @@ namespace GateRush.UI.Editor
             var isChanged = Write(config);
             TryFindRuntimeConfig(out var runtimeConfig, out _);
             var isRuntimeChanged = WriteRuntime(runtimeConfig, config);
+            var isUiChanged = WriteUiTexts(AssetDatabase.LoadAssetAtPath<UiConfig>(UiPrefabBuilder.UiConfigPath));
 
-            Debug.Log(isChanged || isRuntimeChanged
-                ? $"{LogPrefix}: wrote the theme defaults into {ConfigPath}{(isRuntimeChanged ? " and the Runtime Config's link to it and floor line" : string.Empty)}."
-                : $"{LogPrefix}: {ConfigPath} and the Runtime Config already hold the defaults; nothing was written.");
+            if (!isChanged && !isRuntimeChanged && !isUiChanged)
+            {
+                Debug.Log($"{LogPrefix}: {ConfigPath}, the Runtime Config and the UI Config already hold the defaults; nothing was written.");
+                return;
+            }
+
+            var written = new List<string>();
+            if (isChanged)
+            {
+                written.Add($"the theme defaults into {ConfigPath}");
+            }
+
+            if (isRuntimeChanged)
+            {
+                written.Add("the Runtime Config's link to it and floor line");
+            }
+
+            if (isUiChanged)
+            {
+                written.Add($"Module 50's texts and colours into {UiPrefabBuilder.UiConfigPath}");
+            }
+
+            Debug.Log($"{LogPrefix}: wrote {string.Join(", and ", written)}.");
+        }
+
+        /// <summary>
+        /// Writes into <paramref name="uiConfig"/> the values Module 50 gives
+        /// it — the gold packs' ribbons, the colours in <see cref="UiColorFields"/>
+        /// and the formats and texts in <see cref="UiTextFields"/> — from the UI
+        /// Config's own defaults, each where it differs, and saves it when
+        /// anything changed. Every other value is left as it is. True when
+        /// something changed. Public for the tests.
+        /// </summary>
+        public static bool WriteUiTexts(UiConfig uiConfig)
+        {
+            var defaults = ScriptableObject.CreateInstance<UiConfig>();
+            try
+            {
+                var source = new SerializedObject(defaults);
+                var target = new SerializedObject(uiConfig);
+                var isChanged = false;
+                foreach (var field in UiTextFields)
+                {
+                    isChanged |= SerializedWrites.Set(SerializedWrites.Find(target, field), SerializedWrites.Find(source, field).stringValue);
+                }
+
+                foreach (var field in UiColorFields)
+                {
+                    isChanged |= SerializedWrites.Set(SerializedWrites.Find(target, field), SerializedWrites.Find(source, field).colorValue);
+                }
+
+                var sourceRibbons = SerializedWrites.Find(source, RibbonsField);
+                var targetRibbons = SerializedWrites.Find(target, RibbonsField);
+                isChanged |= SerializedWrites.SetArraySize(targetRibbons, sourceRibbons.arraySize);
+                for (var i = 0; i < sourceRibbons.arraySize; i++)
+                {
+                    var from = sourceRibbons.GetArrayElementAtIndex(i);
+                    var to = targetRibbons.GetArrayElementAtIndex(i);
+                    isChanged |= SerializedWrites.Set(
+                        SerializedWrites.Find(to, RibbonProductIdField), SerializedWrites.Find(from, RibbonProductIdField).stringValue);
+                    isChanged |= SerializedWrites.Set(SerializedWrites.Find(to, RibbonTextField), SerializedWrites.Find(from, RibbonTextField).stringValue);
+                }
+
+                return SerializedWrites.SaveIfChanged(target, isChanged);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(defaults);
+            }
         }
 
         /// <summary>
@@ -199,10 +295,11 @@ namespace GateRush.UI.Editor
 
             var shared = new (string field, Color colour)[]
             {
-                ("greenTop", GreenTop), ("greenFoot", GreenFoot), ("greenLip", GreenLip), ("redTop", RedTop),
-                ("redFoot", RedFoot), ("redLip", RedLip), ("goldTop", GoldTop), ("goldFoot", GoldFoot),
-                ("goldLip", GoldLip), ("panelTop", PanelTop), ("panelFoot", PanelFoot), ("tagText", TagText),
-                ("lossText", LossText),
+                ("greenTop", GreenTop), ("greenMiddle", GreenMiddle), ("greenFoot", GreenFoot), ("greenRim", GreenRim),
+                ("greenLip", GreenLip), ("redTop", RedTop), ("redFoot", RedFoot), ("redLip", RedLip), ("goldTop", GoldTop),
+                ("goldFoot", GoldFoot), ("goldLip", GoldLip), ("panelTop", PanelTop), ("panelFoot", PanelFoot), ("tagText", TagText),
+                ("lossText", LossText), ("highlightTop", HighlightTop), ("highlightFoot", HighlightFoot),
+                ("firstPlaceRing", FirstPlaceRing), ("secondPlaceRing", SecondPlaceRing), ("thirdPlaceRing", ThirdPlaceRing),
             };
             foreach (var (field, colour) in shared)
             {

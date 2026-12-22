@@ -73,6 +73,7 @@ namespace GateRush.Tests
         [TestCase(UiColorRole.Cell)]
         [TestCase(UiColorRole.Body)]
         [TestCase(UiColorRole.Rim)]
+        [TestCase(UiColorRole.High)]
         public void IsThemeRole_ThemeRole_IsTrue(UiColorRole role)
         {
             var isThemeRole = UiTint.IsThemeRole(role);
@@ -117,6 +118,7 @@ namespace GateRush.Tests
         [TestCase(UiColorRole.Cell, ThemeColor.Cell)]
         [TestCase(UiColorRole.Body, ThemeColor.Body)]
         [TestCase(UiColorRole.Rim, ThemeColor.Rim)]
+        [TestCase(UiColorRole.High, ThemeColor.High)]
         public void ColorFor_ThemeRole_IsTheThemesColourOfThatName(UiColorRole role, ThemeColor expected)
         {
             var config = ScriptableObject.CreateInstance<UiConfig>();

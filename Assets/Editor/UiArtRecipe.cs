@@ -67,6 +67,98 @@ namespace GateRush.Editor
         /// <summary>A button's rim line.</summary>
         public const int ButtonRimPixels = 3;
 
+        /// <summary>
+        /// The light inner panel's stretchable middle, top to bottom: its
+        /// gradient takes every row, from the panel's top colour to its foot's.
+        /// </summary>
+        public const int SurfaceMiddleHeightPixels = 32;
+
+        /// <summary>The light inner panel's stretchable middle, side to side.</summary>
+        public const int SurfaceMiddleWidthPixels = 16;
+
+        /// <summary>
+        /// The stretchable middle, side to side, of a shape baked at one
+        /// height (the cards, the buttons, the tag, the streak's fill, the
+        /// fixed row): its columns are all alike, so two pixels hold them and
+        /// the atlas keeps its room.
+        /// </summary>
+        public const int BakedMiddleWidthPixels = 2;
+
+        /// <summary>The share of the main button's face, from its top, at which it passes its middle colour (Module 50: 62 percent).</summary>
+        public const double MainButtonMiddleStop = 0.62;
+
+        /// <summary>How strongly the main button's light line covers its face: about two thirds (Module 50).</summary>
+        public const double MainButtonRimStrength = 2.0 / 3.0;
+
+        /// <summary>The card's corner (Module 50).</summary>
+        public const int CardCornerPixels = 44;
+
+        /// <summary>The card's lip.</summary>
+        public const int CardLipPixels = 11;
+
+        /// <summary>The main button's corner.</summary>
+        public const int MainButtonCornerPixels = 58;
+
+        /// <summary>The main button's lip.</summary>
+        public const int MainButtonLipPixels = 14;
+
+        /// <summary>The secondary button's corner.</summary>
+        public const int SecondaryButtonCornerPixels = 50;
+
+        /// <summary>The secondary button's lip.</summary>
+        public const int SecondaryButtonLipPixels = 11;
+
+        /// <summary>The tag's corner.</summary>
+        public const int TagCornerPixels = 24;
+
+        /// <summary>The tag's lip.</summary>
+        public const int TagLipPixels = 5;
+
+        /// <summary>The tag's rim line, thinner than a button's on its smaller face.</summary>
+        public const int TagRimPixels = 2;
+
+        /// <summary>The light inner panel's corner; it has no lip, no rim and no shadow.</summary>
+        public const int LightPanelCornerPixels = 36;
+
+        /// <summary>The round green plus button's diameter, the width of the whole button.</summary>
+        public const int PlusDiscPixels = 60;
+
+        /// <summary>The round green plus button's lip, below the disc.</summary>
+        public const int PlusDiscLipPixels = 4;
+
+        /// <summary>The cog glyph's square, in pixels: drawn large, shown at about 65 units, so its edges stay smooth.</summary>
+        public const int CogGlyphPixels = 128;
+
+        /// <summary>The cog's teeth, one pointing straight up.</summary>
+        public const int CogTeeth = 6;
+
+        /// <summary>The cog's radius at its teeth's tips.</summary>
+        public const double CogTipRadiusPixels = 60.0;
+
+        /// <summary>The cog's radius between its teeth.</summary>
+        public const double CogBodyRadiusPixels = 44.0;
+
+        /// <summary>Half a tooth's width where it leaves the body.</summary>
+        public const double CogToothBaseHalfWidthPixels = 15.0;
+
+        /// <summary>Half a tooth's width at its tip: narrower, so each tooth tapers.</summary>
+        public const double CogToothTipHalfWidthPixels = 11.0;
+
+        /// <summary>The radius of the hole in the cog's middle.</summary>
+        public const double CogHoleRadiusPixels = 21.0;
+
+        /// <summary>How many samples per side each pixel of the cog takes for its edge's coverage.</summary>
+        public const int CogSamplesPerSide = 4;
+
+        /// <summary>The tab bar's band, top to bottom: the bar's height on the reference canvas.</summary>
+        public const int TabBandHeightPixels = 220;
+
+        /// <summary>The tab bar's band, side to side: drawn stretched, so a few pixels hold its columns, which are all alike.</summary>
+        public const int TabBandWidthPixels = 4;
+
+        /// <summary>The tab bar band's light line along its top.</summary>
+        public const int TabBandRimPixels = 4;
+
         /// <summary>The white rounded shape's side.</summary>
         public const int RoundedShapePixels = 64;
 
