@@ -68,7 +68,7 @@ line along its top, a solid darker lip under it and a soft shadow.
 | main button | 58 | 14 | full height round ends are not used |
 | secondary button | 50 | 11 | theme colours |
 | square icon button | 38 | 9 | 128 x 128 |
-| round joker button | circle | 10 | 156 across |
+| round joker button | circle | 10 | 148 across, lip included |
 | pill | half its height | none | deep, slightly sunk |
 | tag | 24 | 5 | gold |
 
@@ -79,19 +79,24 @@ line along its top, a solid darker lip under it and a soft shadow.
 ### Level
 
 - Background: the theme's own sky, the top 42 percent of its painting,
-  enlarged and strongly blurred ahead of time into a small texture. No blur at
-  runtime. It covers the screen at every aspect.
+  enlarged, softly blurred so clouds stay visible, and drawn a little towards
+  the theme's body colour, ahead of time in a small texture. No blur at
+  runtime. It covers the screen at every aspect. No vignette lies over it.
 - Board: one tray behind the whole grid, about 84 units past it on every side,
   with a floor and one lighter tile per floor cell with thin gaps. It replaces
   the separate frame bars. Each gate sits in a deep slot, 6 units larger than
   the gate on each side. Holes and irregular boards keep reading as they do
-  now. Gates and blocks keep their position, size and art.
+  now: a wall is a raised piece on the floor, in the theme's colours. Gates,
+  blocks and generator machines keep their position, size and art; a machine
+  sits on the tray's edge. The measures hold on a six-wide board and scale with
+  the cell.
 - Top: home button left, restart button right with a round-arrow glyph, so it
   does not read as undo. Centre, from the top: the level label as plain text,
   a 336 x 104 timer pill with the hourglass, a 190 x 60 gold pill. No ribbon.
   Lives are not shown in a level.
-- Jokers: three round theme-coloured buttons 230 apart. Owned: a round count
-  badge at the top right. None left: a price label under it. Locked: the icon
+- Jokers: three round theme-coloured buttons 220 apart. Owned: a round count
+  badge at the top right. None left: a price in an ink pill over
+  its foot. Locked: the icon
   faded, a small padlock at the top right corner so the icon stays readable,
   and the unlock level under it. Selected and newly unlocked states stay, with
   a round ring and a round glow that fit the new shape.
@@ -126,8 +131,8 @@ The test store note stays. The page still scrolls when the screen is short.
 The tab and the page are called Ranks. The first three stand on a podium,
 second, first, third, with avatar, medal, name and score. The rest are light
 rows on a tray and scroll. The player's row stays fixed in gold at the tray's
-foot whatever the scroll position. It shows the player's name, or "You" while
-the name is still the default. The demo note, the loading text and the failed
+foot whatever the scroll position, and the list leaves that row out. It shows
+the player's name, or "You" while the name is still the default. The demo note, the loading text and the failed
 text with its retry button stay.
 
 ### Popups
@@ -163,8 +168,8 @@ Content fills the inner panel; a panel is as tall as its content needs.
 Gate Rush/Level Editor
 Gate Rush/Play Level…
 Gate Rush/UI/Rebuild All UI
-Gate Rush/UI/Build UI Art
 Gate Rush/UI/Apply Theme Defaults
+Gate Rush/UI/Build UI Art
 Gate Rush/UI/Apply Hand-Made Prefab Settings
 Gate Rush/UI/Build UI Prefabs
 Gate Rush/UI/Fill Avatar Catalog
@@ -178,10 +183,12 @@ Gate Rush/Dev/Run Tests And Save Results
 Gate Rush/Dev/Move Campaign To Last Level
 ```
 
-- *Build UI Art* draws the shapes above, the blurred skies and the glyphs from
-  code, deterministically, and sets their import settings.
-- *Apply Theme Defaults* writes the themes' defaults into the config asset.
-- *Rebuild All UI* asks once, then runs Build UI Art, Apply Theme Defaults,
+- *Apply Theme Defaults* writes the values above into the config asset each
+  time it runs, so a colour is tuned in the defaults, not in the Inspector.
+- *Build UI Art* draws the shapes above, the blurred skies and the missing
+  glyphs from code and the config's colours, deterministically, and sets their
+  import settings.
+- *Rebuild All UI* asks once, then runs Apply Theme Defaults, Build UI Art,
   Apply Hand-Made Prefab Settings and Build UI Prefabs in that order. It checks
   every input first and stops at the first step that fails, naming it.
 - Running any of them twice changes nothing the second time.
