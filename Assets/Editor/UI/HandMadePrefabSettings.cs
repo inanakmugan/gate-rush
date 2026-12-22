@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -9,7 +10,7 @@ using Object = UnityEngine.Object;
 namespace GateRush.UI.Editor
 {
     /// <summary>
-    /// <i>Gate Rush → Apply Hand-Made Prefab Settings</i>: the one home of the
+    /// <i>Gate Rush → UI → Apply Hand-Made Prefab Settings</i>: the one home of the
     /// values of the hand-made prefabs, which <see cref="UiPrefabBuilder"/>
     /// never writes. Each value is a named constant here, applied by a step
     /// of its prefab; a new hand-made change is added here as a constant and
@@ -204,36 +205,86 @@ namespace GateRush.UI.Editor
         // PressFeedback's serialized configuration.
         private const string PressConfigField = "config";
 
+        /// <summary>This command's place in the menu.</summary>
+        public const string MenuPath = "Gate Rush/UI/Apply Hand-Made Prefab Settings";
+
+        /// <summary>The hand-made prefabs this command writes, in the order it writes them.</summary>
+        public static IReadOnlyList<string> PrefabPaths { get; } = Array.AsReadOnly(new[]
+        {
+            ButtonPrimaryPath, ButtonRoundPath, LevelButtonPath, TopBarPath, TabBarPath, HomePagePath,
+        });
+
+        /// <summary>Runs this command alone, as its menu item (<see cref="RebuildAllUi.RunAlone"/>).</summary>
+        [MenuItem(MenuPath)]
+        public static void ApplyFromMenu() => RebuildAllUi.RunAlone(new Step());
+
         /// <summary>
         /// Applies the settings to Button Primary, Button Round and Level
         /// Button, then to Top Bar, Tab Bar and Home Page, and logs one line
-        /// for each. Without the UI Config, which every press reads, nothing is
-        /// applied.
+        /// for each. Returns every refusal, each naming its prefab; a refused
+        /// prefab is not saved, and the others still are. Without the UI
+        /// Config, which every press reads, nothing is applied.
         /// </summary>
-        [MenuItem("Gate Rush/Apply Hand-Made Prefab Settings")]
-        public static void ApplyFromMenu()
+        public static IReadOnlyList<string> ApplyAll()
         {
+            var refusals = new List<string>();
             var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiPrefabBuilder.UiConfigPath);
             if (config == null)
             {
-                Debug.LogError($"{LogPrefix}: {UiPrefabBuilder.UiConfigPath} is missing; the presses read it. Nothing was applied.");
-                return;
+                refusals.Add($"{UiPrefabBuilder.UiConfigPath} is missing; the presses read it. Nothing was applied.");
+                return refusals;
             }
 
-            Apply(ButtonPrimaryPath, (root, changes) => SetRootPress(root, ButtonPrimaryRootPath, config, changes));
-            var isButtonRoundUsable = Apply(ButtonRoundPath, (root, changes) => SetButtonRound(root, config, changes));
-            Apply(LevelButtonPath, (root, changes) => SetRootPress(root, LevelButtonRootPath, config, changes));
+            Apply(ButtonPrimaryPath, (root, changes) => SetRootPress(root, ButtonPrimaryRootPath, config, changes), refusals);
+            var isButtonRoundUsable = Apply(ButtonRoundPath, (root, changes) => SetButtonRound(root, config, changes), refusals);
+            Apply(LevelButtonPath, (root, changes) => SetRootPress(root, LevelButtonRootPath, config, changes), refusals);
             if (isButtonRoundUsable)
             {
-                Apply(TopBarPath, (root, changes) => SetTopBar(root, config, changes));
+                Apply(TopBarPath, (root, changes) => SetTopBar(root, config, changes), refusals);
             }
             else
             {
-                Debug.LogError($"{LogPrefix}: {TopBarPath} refused: Button Round was refused, and its plus icons follow Button Round.");
+                refusals.Add($"{TopBarPath} refused: Button Round was refused, and its plus icons follow Button Round.");
             }
 
-            Apply(TabBarPath, (root, changes) => SetTabBar(root, config, changes));
-            Apply(HomePagePath, SetHomePage);
+            Apply(TabBarPath, (root, changes) => SetTabBar(root, config, changes), refusals);
+            Apply(HomePagePath, SetHomePage, refusals);
+            return refusals;
+        }
+
+        /// <summary>This command as a step of Rebuild All UI.</summary>
+        public sealed class Step : IRebuildStep
+        {
+            /// <inheritdoc />
+            public string Name => "Apply Hand-Made Prefab Settings";
+
+            /// <inheritdoc />
+            public IReadOnlyList<string> Outputs => PrefabPaths;
+
+            /// <inheritdoc />
+            public IReadOnlyList<string> CheckInputs(Func<string, bool> willExist)
+            {
+                var missing = new List<string>();
+                foreach (var path in PrefabPaths.Prepend(UiPrefabBuilder.UiConfigPath))
+                {
+                    if (AssetDatabase.LoadMainAssetAtPath(path) == null && !willExist(path))
+                    {
+                        missing.Add($"{path} is missing.");
+                    }
+                }
+
+                return missing;
+            }
+
+            /// <inheritdoc />
+            public void Run()
+            {
+                var refusals = ApplyAll();
+                if (refusals.Count > 0)
+                {
+                    throw new InvalidOperationException(string.Join(" ", refusals));
+                }
+            }
         }
 
         /// <summary>
@@ -279,9 +330,10 @@ namespace GateRush.UI.Editor
         /// <summary>
         /// Loads <paramref name="prefabPath"/>, runs <paramref name="steps"/> on
         /// its contents, saves only when they changed something, and logs the
-        /// outcome. Returns false when the prefab was refused.
+        /// outcome. Returns false, with the refusal added to
+        /// <paramref name="refusals"/>, when the prefab was refused.
         /// </summary>
-        private static bool Apply(string prefabPath, Func<GameObject, List<string>, string> steps)
+        private static bool Apply(string prefabPath, Func<GameObject, List<string>, string> steps, List<string> refusals)
         {
             GameObject contents;
             try
@@ -290,7 +342,7 @@ namespace GateRush.UI.Editor
             }
             catch (ArgumentException exception)
             {
-                Debug.LogError($"{LogPrefix}: {prefabPath} refused: it cannot be loaded ({exception.Message}).");
+                refusals.Add($"{prefabPath} refused: it cannot be loaded ({exception.Message}).");
                 return false;
             }
 
@@ -300,7 +352,7 @@ namespace GateRush.UI.Editor
                 var refusal = steps(contents, changes);
                 if (refusal != null)
                 {
-                    Debug.LogError($"{LogPrefix}: {prefabPath} refused: {refusal}. Nothing was saved.");
+                    refusals.Add($"{prefabPath} refused: {refusal}. Nothing was saved.");
                     return false;
                 }
 
