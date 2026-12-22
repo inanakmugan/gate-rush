@@ -145,7 +145,7 @@ favour of a hand-authoring editor with live solver validation.
 
 Unity → Window → General → Test Runner → Edit Mode → Run All
 
-3,400 Edit Mode tests. None of the suites needs a scene: `Core`, `Solver`,
+3,700 Edit Mode tests. None of the suites needs a scene: `Core`, `Solver`,
 `Meta`, `Serialization`, the editor's logic and the plain parts of `Runtime`
 are all tested headless.
 
@@ -169,15 +169,16 @@ run only in the Unity Test Runner. `ci/README.md` lists them.
   cleaned and sized by hand.
 - Button glyphs: [Kenney](https://kenney.nl) — Game Icons, and one
   checkmark from the UI Pack, CC0.
-- Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka), with
-  [Nunito](https://fonts.google.com/specimen/Nunito) ExtraBold as the
-  fallback for Turkish letters, and
+- Fonts: [Titan One](https://fonts.google.com/specimen/Titan+One) for the
+  interface, with [Nunito](https://fonts.google.com/specimen/Nunito)
+  ExtraBold as the fallback for the letters it lacks,
+  [Fredoka](https://fonts.google.com/specimen/Fredoka) for the logo, and
   [Lilita One](https://fonts.google.com/specimen/Lilita+One) for the
   board's labels, all SIL Open Font License 1.1.
 - Sound effects: [Kenney](https://kenney.nl)'s audio packs, CC0, except
   the soft lift and drop sounds, which were made for the game.
 
-The licences of Kenney's glyphs and of the three fonts are kept beside
+The licences of Kenney's glyphs and of the four fonts are kept beside
 the files under `Assets/ThirdParty/`.
 
 ## Note on the web build

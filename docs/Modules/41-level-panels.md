@@ -1,5 +1,10 @@
 # Module 41 — Result panel, confirmation and introduction card
 
+> **Changed by Module 50.** The look of the result panel, the
+> confirmation and the introduction card is Module 50's: the card has a "Got it"
+> button instead of a close button, and the confirmation's red button is named
+> "Leave" or "Restart". What they do is as described here.
+
 **Assembly:** `GateRush.Runtime`, `GateRush.UI`, `GateRush.UI.Editor` (tests in `GateRush.Tests`)
 **Depends on:** Modules 19, 23, 32, 37, 40
 **Phase:** 6.7

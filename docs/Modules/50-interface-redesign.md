@@ -68,13 +68,28 @@ line along its top, a solid darker lip under it and a soft shadow.
 | main button | 58 | 14 | full height round ends are not used |
 | secondary button | 50 | 11 | theme colours |
 | square icon button | 38 | 9 | 128 x 128 |
-| round joker button | circle | 10 | 148 across, lip included |
+| round joker button | circle | 11 | 176 across, without the lip |
 | pill | half its height | none | deep, slightly sunk |
 | tag | 24 | 5 | gold |
 
 The gradient runs over the whole face, from its top edge to the lip, at every
 height a shape is used at; only the tray and the popup body end it early. The
-main button passes #47C22E at 62 percent.
+main button passes #47C22E at 62 percent. A card or a button is baked for each
+height it is drawn at, and the build fails for a height without a sprite. A
+disabled main button keeps its shape in grey.
+
+---
+
+## Text
+
+Every interface text is Titan One, with Nunito for the letters it lacks. The
+logo stays Fredoka and the board's labels stay Lilita One. Titan One runs wide,
+so its font asset carries one scale, 0.88, and Fredoka's line box: the sizes in
+the prefabs and configs, the line pitch and the popup heights keep their
+meaning. Build UI Art makes the asset and stops, naming the character, when
+neither font has one that a text uses. The timer's hourglass stays still while
+the seconds change. In a popup a wrapped, centred text never leaves one word
+alone on its last line; the privacy text and runtime messages are exempt.
 
 ---
 
@@ -98,7 +113,8 @@ main button passes #47C22E at 62 percent.
   does not read as undo. Centre, from the top: the level label as plain text,
   a 336 x 104 timer pill with the hourglass, a 190 x 60 gold pill. No ribbon.
   Lives are not shown in a level.
-- Jokers: three round theme-coloured buttons 220 apart. Owned: a round count
+- Jokers: three round theme-coloured buttons, 176 across, 296 apart. A
+  selected one stays clear of the tallest board's tray. Owned: a round count
   badge at the top right. None left: a price in an ink pill over
   its foot. Locked: the icon
   faded, a small padlock at the top right corner so the icon stays readable,
@@ -108,13 +124,14 @@ main button passes #47C22E at 62 percent.
 ### Home, top bar and tab bar
 
 - Top bar: a square button with the avatar, gold and lives pills with round
-  green plus buttons, and a square settings button with a white glyph. The name under the avatar is removed; the
-  Profile shows it.
+  green plus buttons, and a square settings button with a white glyph. The
+  name under the avatar is removed; the Profile shows it.
 - Streak bar: a theme-coloured panel with the flame and the count, the track,
   and under each marker the wins it needs. Markers never touch: they are
-  spread along the track, and the fill runs evenly between neighbours. The sentence under the track is
-  removed. A collected marker keeps its green tick; the next one is gold.
-- "GATE RUSH" in two lines in the sky, in the interface font: the first line
+  spread along the track, and the fill runs evenly between neighbours. The
+  sentence under the track is removed. A collected marker keeps its green
+  tick; the next one is gold.
+- "GATE RUSH" in two lines in the sky, in Fredoka: the first line
   white to #CFE4FF, the second #FFE884 to #FFB017, with a thick #1D3E96
   outline.
 - Play button 620 wide, its face 196 and its lip 14.
@@ -137,8 +154,8 @@ The tab and the page are called Ranks. The first three stand on a podium,
 second, first, third, with avatar, medal, name and score. The rest are light
 rows on a tray and scroll. The player's row stays fixed in gold at the tray's
 foot whatever the scroll position, and the list leaves that row out. It shows
-the player's name, or "You" while the name is still the default. The demo note, the loading text and the failed
-text with its retry button stay.
+the player's name, or "You" while the name is still the default. The demo
+note, the loading text and the failed text with its retry button stay.
 
 ### Popups
 
@@ -147,11 +164,12 @@ inner panel with the content, and the buttons under it, the main one as wide
 as the content. Popups that close with an X keep it, in the title band.
 Content fills the inner panel; a panel is as tall as its content needs and is
 never empty. The scrim behind a popup is the theme's ink; its alpha is set for
-linear light so that it looks 62 percent dark.
+linear light so that it looks 62 percent dark. Secondary text on the light
+panel reaches 4.5:1 as drawn.
 
 - Level Complete: rays, a 230 coin and the gold earned. Next with a small home
   button beside it. In free play there is no reward: a trophy, then Next, Restart
-  and home.
+  and home. After the campaign's last level one wide Home button.
 - Time's Up: hourglass, heart and "-1", "You lost a life". Restart with home.
   In free play nothing is lost, so the heart, the "-1" and the line are absent.
 - Leave and Restart: heart and "-1", the line that says what is lost, Keep
@@ -220,7 +238,7 @@ Gate Rush/Dev/Delete Retired Files
 - **One colour family per theme.** Colour is information in this game; an
   interface in its own bright colours competes with the blocks.
 - **Theme colours live in one config**, read by prefabs, code and art. The
-  colours baked into `UiPrefabBuilder` constants (R3) go with it.
+  surface colours leave `UiPrefabBuilder`'s constants (R3).
 - **The look is applied by commands**, not by hand in the Inspector (D78).
 - **The interface's shapes are generated by code** (D84), so a colour or a
   corner changes in one place. The painted icons, avatars and paintings of D77

@@ -1,5 +1,9 @@
 # Module 15 — Board and block visuals
 
+> **Changed by Module 50.** The background gradient with
+> its vignette, the floor and the frame are replaced by a themed sky and one
+> tray. The blocks and the gates are as described here and in Module 46.
+
 **Assembly:** `GateRush.Runtime` and `GateRush.Editor` (tests in `GateRush.Tests`)
 **Depends on:** Modules 11, 12, 13
 **Phase:** 2.4a

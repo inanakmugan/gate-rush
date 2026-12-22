@@ -1,5 +1,9 @@
 # Module 32 — Meta wiring
 
+> **Changed by Module 50.** The confirmation offers "Keep
+> playing" first, and its red button is named "Leave" or "Restart" instead of
+> "Lose a life". What the buttons do is as described here.
+
 **Assembly:** `GateRush.Runtime` (tests in `GateRush.Tests`)
 **Depends on:** Modules 17, 19, 21, 23, 25, 29 to 31
 **Phase:** 4.4

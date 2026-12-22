@@ -135,22 +135,34 @@ every request; the bootstrap decides what follows. `UiNavigation`, plain
 C#, keeps the selected tab and the overlay stack. Texts, formats and
 colours set from code live in `UiConfig`.
 
-The screens are uGUI prefabs under `Assets/Prefabs/UI`. The shared parts
-are laid out by hand; the pages, the overlays and the front end that
-holds them are written by an Editor builder in `GateRush.UI.Editor`
-(*Gate Rush → Build UI Prefabs*), which nests the hand-made prefabs and
-never writes them. The values a module decides for the hand-made
-prefabs are set by a second command, `HandMadePrefabSettings` (*Gate
-Rush → Apply Hand-Made Prefab Settings*), which compares before it
-writes and is safe to run at any time (D78).
+The screens are uGUI prefabs under `Assets/Prefabs/UI`. The shared
+buttons are laid out by hand; the bars, the pages, the popups and the
+front end that holds them are written by an Editor builder in
+`GateRush.UI.Editor` (*Gate Rush → UI → Build UI Prefabs*), which nests
+the hand-made prefabs and never writes them. The values a module decides
+for the hand-made prefabs are set by a second command,
+`HandMadePrefabSettings` (*Gate Rush → UI → Apply Hand-Made Prefab
+Settings*). Both compare before they write and are safe to run at any
+time (D78).
+
+The interface's colours come from three themes in one asset, the Theme
+Config: day, sunset and night, each with its start level, painting and
+sky (D84). Buttons, panels, the board's tray and the skies are drawn from
+those colours by *Build UI Art*, not painted by hand, and the same command
+makes the interface's font asset and the logo's. The bootstrap picks
+the theme, from the campaign level in the front end and from the level
+being played in a level, and hands it to the views; `UiTint` and
+`UiThemeSprite` apply it to what they sit on. *Gate Rush → UI → Rebuild
+All UI* runs every step in order.
 
 The level's interface is prefabs too, reached through `ILevelUi` the same
 way: the HUD and the joker bar (Module 40), and the result panel and the
 leave and restart confirmation (Module 41). `LevelBootstrap` builds a
 `LevelUiState` or a `LevelResult` and the level UI shows it. Only the
 introduction card is still built from code in `Runtime`, since it draws
-the mechanics with the game's own art (D46); it takes the theme's panel,
-font and close button from `RuntimeConfig`.
+the mechanics with the game's own art (D46); its shapes come from the
+Theme Config, its colours from the level's theme, and its font and texts
+from `RuntimeConfig`.
 
 ---
 

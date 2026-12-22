@@ -1,5 +1,10 @@
 # Module 43 — Joker unlocks
 
+> **Changed by Module 50.** The New Joker card's title is the
+> joker's name without "!", under a "New joker" tag, and a locked streak reward
+> shows "Opens at Level 10" on a line of its own. The unlock rules are as
+> described here.
+
 **Assembly:** `GateRush.Meta`, `GateRush.Runtime`, `GateRush.UI`, `GateRush.UI.Editor` (tests in `GateRush.Tests`)
 **Depends on:** Modules 19, 31, 33, 36, 37, 40, 41, 42
 **Phase:** 7.2
