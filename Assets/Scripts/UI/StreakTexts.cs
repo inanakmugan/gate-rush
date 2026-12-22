@@ -20,57 +20,12 @@ namespace GateRush.UI
             return Format(config.StreakCountFormat, streak);
         }
 
-        /// <summary>
-        /// The line under the streak bar: at a streak of 0, the first reward's
-        /// wins and the reward (<see cref="UiConfig.FirstRewardFormat"/>);
-        /// otherwise the wins left to the next reward, with
-        /// <see cref="UiConfig.OneMoreWinFormat"/> when one is left;
-        /// <see cref="UiConfig.AllRewardsCollectedLabel"/> past the last
-        /// reward; and empty for an empty table, which has nothing to collect.
-        /// </summary>
-        /// <exception cref="ArgumentNullException"><paramref name="progress"/> or <paramref name="config"/> is null.</exception>
-        public static string BarLine(StreakProgress progress, UiConfig config)
-        {
-            if (progress == null)
-            {
-                throw new ArgumentNullException(nameof(progress));
-            }
-
-            Require(config);
-            if (!progress.NextReward.HasValue)
-            {
-                return progress.States.Count == 0 ? string.Empty : config.AllRewardsCollectedLabel;
-            }
-
-            var next = progress.NextReward.Value;
-            var name = RewardName(next, config);
-            if (progress.Streak == 0)
-            {
-                return Format(config.FirstRewardFormat, next.Wins, name);
-            }
-
-            return progress.WinsToNext == 1
-                ? Format(config.OneMoreWinFormat, name)
-                : Format(config.MoreWinsFormat, progress.WinsToNext, name);
-        }
-
-        /// <summary>
-        /// A reward as the bar's line names it: the joker's name alone for a
-        /// count of 1, otherwise with its count (<see cref="LadderReward"/>).
-        /// </summary>
+        /// <summary>The wins under a marker on the streak bar (Module 50): "3" by default.</summary>
         /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
-        public static string RewardName(StreakReward reward, UiConfig config)
+        public static string MarkerWins(int wins, UiConfig config)
         {
             Require(config);
-            return reward.Count == 1 ? config.JokerName(reward.Joker) : LadderReward(reward, config);
-        }
-
-        /// <summary>A marker's count on the streak bar: empty for a count of 1, which needs no number.</summary>
-        /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
-        public static string MarkerCount(int count, UiConfig config)
-        {
-            Require(config);
-            return count == 1 ? string.Empty : Format(config.MarkerCountFormat, count);
+            return Format(config.MarkerWinsFormat, wins);
         }
 
         /// <summary>The Win Streak overlay's current streak.</summary>

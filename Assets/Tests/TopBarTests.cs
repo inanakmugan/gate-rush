@@ -14,15 +14,16 @@ using Object = UnityEngine.Object;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="TopBar"/>'s name under the avatar (Module 42): Show
-    /// writes the state's name, a later Show replaces it as a refresh does,
-    /// and an unassigned name label is reported as a missing part.
+    /// Covers <see cref="TopBar"/> (Modules 35 and 50): Show writes the lives
+    /// count and their status, a later Show replaces them as a refresh does,
+    /// and an unassigned part is reported as missing. The player's name is
+    /// shown in Profile only, so the bar holds no name label.
     /// </summary>
     /// <remarks>
-    /// The bar is built from code with the fields the hand-made Top Bar
-    /// wires, so these tests read no asset. The states come from
-    /// <see cref="SaveFixture"/>: one save whose name has Turkish letters, and
-    /// a new player's, whose name is the rules' default.
+    /// The bar is built from code with the fields the UI builder wires, so
+    /// these tests read no asset. The states come from
+    /// <see cref="SaveFixture"/>: a save with every field set, and a new
+    /// player's, with full lives.
     /// </remarks>
     public class TopBarTests
     {
@@ -32,7 +33,8 @@ namespace GateRush.Tests
         private UiConfig config;
         private AvatarCatalog catalog;
         private TopBar topBar;
-        private TMP_Text nameLabel;
+        private TMP_Text livesCount;
+        private TMP_Text livesStatus;
 
         [SetUp]
         public void SetUp()
@@ -40,7 +42,7 @@ namespace GateRush.Tests
             config = ScriptableObject.CreateInstance<UiConfig>();
             catalog = ScriptableObject.CreateInstance<AvatarCatalog>();
             root = new GameObject("Top Bar", typeof(RectTransform));
-            topBar = BuildTopBar(root, out nameLabel);
+            topBar = BuildTopBar(root, out livesCount, out livesStatus);
         }
 
         [TearDown]
@@ -52,36 +54,47 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Show_State_ShowsThePlayersName()
+        public void Show_State_ShowsItsLivesCountAndStatus()
         {
             var state = StateOf(SaveFixture.EveryField());
 
             topBar.Show(state, config, catalog);
 
-            Assert.AreEqual(SaveFixture.EveryFieldName, nameLabel.text);
+            Assert.AreEqual(HomeTexts.LivesCount(state.Lives, config), livesCount.text);
+            Assert.AreEqual(HomeTexts.LivesStatus(state.UntilNextLife, config), livesStatus.text);
         }
 
         [Test]
-        public void Show_AgainWithAnotherName_ShowsTheNewName()
+        public void Show_AgainWithFullLives_ShowsTheFullStatus()
         {
             topBar.Show(StateOf(SaveFixture.EveryField()), config, catalog);
-            var renamed = StateOf(SaveFixture.NewPlayerSave(CompletedLevels.Of(Array.Empty<int>()), new SoundSetting()));
+            var full = StateOf(SaveFixture.NewPlayerSave(CompletedLevels.Of(Array.Empty<int>()), new SoundSetting()));
 
-            topBar.Show(renamed, config, catalog);
+            topBar.Show(full, config, catalog);
 
-            Assert.AreEqual(SaveFixture.Rules.DefaultPlayerName, nameLabel.text);
-            Assert.AreNotEqual(SaveFixture.EveryFieldName, nameLabel.text, "the refresh replaced the earlier name");
+            Assert.AreEqual(HomeTexts.LivesCount(full.Lives, config), livesCount.text);
+            Assert.AreEqual(HomeTexts.LivesStatus(full.UntilNextLife, config), livesStatus.text, "the refresh replaced the earlier status");
         }
 
         [Test]
-        public void AddMissing_NameLabelUnassigned_ReportsIt()
+        public void AddMissing_SettingsButtonUnassigned_ReportsIt()
         {
-            SetReferences(topBar, ("nameLabel", (Object)null));
+            SetReferences(topBar, ("settingsButton", (Object)null));
             var missing = new List<string>();
 
             topBar.AddMissing(missing);
 
-            Assert.That(missing, Has.Some.EqualTo("TopBar.nameLabel"), string.Join(" | ", missing));
+            Assert.That(missing, Has.Some.EqualTo("TopBar.settingsButton"), string.Join(" | ", missing));
+        }
+
+        [Test]
+        public void AddMissing_EveryPartAssigned_ReportsNothing()
+        {
+            var missing = new List<string>();
+
+            topBar.AddMissing(missing);
+
+            Assert.IsEmpty(missing, string.Join(" | ", missing));
         }
 
         /// <summary>The front end's state of <paramref name="save"/> at noon, with no levels and no gold packs.</summary>
@@ -92,24 +105,24 @@ namespace GateRush.Tests
                 meta, SaveFixture.Rules, Noon, new LevelCatalog(Array.Empty<(string, int)>()), true, Array.Empty<StoreProduct>());
         }
 
-        /// <summary>A Top Bar with every field the hand-made prefab wires, its name label returned in <paramref name="name"/>.</summary>
-        private static TopBar BuildTopBar(GameObject owner, out TMP_Text name)
+        /// <summary>A Top Bar with every field the UI builder wires, its lives labels returned.</summary>
+        private static TopBar BuildTopBar(GameObject owner, out TMP_Text count, out TMP_Text status)
         {
             var avatar = UiBuilder.CreateRect("Avatar", owner.transform);
             var avatarImage = avatar.gameObject.AddComponent<Image>();
             var avatarButton = avatar.gameObject.AddComponent<Button>();
-            name = AddText(avatar, "Name");
+            count = AddText(owner.transform, "Lives Count");
+            status = AddText(owner.transform, "Lives Status");
 
             var bar = owner.AddComponent<TopBar>();
             SetReferences(
                 bar,
                 ("avatarButton", avatarButton),
                 ("avatarImage", avatarImage),
-                ("nameLabel", name),
                 ("goldLabel", AddText(owner.transform, "Gold Label")),
                 ("goldPlusButton", AddButton(owner.transform, "Gold Plus")),
-                ("livesCountLabel", AddText(owner.transform, "Lives Count")),
-                ("livesStatusLabel", AddText(owner.transform, "Lives Status")),
+                ("livesCountLabel", count),
+                ("livesStatusLabel", status),
                 ("livesPlusButton", AddButton(owner.transform, "Lives Plus")),
                 ("settingsButton", AddButton(owner.transform, "Settings")));
             return bar;
