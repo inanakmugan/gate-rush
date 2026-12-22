@@ -18,11 +18,8 @@ namespace GateRush.Tests
     /// Module 37's win streak texts and Streak colour are checked the same
     /// way, and each joker kind reads its own name. Module 38's Profile and
     /// Haptics texts are checked the same way. Module 39's Leaderboard texts
-    /// and colours are checked the same way. Module 45: the defaults lack
-    /// only the three paintings; an empty list, a missing painting, a first
-    /// start other than 1 and starts not rising are reported; and each
-    /// campaign level, and a finished campaign, show the right painting.
-    /// Module 40's
+    /// and colours are checked the same way. The defaults report nothing:
+    /// the paintings moved to the Theme Config (Module 50). Module 40's
     /// level HUD texts, formats and colours are checked the same way, an
     /// unusable timing is reported, the defaults read as specified, and the
     /// selected joker's ring reads its own colour. Module 41's level panel
@@ -32,121 +29,26 @@ namespace GateRush.Tests
     /// </summary>
     public class UiConfigTests
     {
-        // The spec's paintings: day from level 1, sunset from 11, night from 21.
-        private const int DayStart = 1;
-        private const int SunsetStart = 11;
-        private const int NightStart = 21;
-        private const int BackgroundCount = 3;
-
         private UiConfig config;
-        private Texture2D texture;
-        private Sprite day;
-        private Sprite sunset;
-        private Sprite night;
 
         [SetUp]
         public void SetUp()
         {
             config = ScriptableObject.CreateInstance<UiConfig>();
-            texture = new Texture2D(2, 3);
-            day = Painting("day");
-            sunset = Painting("sunset");
-            night = Painting("night");
         }
 
         [TearDown]
         public void TearDown()
         {
             Object.DestroyImmediate(config);
-            Object.DestroyImmediate(day);
-            Object.DestroyImmediate(sunset);
-            Object.DestroyImmediate(night);
-            Object.DestroyImmediate(texture);
         }
 
         [Test]
-        public void Problems_Defaults_ReportOnlyTheThreeUnassignedPaintings()
+        public void Problems_Defaults_ReportNothing()
         {
-            var problems = config.Problems();
-
-            Assert.AreEqual(BackgroundCount, problems.Count, string.Join(" | ", problems));
-            Assert.That(problems, Has.All.Contains("Painting is not assigned"), string.Join(" | ", problems));
-        }
-
-        [Test]
-        public void Problems_DefaultsWithPaintings_ReportNothing()
-        {
-            SetBackgrounds((DayStart, day), (SunsetStart, sunset), (NightStart, night));
-
             var problems = config.Problems();
 
             Assert.IsEmpty(problems, string.Join(" | ", problems));
-        }
-
-        [Test]
-        public void Problems_NoBackgrounds_IsReported()
-        {
-            SetBackgrounds();
-
-            var problems = config.Problems();
-
-            Assert.That(problems, Has.Some.Contains("Backgrounds is empty"), string.Join(" | ", problems));
-        }
-
-        [Test]
-        public void Problems_BackgroundWithoutPainting_IsReportedByElement()
-        {
-            SetBackgrounds((DayStart, day), (SunsetStart, null), (NightStart, night));
-
-            var problems = config.Problems();
-
-            Assert.That(problems, Has.Some.Contains("Backgrounds element 1: Painting is not assigned"), string.Join(" | ", problems));
-        }
-
-        [Test]
-        public void Problems_FirstBackgroundNotAtLevelOne_IsReported()
-        {
-            SetBackgrounds((DayStart + 1, day), (SunsetStart, sunset));
-
-            var problems = config.Problems();
-
-            Assert.That(problems, Has.Some.Contains("Backgrounds element 0: Start Level must be 1"), string.Join(" | ", problems));
-        }
-
-        [TestCase(DayStart, TestName = "Problems_BackgroundStartingWithThePrevious_IsReported")]
-        [TestCase(DayStart - 1, TestName = "Problems_BackgroundStartingBelowThePrevious_IsReported")]
-        public void Problems_BackgroundStartNotRising_IsReported(int secondStart)
-        {
-            SetBackgrounds((DayStart, day), (secondStart, sunset));
-
-            var problems = config.Problems();
-
-            Assert.That(problems, Has.Some.Contains("Backgrounds element 1: Start Level must be above element 0's"), string.Join(" | ", problems));
-        }
-
-        [TestCase(1, "day")]
-        [TestCase(10, "day")]
-        [TestCase(11, "sunset")]
-        [TestCase(20, "sunset")]
-        [TestCase(21, "night")]
-        [TestCase(30, "night")]
-        public void BackgroundFor_CampaignLevel_IsTheLastPaintingReached(int level, string expected)
-        {
-            SetBackgrounds((DayStart, day), (SunsetStart, sunset), (NightStart, night));
-
-            var painting = config.BackgroundFor(level);
-
-            Assert.AreEqual(expected, painting.name);
-        }
-
-        [Test]
-        public void BackgroundFor_FinishedCampaign_IsTheLastPainting()
-        {
-            SetBackgrounds((DayStart, day), (SunsetStart, sunset), (NightStart, night));
-
-            var painting = config.BackgroundFor(null);
-
-            Assert.AreEqual(night, painting);
         }
 
         [TestCase("playLevelFormat", "Play Level Format")]
@@ -652,30 +554,6 @@ namespace GateRush.Tests
             }
 
             serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        /// <summary>Replaces the backgrounds with <paramref name="entries"/>, in order; a null painting stays unassigned.</summary>
-        private void SetBackgrounds(params (int startLevel, Sprite painting)[] entries)
-        {
-            var serialized = new SerializedObject(config);
-            var list = serialized.FindProperty("backgrounds");
-            Assert.IsNotNull(list, "UiConfig has no serialized field 'backgrounds'.");
-            list.arraySize = entries.Length;
-            for (var i = 0; i < entries.Length; i++)
-            {
-                var entry = list.GetArrayElementAtIndex(i);
-                entry.FindPropertyRelative("startLevel").intValue = entries[i].startLevel;
-                entry.FindPropertyRelative("painting").objectReferenceValue = entries[i].painting;
-            }
-
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private Sprite Painting(string spriteName)
-        {
-            var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Vector2.zero);
-            sprite.name = spriteName;
-            return sprite;
         }
 
         private void SetString(string field, string value)

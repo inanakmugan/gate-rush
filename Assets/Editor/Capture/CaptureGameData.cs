@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using GateRush.Meta;
 using GateRush.Runtime;
-using GateRush.UI;
-using UnityEditor;
 using UnityEngine;
 
 namespace GateRush.Capture.Editor
@@ -17,9 +15,6 @@ namespace GateRush.Capture.Editor
     /// </summary>
     public sealed class CaptureGameData
     {
-        private const string BackgroundsField = "backgrounds";
-        private const string StartLevelField = "startLevel";
-
         /// <summary>Every joker, in kind order.</summary>
         public static readonly IReadOnlyList<JokerKind> JokerKinds =
             new ReadOnlyCollection<JokerKind>((JokerKind[])Enum.GetValues(typeof(JokerKind)));
@@ -68,7 +63,7 @@ namespace GateRush.Capture.Editor
         /// <summary>The campaign level each joker unlocks at, counted from 1.</summary>
         public IReadOnlyDictionary<JokerKind, int> JokerUnlockLevels { get; }
 
-        /// <summary>The campaign level each of the front end's paintings starts at, as UiConfig lists them.</summary>
+        /// <summary>The campaign level each of the front end's paintings starts at: the Theme Config's start levels.</summary>
         public IReadOnlyList<int> PaintingStartLevels { get; }
 
         /// <summary>The number of campaign levels.</summary>
@@ -76,7 +71,7 @@ namespace GateRush.Capture.Editor
 
         /// <summary>
         /// Reads the data of the Level scene's <paramref name="bootstrap"/>:
-        /// its Meta Config's rules, its front end's UiConfig paintings and the
+        /// its Meta Config's rules, its Theme Config's start levels and the
         /// level files in <c>Resources</c>. False with the reason when any of
         /// them cannot be read.
         /// </summary>
@@ -105,14 +100,14 @@ namespace GateRush.Capture.Editor
             }
 
             rules = metaConfig.ToRules();
-            if (!CaptureParts.TryWalk(bootstrap, CaptureParts.FrontEndField + "/" + CaptureParts.FrontEndPaths.Config, out var uiObject, out error)
-                || !(uiObject is UiConfig uiConfig))
+            if (!CaptureParts.TryWalk(bootstrap, CaptureParts.RuntimeConfigField, out var runtimeObject, out error)
+                || !(runtimeObject is RuntimeConfig runtimeConfig))
             {
-                error = error ?? "The front end's config is not a UiConfig.";
+                error = error ?? "The LevelBootstrap's config is not a RuntimeConfig.";
                 return false;
             }
 
-            if (!TryReadPaintings(uiConfig, out var paintings, out error))
+            if (!TryReadPaintings(runtimeConfig.ThemeConfig, out var paintings, out error))
             {
                 return false;
             }
@@ -121,40 +116,19 @@ namespace GateRush.Capture.Editor
         }
 
         /// <summary>
-        /// The campaign levels <paramref name="uiConfig"/>'s paintings start
-        /// at, in its order, read from its serialized list: UiConfig has no
-        /// member that lists them, and none is added for this tool.
+        /// The campaign levels <paramref name="themeConfig"/>'s themes, and so
+        /// their paintings, start at, in its order (Module 50).
         /// </summary>
-        public static bool TryReadPaintings(UiConfig uiConfig, out IReadOnlyList<int> startLevels, out string error)
+        public static bool TryReadPaintings(ThemeConfig themeConfig, out IReadOnlyList<int> startLevels, out string error)
         {
             startLevels = null;
-            if (uiConfig == null)
+            if (themeConfig == null)
             {
-                error = "There is no UiConfig.";
+                error = "There is no Theme Config; run Gate Rush → UI → Apply Theme Defaults.";
                 return false;
             }
 
-            var backgrounds = new SerializedObject(uiConfig).FindProperty(BackgroundsField);
-            if (backgrounds == null || !backgrounds.isArray)
-            {
-                error = $"UiConfig has no '{BackgroundsField}' list.";
-                return false;
-            }
-
-            var paintings = new List<int>();
-            for (var i = 0; i < backgrounds.arraySize; i++)
-            {
-                var startLevel = backgrounds.GetArrayElementAtIndex(i).FindPropertyRelative(StartLevelField);
-                if (startLevel == null)
-                {
-                    error = $"UiConfig's '{BackgroundsField}' entry {i} has no '{StartLevelField}'.";
-                    return false;
-                }
-
-                paintings.Add(startLevel.intValue);
-            }
-
-            startLevels = paintings;
+            startLevels = themeConfig.StartLevels;
             error = null;
             return true;
         }

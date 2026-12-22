@@ -10,7 +10,9 @@ namespace GateRush.UI
     /// heart and joker badge roles (3, 4 and 7) went with Module 45: those
     /// sprites are drawn in their own colours and are not tinted. A tint
     /// still holding one is reported by <see cref="UiTint.AddMissing"/>. The
-    /// scrim role takes 8, so no old badge tint can be read as a scrim.
+    /// scrim role takes 8, so no old badge tint can be read as a scrim. The
+    /// roles from 9 (Module 50) are the theme's colours: a view applies them
+    /// with the theme of its screen (<see cref="UiTint.IsThemeRole"/>).
     /// </remarks>
     public enum UiColorRole
     {
@@ -30,6 +32,24 @@ namespace GateRush.UI
         JokerSelected = 6,
 
         /// <summary>The dim behind every overlay's panel (<see cref="UiConfig.ScrimColor"/>).</summary>
-        Scrim = 8
+        Scrim = 8,
+
+        /// <summary>The theme's deep: pills, lips and slots (Module 50; <see cref="GateRush.Runtime.Theme.Deep"/>).</summary>
+        Deep = 9,
+
+        /// <summary>The theme's ink: dark text and badges (<see cref="GateRush.Runtime.Theme.Ink"/>).</summary>
+        Ink = 10,
+
+        /// <summary>The theme's floor (<see cref="GateRush.Runtime.Theme.Floor"/>).</summary>
+        Floor = 11,
+
+        /// <summary>The theme's cell (<see cref="GateRush.Runtime.Theme.Cell"/>).</summary>
+        Cell = 12,
+
+        /// <summary>The theme's body (<see cref="GateRush.Runtime.Theme.Body"/>).</summary>
+        Body = 13,
+
+        /// <summary>The theme's rim line (<see cref="GateRush.Runtime.Theme.Rim"/>).</summary>
+        Rim = 14
     }
 }

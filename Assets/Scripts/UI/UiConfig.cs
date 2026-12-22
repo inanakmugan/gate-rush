@@ -11,28 +11,23 @@ namespace GateRush.UI
     /// Every text, format string and colour the front end's screens and the
     /// level's interface set from code (Modules 35 to 41, D68, D69, D71 to
     /// D74): the texts that carry a number or change with the state, the
-    /// level panels' titles, lines and labels, the joker names, the theme's
-    /// colours, the colours that change at runtime, and the level HUD's and
-    /// panels' timing, and the front end's paintings by campaign level
-    /// (Module 45). Fixed English titles, layout and colours
+    /// level panels' titles, lines and labels, the joker names, the
+    /// interface's fixed colours, the colours that change at runtime, and the level HUD's and
+    /// panels' timing. The paintings and the theme colours of Module 50 live
+    /// in <see cref="ThemeConfig"/>. Fixed English titles, layout and colours
     /// that never change live on the prefabs.
     /// </summary>
     /// <remarks>
     /// Formats are read with the invariant culture (<see cref="HomeTexts"/>).
     /// <see cref="Problems"/> reports a blank text, a format with a
     /// placeholder beyond the numbers it is given, a fully transparent
-    /// colour, an unusable timing and an unusable list of paintings, each by
-    /// its field's name; the front end
+    /// colour and an unusable timing, each by its field's name; the front end
     /// and the level's interface refuse to open with one
     /// (<see cref="FrontEnd.MissingSetup"/>, <see cref="LevelUi.MissingSetup"/>).
     /// </remarks>
     [CreateAssetMenu(fileName = "UiConfig", menuName = "Gate Rush/UI Config")]
     public sealed partial class UiConfig : ScriptableObject
     {
-        // The campaign's first level, counted from 1: where the first
-        // painting must start. Fixed by the numbering, not tuned.
-        private const int FirstCampaignLevel = 1;
-
         [Header("Texts (formats use the invariant culture)")]
         [Tooltip("Home's play button while the campaign has a level; {0} is its number.")]
         [SerializeField] private string playLevelFormat = "Level {0}";
@@ -357,15 +352,6 @@ namespace GateRush.UI
 
         [Tooltip("The dim behind every overlay's panel. The project blends in linear light, so 0.85 dims as 0.6 would in gamma.")]
         [SerializeField] private Color scrimColor = new Color(0f, 0f, 0f, 0.85f);
-
-        [Header("Front end backgrounds (Module 45)")]
-        [Tooltip("The paintings behind the front end, each with the campaign level it starts at: the first at 1, the starts rising. The last one reached shows, and the last of all once the campaign is over.")]
-        [SerializeField] private BackgroundEntry[] backgrounds =
-        {
-            new BackgroundEntry(1),
-            new BackgroundEntry(11),
-            new BackgroundEntry(21),
-        };
 
         [Header("Colours that change")]
         [Tooltip("A button's label while it can be pressed.")]
@@ -734,37 +720,11 @@ namespace GateRush.UI
         /// <summary>Every other row on the Leaderboard.</summary>
         public Color LeaderboardRowColor => leaderboardRowColor;
 
-        /// <summary>
-        /// The painting behind the front end at <paramref name="campaignLevelNumber"/>
-        /// (Module 45): the last one whose start level the player has reached,
-        /// the first below every start, and the last of all when the number is
-        /// null — the campaign is over, or there is no level order. Null only
-        /// when the list is empty, which <see cref="Problems"/> reports.
-        /// </summary>
-        public Sprite BackgroundFor(int? campaignLevelNumber)
-        {
-            var entries = backgrounds ?? Array.Empty<BackgroundEntry>();
-            Sprite chosen = null;
-            var hasChosen = false;
-            for (var i = 0; i < entries.Length; i++)
-            {
-                if (entries[i] == null)
-                {
-                    continue;
-                }
-
-                if (!hasChosen || !campaignLevelNumber.HasValue || entries[i].StartLevel <= campaignLevelNumber.Value)
-                {
-                    chosen = entries[i].Painting;
-                    hasChosen = true;
-                }
-            }
-
-            return chosen;
-        }
-
         /// <summary>The colour <paramref name="role"/> stands for.</summary>
-        /// <exception cref="ArgumentOutOfRangeException"><paramref name="role"/> is not a declared role.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="role"/> is not a UI Config role: undeclared, or a
+        /// theme role (<see cref="UiTint.IsThemeRole"/>), which a theme gives.
+        /// </exception>
         public Color ColorOf(UiColorRole role)
         {
             switch (role)
@@ -940,45 +900,10 @@ namespace GateRush.UI
             AddIfTransparent(problems, timeBonusColor, "Time Bonus Color");
             AddIfTransparent(problems, jokerBadgeTextColor, "Joker Badge Text Color");
             AddIfTransparent(problems, shortPriceColor, "Short Price Color");
-            AddBackgroundProblems(problems);
             AddGoldFlightProblems(problems);
             AddMotionProblems(problems);
 
             return problems;
-        }
-
-        /// <summary>
-        /// The front end's paintings (Module 45): at least one, each with a
-        /// painting, the first starting at level 1 so every level has one,
-        /// and each later start above the one before.
-        /// </summary>
-        private void AddBackgroundProblems(List<string> problems)
-        {
-            var entries = backgrounds ?? Array.Empty<BackgroundEntry>();
-            if (entries.Length == 0)
-            {
-                problems.Add($"{name}: Backgrounds is empty; the front end needs at least one painting.");
-                return;
-            }
-
-            for (var i = 0; i < entries.Length; i++)
-            {
-                var entry = entries[i];
-                if (entry == null || entry.Painting == null)
-                {
-                    problems.Add($"{name}: Backgrounds element {i}: Painting is not assigned.");
-                }
-
-                var start = entry?.StartLevel ?? 0;
-                if (i == 0 && start != FirstCampaignLevel)
-                {
-                    problems.Add($"{name}: Backgrounds element 0: Start Level must be {FirstCampaignLevel}, so every level has a painting.");
-                }
-                else if (i > 0 && start <= (entries[i - 1]?.StartLevel ?? 0))
-                {
-                    problems.Add($"{name}: Backgrounds element {i}: Start Level must be above element {i - 1}'s.");
-                }
-            }
         }
 
         /// <summary>
@@ -1127,23 +1052,6 @@ namespace GateRush.UI
             public string ProductId => productId;
 
             public string Text => text;
-        }
-
-        /// <summary>One painting behind the front end and the campaign level it starts at, as the Inspector edits it.</summary>
-        [Serializable]
-        private sealed class BackgroundEntry
-        {
-            [SerializeField] private int startLevel;
-            [SerializeField] private Sprite painting;
-
-            public BackgroundEntry(int startLevel)
-            {
-                this.startLevel = startLevel;
-            }
-
-            public int StartLevel => startLevel;
-
-            public Sprite Painting => painting;
         }
     }
 }

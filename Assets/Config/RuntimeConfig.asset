@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GateRush.Runtime::GateRush.Runtime.RuntimeConfig
   cellSprite: {fileID: 7482667652216324306, guid: 11ae25fa028900843b7335ef0991e270, type: 3}
   spriteMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  themeConfig: {fileID: 11400000, guid: fdb231b18c1051444812ef048b05eaaf, type: 2}
   litMaterial: {fileID: 2100000, guid: 60c345dd28f04e9448a2f8b7c6a0809a, type: 2}
   specularMaterial: {fileID: 2100000, guid: baa892730faf26740a5d304a4afacce0, type: 2}
   uiLitMaterial: {fileID: 2100000, guid: 790861bbe77b135408a06c6fcfd4fa84, type: 2}
@@ -147,7 +148,13 @@ MonoBehaviour:
   topBandScreenFraction: 0.16
   bottomBandScreenFraction: 0.145
   frameThicknessCells: 0.45
-  floorUnderlayCells: 0.2
+  floorUnderlayCells: 0.035
+  floorCornerCells: 0.16666667
+  trayMarginCells: 0.5833333
+  gateSlotOutsetCells: 0.041666668
+  gateSlotCornerCells: 0.11111111
+  cellTileGapCells: 0.041666668
+  cellTileCornerCells: 0.11111111
   lipDarken: 0.5
   seamOverlapCells: 0.002
   gateArrowSizeCells: 0.3
@@ -351,6 +358,7 @@ MonoBehaviour:
   introCloseCrossSizeUnits: 66
   introCloseSeconds: 0.15
   introCloseEase: 6
+  introCloseScale: 0.95
   jokerIcons: {fileID: 11400000, guid: ec92205ed001334499340bb9a7d55a35, type: 2}
   jokerIntroductions:
   - joker: 0
@@ -444,6 +452,8 @@ MonoBehaviour:
   labelShadowSoftness: 0.3
   backgroundOrder: -20
   vignetteOrder: -19
+  trayOrder: -3
+  gateSlotOrder: -2
   floorUnderlayOrder: -1
   floorOrder: 0
   elevatorRimOrder: 1

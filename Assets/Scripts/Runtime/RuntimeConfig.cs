@@ -26,7 +26,7 @@ namespace GateRush.Runtime
     /// </summary>
     /// <remarks>
     /// <para>The art sprites are generated in greyscale from the
-    /// <c>ArtRecipe</c> asset (<i>Gate Rush → Generate Art</i>) and tinted here:
+    /// <c>ArtRecipe</c> asset (<i>Gate Rush → Art → Generate Art</i>) and tinted here:
     /// one set serves every colour (D46). What must not take a block's colour —
     /// the outline and the shine (D79), the stud gloss, the arrows, the frost,
     /// the key's gold — has its own sprite and its own colour below.</para>
@@ -39,7 +39,30 @@ namespace GateRush.Runtime
     {
         private const int DefaultBackgroundOrder = -20;
         private const int DefaultVignetteOrder = -19;
+        private const int DefaultTrayOrder = -3;
+        private const int DefaultGateSlotOrder = -2;
         private const int DefaultFloorUnderlayOrder = -1;
+
+        // Module 50's board measures, in units of the 1080-wide reference
+        // canvas, where a six-wide board's cell is 144 units: the defaults of
+        // the cell-based fields below.
+        private const float ReferenceCellPixels = TrayArt.ReferenceCellPixels;
+        private const float TrayMarginPixels = 84f;
+        private const float GateSlotOutsetPixels = 6f;
+        private const float GateSlotCornerPixels = 16f;
+        private const float FloorCornerPixels = 24f;
+        private const float CellTileGapPixels = 6f;
+        private const float CellTileCornerPixels = 16f;
+
+        /// <summary>
+        /// How far the floor reaches past the grid, in cells (Module 50): a
+        /// thin line of about 5 units at the six-wide board's 144-unit cell,
+        /// which with the tiles' half gap shows as an even line round them.
+        /// <i>Apply Theme Defaults</i> writes it into the project's Runtime
+        /// Config.
+        /// </summary>
+        public const float DefaultFloorUnderlayCells = 0.035f;
+
         private const int DefaultFloorOrder = 0;
         private const int DefaultElevatorRimOrder = 1;
         private const int DefaultElevatorHazardOrder = 2;
@@ -144,7 +167,10 @@ namespace GateRush.Runtime
         [Tooltip("Sprite-Unlit-Default. Under the 2D Renderer a lit sprite renders black with no Light 2D.")]
         [SerializeField] private Material spriteMaterial;
 
-        [Header("Lit body materials (Module 46; Gate Rush → Generate Art makes and assigns these)")]
+        [Tooltip("The interface's themes (Module 50): the board's tray, floor, slots and walls, and the level's sky. Linked by Gate Rush → UI → Apply Theme Defaults.")]
+        [SerializeField] private ThemeConfig themeConfig;
+
+        [Header("Lit body materials (Module 46; Gate Rush → Art → Generate Art makes and assigns these)")]
         [Tooltip("Gate Rush/Board Sprite multiplying the colour back by the art recipe's Shade Headroom: the lit faces and the studs.")]
         [SerializeField] private Material litMaterial;
 
@@ -160,16 +186,16 @@ namespace GateRush.Runtime
         [Tooltip("TextMeshPro font asset for the board's labels: its counts, and the counts and marks in the introduction cards' illustrations. Lilita One (D46), created from Assets/ThirdParty/Fonts/LilitaOne. The cards' own texts use Intro Font.")]
         [SerializeField] private TMP_FontAsset labelFont;
 
-        [Tooltip("The label font's material with a soft drop shadow (its underlay): the white digits on badges, padlocks and time-bonus marks (Module 46, pass 2). Gate Rush → Generate Art makes it from Label Font and the Label Shadow values, and assigns it.")]
+        [Tooltip("The label font's material with a soft drop shadow (its underlay): the white digits on badges, padlocks and time-bonus marks (Module 46, pass 2). Gate Rush → Art → Generate Art makes it from Label Font and the Label Shadow values, and assigns it.")]
         [SerializeField] private Material labelShadowMaterial;
 
-        [Tooltip("Lilita One again, with room in its atlas for a wide outline, holding only the time-bonus mark's characters: a second font asset, so the shared one and Label Shadow Material stay as they are. Gate Rush → Generate Art makes it and assigns it.")]
+        [Tooltip("Lilita One again, with room in its atlas for a wide outline, holding only the time-bonus mark's characters: a second font asset, so the shared one and Label Shadow Material stay as they are. Gate Rush → Art → Generate Art makes it and assigns it.")]
         [SerializeField] private TMP_FontAsset labelOutlineFont;
 
-        [Tooltip("Label Outline Font's material with the dark outline and the soft drop shadow: a time-bonus mark's seconds. Gate Rush → Generate Art makes it and assigns it.")]
+        [Tooltip("Label Outline Font's material with the dark outline and the soft drop shadow: a time-bonus mark's seconds. Gate Rush → Art → Generate Art makes it and assigns it.")]
         [SerializeField] private Material labelOutlineMaterial;
 
-        [Header("Generated art (Assets/Art/Generated; Gate Rush → Generate Art assigns these)")]
+        [Header("Generated art (Assets/Art/Generated; Gate Rush → Art → Generate Art assigns these)")]
         [SerializeField] private Sprite quarterOuterSprite;
         [SerializeField] private Sprite quarterEdgeSprite;
         [SerializeField] private Sprite quarterFillSprite;
@@ -237,7 +263,7 @@ namespace GateRush.Runtime
         [SerializeField] private Sprite gateGlowSprite;
         [SerializeField] private Sprite sparkleSprite;
 
-        [Header("Generated mechanics (Module 46, pass 2; Gate Rush → Generate Art assigns these)")]
+        [Header("Generated mechanics (Module 46, pass 2; Gate Rush → Art → Generate Art assigns these)")]
         [SerializeField] private Sprite iceOuterTopLeftSprite;
         [SerializeField] private Sprite iceOuterTopRightSprite;
         [SerializeField] private Sprite iceOuterBottomLeftSprite;
@@ -277,7 +303,7 @@ namespace GateRush.Runtime
         [SerializeField] private Sprite elevatorDoorSprite;
         [SerializeField] private Sprite elevatorHandleSprite;
 
-        [Header("Generated measures (Module 46, pass 2; in cells, Gate Rush → Generate Art writes these from the Art Recipe)")]
+        [Header("Generated measures (Module 46, pass 2; in cells, Gate Rush → Art → Generate Art writes these from the Art Recipe)")]
         [Tooltip("Height of the badge every count sits on: the painted badge's.")]
         [SerializeField] private float badgeHeightCells = 54f / 128f;
 
@@ -333,17 +359,35 @@ namespace GateRush.Runtime
         [Tooltip("Empty space kept on each side of the framed board, and of any generator machine, when fitting the camera, in cells.")]
         [SerializeField] private float sideMarginCells = 0.3f;
 
-        [Tooltip("Part of the screen's height kept free above the board for the HUD, from 0 to 1. Top and bottom together must stay below 1. 0.16 holds the 306-unit HUD of the Module 45 follow-up — ribbon, timer, pills — at the 1920-unit reference height.")]
+        [Tooltip("Part of the screen's height kept free above the board for the HUD, from 0 to 1. Top and bottom together must stay below 1. 0.16 holds Module 50's 306-unit HUD — buttons, level label, timer and gold pills — at the 1920-unit reference height.")]
         [SerializeField] private float topBandScreenFraction = 0.16f;
 
-        [Tooltip("Part of the screen's height kept free below the board for the joker bar, from 0 to 1. Top and bottom together must stay below 1. 0.145 is the most the board-fit floor allows with the top band at 0.16; the 399-unit joker bar (Module 46) is scaled to it, its foot on the band's.")]
+        [Tooltip("Part of the screen's height kept free below the board for the joker bar, from 0 to 1. Top and bottom together must stay below 1. 0.145 is the most the board-fit floor allows with the top band at 0.16; it is 278 units at the 1920-unit reference height, so Module 50's 278-unit joker bar draws in it at full size, centred.")]
         [SerializeField] private float bottomBandScreenFraction = 0.145f;
 
         [Tooltip("Thickness of the frame around the grid, in cells: above 0, at most 1. Closed gates are drawn at this thickness too.")]
         [SerializeField] private float frameThicknessCells = 0.45f;
 
-        [Tooltip("How far the floor's backing reaches past the grid under the frame, in cells, so no background shows between floor and frame. At most the frame thickness.")]
-        [SerializeField] private float floorUnderlayCells = 0.2f;
+        [Tooltip("How far the floor reaches past the grid, in cells: a thin line round the tiles. At most the frame thickness, and less than the tray's margin. Gate Rush → UI → Apply Theme Defaults writes 0.035 here every time it runs.")]
+        [SerializeField] private float floorUnderlayCells = DefaultFloorUnderlayCells;
+
+        [Tooltip("The floor's rounded corner, in cells.")]
+        [SerializeField] private float floorCornerCells = FloorCornerPixels / ReferenceCellPixels;
+
+        [Tooltip("How far the tray reaches past the grid on every side, in cells (Module 50): 84 units at the six-wide board's 144-unit cell. Above the floor's reach.")]
+        [SerializeField] private float trayMarginCells = TrayMarginPixels / ReferenceCellPixels;
+
+        [Tooltip("How much larger than its gate a gate's deep slot is on every side, in cells (Module 50): 6 units at the six-wide board's 144-unit cell.")]
+        [SerializeField] private float gateSlotOutsetCells = GateSlotOutsetPixels / ReferenceCellPixels;
+
+        [Tooltip("A gate slot's rounded corner, in cells.")]
+        [SerializeField] private float gateSlotCornerCells = GateSlotCornerPixels / ReferenceCellPixels;
+
+        [Tooltip("The gap between two floor cells' tiles, in cells, where the floor shows: from 0, below 0.5.")]
+        [SerializeField] private float cellTileGapCells = CellTileGapPixels / ReferenceCellPixels;
+
+        [Tooltip("A floor cell tile's rounded corner, in cells.")]
+        [SerializeField] private float cellTileCornerCells = CellTileCornerPixels / ReferenceCellPixels;
 
         [Tooltip("A previewed cell's rim is the colour with RGB multiplied by this, from 0 (black) to 1 (no darkening).")]
         [SerializeField] private float lipDarken = 0.5f;
@@ -627,7 +671,7 @@ namespace GateRush.Runtime
 
         [SerializeField] private Ease shardEase = Ease.OutQuad;
 
-        [Tooltip("The shards' glassy ice, baked into the three shard sprites by Gate Rush > Generate Art (Module 47): run it again after a change. Opaque.")]
+        [Tooltip("The shards' glassy ice, baked into the three shard sprites by Gate Rush > Art > Generate Art (Module 47): run it again after a change. Opaque.")]
         [SerializeField] private Color shardColor = new Color(0.65882355f, 0.8862745f, 1f);
 
         [Tooltip("Draws each exit, peel and joker cube's white highlight as a second sprite, as a block's is drawn. Off by default: the cube is small, and the highlight doubles its renderers.")]
@@ -983,7 +1027,7 @@ namespace GateRush.Runtime
         [Tooltip("The Level Editor's shutter border. The board's rim is painted in Shutter Rim Color.")]
         [SerializeField] private Color shutterBorderColor = new Color(1.00f, 0.66f, 0.20f);
 
-        [Header("Mechanics (Module 46, pass 2; the painted ones need Gate Rush → Generate Art after a change)")]
+        [Header("Mechanics (Module 46, pass 2; the painted ones need Gate Rush → Art → Generate Art after a change)")]
         [Tooltip("Painted: the ice's thin tint over a frozen block or a closed gate.")]
         [SerializeField] private Color iceTintColor = new Color32(0xD8, 0xF3, 0xFF, 0xFF);
 
@@ -1069,7 +1113,7 @@ namespace GateRush.Runtime
         [Tooltip("Font size of the queued count on a machine's screen: the reference's 26 pixels of 128.")]
         [SerializeField] private float machineCountFontSize = 2.03125f;
 
-        [Tooltip("The colour of the digits' soft drop shadow; its alpha is its strength. Gate Rush → Generate Art writes it into Label Shadow Material.")]
+        [Tooltip("The colour of the digits' soft drop shadow; its alpha is its strength. Gate Rush → Art → Generate Art writes it into Label Shadow Material.")]
         [SerializeField] private Color labelShadowColor = new Color(0f, 0f, 0f, 0.5f);
 
         [Tooltip("How far the shadow falls, x right and y up, in the label shader's underlay units: down and to the right. Written into Label Shadow Material by Generate Art.")]
@@ -1081,6 +1125,13 @@ namespace GateRush.Runtime
         [Header("Sorting orders (back to front; context menu → Reset Sorting Orders)")]
         [SerializeField] private int backgroundOrder = DefaultBackgroundOrder;
         [SerializeField] private int vignetteOrder = DefaultVignetteOrder;
+
+        [Tooltip("The board's tray (Module 50): above the background, under the gate slots.")]
+        [SerializeField] private int trayOrder = DefaultTrayOrder;
+
+        [Tooltip("The gates' deep slots in the tray: under the floor.")]
+        [SerializeField] private int gateSlotOrder = DefaultGateSlotOrder;
+
         [SerializeField] private int floorUnderlayOrder = DefaultFloorUnderlayOrder;
         [SerializeField] private int floorOrder = DefaultFloorOrder;
 
@@ -1499,6 +1550,27 @@ namespace GateRush.Runtime
 
         /// <summary>How far the floor's backing reaches under the frame, in cells.</summary>
         public float FloorUnderlayCells => floorUnderlayCells;
+
+        /// <summary>The interface's themes (Module 50); null until Apply Theme Defaults links it.</summary>
+        public ThemeConfig ThemeConfig => themeConfig;
+
+        /// <summary>The floor's rounded corner, in cells.</summary>
+        public float FloorCornerCells => floorCornerCells;
+
+        /// <summary>How far the tray reaches past the grid on every side, in cells.</summary>
+        public float TrayMarginCells => trayMarginCells;
+
+        /// <summary>How much larger than its gate a gate's slot is on every side, in cells.</summary>
+        public float GateSlotOutsetCells => gateSlotOutsetCells;
+
+        /// <summary>A gate slot's rounded corner, in cells.</summary>
+        public float GateSlotCornerCells => gateSlotCornerCells;
+
+        /// <summary>The gap between two floor cells' tiles, in cells.</summary>
+        public float CellTileGapCells => cellTileGapCells;
+
+        /// <summary>A floor cell tile's rounded corner, in cells.</summary>
+        public float CellTileCornerCells => cellTileCornerCells;
 
         /// <summary>How much each quarter tile is enlarged on every side, in cells.</summary>
         public float SeamOverlapCells => seamOverlapCells;
@@ -2121,6 +2193,12 @@ namespace GateRush.Runtime
         /// <summary>Sorting order of the floor's backing, beneath the tiles.</summary>
         public int FloorUnderlayOrder => floorUnderlayOrder;
 
+        /// <summary>Sorting order of the board's tray.</summary>
+        public int TrayOrder => trayOrder;
+
+        /// <summary>Sorting order of the gates' slots.</summary>
+        public int GateSlotOrder => gateSlotOrder;
+
         /// <summary>Sorting order of the floor tiles.</summary>
         public int FloorOrder => floorOrder;
 
@@ -2640,7 +2718,7 @@ namespace GateRush.Runtime
             {
                 if (material == null)
                 {
-                    problems.Add($"{name}: {shownName} is not assigned; run Gate Rush → Generate Art.");
+                    problems.Add($"{name}: {shownName} is not assigned; run Gate Rush → Art → Generate Art.");
                 }
             }
 
@@ -2733,6 +2811,8 @@ namespace GateRush.Runtime
                 problems.Add($"{name}: Floor Underlay Cells must be at least 0 and at most Frame Thickness Cells.");
             }
 
+            AddBoardThemeProblems(problems);
+
             if (!(lipDarken >= 0f && lipDarken <= 1f))
             {
                 problems.Add($"{name}: Lip Darken must be from 0 to 1.");
@@ -2760,7 +2840,7 @@ namespace GateRush.Runtime
 
             if (!(badgeHeightCells > 0f && badgeDigitWidthCells > 0f && badgePaddingCells >= 0f))
             {
-                problems.Add($"{name}: Badge Height Cells and Badge Digit Width Cells must be positive, and Badge Padding Cells at least 0; run Gate Rush → Generate Art.");
+                problems.Add($"{name}: Badge Height Cells and Badge Digit Width Cells must be positive, and Badge Padding Cells at least 0; run Gate Rush → Art → Generate Art.");
             }
 
             if (!(blockBadgeInsetCells >= 0f && blockBadgeInsetCells < 0.5f))
@@ -2900,17 +2980,17 @@ namespace GateRush.Runtime
 
             if (labelShadowMaterial == null)
             {
-                problems.Add($"{name}: Label Shadow Material is not assigned; run Gate Rush → Generate Art.");
+                problems.Add($"{name}: Label Shadow Material is not assigned; run Gate Rush → Art → Generate Art.");
             }
 
             if (labelOutlineFont == null)
             {
-                problems.Add($"{name}: Label Outline Font is not assigned; run Gate Rush → Generate Art.");
+                problems.Add($"{name}: Label Outline Font is not assigned; run Gate Rush → Art → Generate Art.");
             }
 
             if (labelOutlineMaterial == null)
             {
-                problems.Add($"{name}: Label Outline Material is not assigned; run Gate Rush → Generate Art.");
+                problems.Add($"{name}: Label Outline Material is not assigned; run Gate Rush → Art → Generate Art.");
             }
         }
 
@@ -2937,7 +3017,7 @@ namespace GateRush.Runtime
             {
                 if (!(value >= 0f && value < 0.5f))
                 {
-                    problems.Add($"{name}: {shownName} must be at least 0 and below 0.5; run Gate Rush → Generate Art.");
+                    problems.Add($"{name}: {shownName} must be at least 0 and below 0.5; run Gate Rush → Art → Generate Art.");
                 }
             }
 
@@ -3703,6 +3783,8 @@ namespace GateRush.Runtime
 #endif
             backgroundOrder = DefaultBackgroundOrder;
             vignetteOrder = DefaultVignetteOrder;
+            trayOrder = DefaultTrayOrder;
+            gateSlotOrder = DefaultGateSlotOrder;
             floorUnderlayOrder = DefaultFloorUnderlayOrder;
             floorOrder = DefaultFloorOrder;
             elevatorRimOrder = DefaultElevatorRimOrder;
@@ -3756,6 +3838,48 @@ namespace GateRush.Runtime
 #endif
         }
 
+        /// <summary>
+        /// The constraints on Module 50's board, each message naming its
+        /// field: the theme config is linked and usable; the tray reaches past
+        /// the floor; the slots, gaps and corners are in range; and the tray
+        /// sorts above the background, under the slots, under the floor.
+        /// </summary>
+        private void AddBoardThemeProblems(List<string> problems)
+        {
+            if (themeConfig == null)
+            {
+                problems.Add($"{name}: Theme Config is not assigned; run Gate Rush → UI → Apply Theme Defaults.");
+            }
+            else
+            {
+                problems.AddRange(themeConfig.Problems());
+            }
+
+            if (!(trayMarginCells > floorUnderlayCells) || float.IsInfinity(trayMarginCells))
+            {
+                problems.Add($"{name}: Tray Margin Cells must be finite and above Floor Underlay Cells, so the tray shows around the floor.");
+            }
+
+            if (!(gateSlotOutsetCells >= 0f && gateSlotOutsetCells < trayMarginCells))
+            {
+                problems.Add($"{name}: Gate Slot Outset Cells must be at least 0 and below Tray Margin Cells.");
+            }
+
+            if (!(cellTileGapCells >= 0f && cellTileGapCells < 0.5f))
+            {
+                problems.Add($"{name}: Cell Tile Gap Cells must be at least 0 and below 0.5, so a tile keeps a face.");
+            }
+
+            AddIfNotPositive(problems, floorCornerCells, "Floor Corner Cells");
+            AddIfNotPositive(problems, gateSlotCornerCells, "Gate Slot Corner Cells");
+            AddIfNotPositive(problems, cellTileCornerCells, "Cell Tile Corner Cells");
+
+            if (!(backgroundOrder < trayOrder && trayOrder < gateSlotOrder && gateSlotOrder < floorUnderlayOrder))
+            {
+                problems.Add($"{name}: Tray Order must be above Background Order and below Gate Slot Order, and Gate Slot Order below Floor Underlay Order, so the tray lies under the slots and the slots under the floor.");
+            }
+        }
+
         private void AddIfNotPositive(List<string> problems, float value, string field)
         {
             if (!(value > 0f) || float.IsInfinity(value))
@@ -3785,7 +3909,7 @@ namespace GateRush.Runtime
         {
             if (sprite == null)
             {
-                problems.Add($"{name}: {field} is not assigned; run Gate Rush → Generate Art and assign it from Assets/Art/Generated.");
+                problems.Add($"{name}: {field} is not assigned; run Gate Rush → Art → Generate Art and assign it from Assets/Art/Generated.");
             }
         }
 
