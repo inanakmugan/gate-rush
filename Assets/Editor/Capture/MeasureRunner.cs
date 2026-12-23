@@ -7,6 +7,7 @@ using GateRush.Runtime;
 using GateRush.Serialization;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -17,8 +18,8 @@ namespace GateRush.Capture.Editor
     /// real game into each situation several times, counts its frames with
     /// Unity's own profiler counters (<see cref="FrameRecorders"/>), and
     /// writes the medians and the worst frames to a dated file and to the
-    /// latest one. Nothing of the game is changed for it, and no setting of
-    /// the Editor.
+    /// latest one. Nothing of the game is changed for it. One setting is, for
+    /// some situations: the SRP Batcher, see below.
     /// </summary>
     /// <remarks>
     /// <para><b>A run</b> of a situation is prepared, left alone for a few
@@ -34,6 +35,12 @@ namespace GateRush.Capture.Editor
     /// <para><b>The board redrawn.</b> <see cref="BoardView.ArriveStarted"/> is
     /// raised in the call that redraws the board, so the frame it is raised in
     /// is reported on its own as well.</para>
+    /// <para><b>The SRP Batcher</b> (Module 53) decides whether the board's
+    /// sprites are drawn one by one or joined. Three situations are measured a
+    /// second time, in the same way, with it turned the other way. It is turned
+    /// before the level is loaded, so no sprite was drawn the first way, and
+    /// put back when the situation or the run ends, however it ends. Only the
+    /// running pipeline's switch is turned, which no file holds.</para>
     /// </remarks>
     internal sealed class MeasureRunner : IStepScript
     {
@@ -57,6 +64,10 @@ namespace GateRush.Capture.Editor
         private readonly List<SituationResult> results = new List<SituationResult>();
         private readonly double[] values = new double[FrameRecorders.ColumnCount];
 
+        private readonly RenderSwitch batcher = new RenderSwitch(
+            () => GraphicsSettings.useScriptableRenderPipelineBatching,
+            value => GraphicsSettings.useScriptableRenderPipelineBatching = value);
+
         private int nextSituation;
         private Situation current;
 
@@ -65,6 +76,8 @@ namespace GateRush.Capture.Editor
         private int busiest;
         private LevelContext level;
         private Vector2Int viewSize;
+        private bool isBatcherOnInProject;
+        private string atlasUse = NumberReport.NotAvailable;
 
         private FrameRecorders recorders;
         private VirtualPointer pointer;
@@ -166,6 +179,7 @@ namespace GateRush.Capture.Editor
             // go wrong.
             var isWaitLeftOut = recorders != null && recorders.HasWait;
             counting = null;
+            batcher.Restore();
             StopListening();
             pointer?.Dispose();
             recorders?.Dispose();
@@ -202,6 +216,7 @@ namespace GateRush.Capture.Editor
             level = GameDriver.Context(data, busiest);
 
             pointer = new VirtualPointer();
+            isBatcherOnInProject = batcher.IsOn;
             AddSituations();
 
             // Last: NextScenario takes it as the sign that the start is done.
@@ -224,12 +239,7 @@ namespace GateRush.Capture.Editor
                 Load = () => Home(settings.LivesMissing),
                 IsOver = () => counting.Count >= settings.StillFrames
             });
-            situations.Add(new Situation("Busiest level, standing still")
-            {
-                Load = Level,
-                Prepare = Restart,
-                IsOver = () => counting.Count >= settings.StillFrames
-            });
+            AddBothWays("Busiest level, standing still", StillSituation);
 
             var still = MovePlanner.Find(level, false, settings.MaxSetupMoves);
             var clearing = MovePlanner.Find(level, true, 0);
@@ -242,19 +252,41 @@ namespace GateRush.Capture.Editor
                 After = LetGoInPlace,
                 MarkedFrame = GrabFrame
             });
-            situations.Add(new Situation("Busiest level, dragging a block")
-            {
-                Load = Level,
-                Prepare = () => BeforeDrag(still),
-                EachFrame = count => pointer.MoveTo(Vector2.Lerp(from, to, Mathf.PingPong(count, settings.DragSweepFrames) / settings.DragSweepFrames)),
-                IsOver = () => counting.Count >= settings.DragFrames,
-                After = LetGoInPlace
-            });
-            situations.Add(MoveSituation("Busiest level, a move that clears nothing", still));
+            AddBothWays("Busiest level, dragging a block", name => DragSituation(name, still));
+            AddBothWays("Busiest level, a move that clears nothing", name => MoveSituation(name, still));
             situations.Add(MoveSituation("Busiest level, a move that clears", clearing));
             situations.Add(JokerSituation("Busiest level, a Rocket", JokerKind.Rocket));
             situations.Add(JokerSituation("Busiest level, a Broom", JokerKind.Broom));
         }
+
+        // The same situation twice, one after the other: as the project draws,
+        // and with the SRP Batcher the other way. The first keeps the plain
+        // name in either state, so in a file made while the project drew the
+        // other way that name means the other state;
+        // MeasureReport.AddBatcher makes such a comparison carry a warning.
+        private void AddBothWays(string name, Func<string, Situation> create)
+        {
+            situations.Add(create(name));
+            var turned = create($"{name}, with the SRP Batcher {MeasureReport.OnOrOff(!batcher.IsOn)}");
+            turned.IsBatcherTurned = true;
+            situations.Add(turned);
+        }
+
+        private Situation StillSituation(string name) => new Situation(name)
+        {
+            Load = Level,
+            Prepare = Restart,
+            IsOver = () => counting.Count >= settings.StillFrames
+        };
+
+        private Situation DragSituation(string name, MovePlan plan) => new Situation(name)
+        {
+            Load = Level,
+            Prepare = () => BeforeDrag(plan),
+            EachFrame = count => pointer.MoveTo(Vector2.Lerp(from, to, Mathf.PingPong(count, settings.DragSweepFrames) / settings.DragSweepFrames)),
+            IsOver = () => counting.Count >= settings.DragFrames,
+            After = LetGoInPlace
+        };
 
         private Situation MoveSituation(string name, MovePlan plan) => new Situation(name)
         {
@@ -275,8 +307,28 @@ namespace GateRush.Capture.Editor
             MarkedFrame = RedrawFrame
         };
 
-        /// <summary>Every run of <paramref name="situation"/>, then its result.</summary>
+        /// <summary><paramref name="situation"/> with the SRP Batcher as it asks. The step runner leaves a failed routine through its finally blocks, so the switch goes back then too.</summary>
         private IEnumerator Measure(Situation situation)
+        {
+            if (!situation.IsBatcherTurned)
+            {
+                yield return MeasureRuns(situation);
+                yield break;
+            }
+
+            batcher.Turn();
+            try
+            {
+                yield return MeasureRuns(situation);
+            }
+            finally
+            {
+                batcher.Restore();
+            }
+        }
+
+        /// <summary>Every run of <paramref name="situation"/>, then its result.</summary>
+        private IEnumerator MeasureRuns(Situation situation)
         {
             yield return situation.Load();
             var runs = new List<FrameSeries>();
@@ -326,6 +378,11 @@ namespace GateRush.Capture.Editor
                 {
                     runs.Add(series);
                 }
+            }
+
+            if (situation.IsBatcherTurned && !batcher.IsStillTurned)
+            {
+                throw new CaptureSkipException("something else changed the SRP Batcher during it");
             }
 
             results.Add(SituationResult.Measured(
@@ -386,6 +443,21 @@ namespace GateRush.Capture.Editor
             input.DragStarted += OnDragStarted;
             input.MoveApplied += OnMoveApplied;
             board.ArriveStarted += OnArriveStarted;
+            atlasUse = AtlasUse();
+        }
+
+        private string AtlasUse()
+        {
+            var sprites = new List<(bool IsPacked, string Texture)>();
+            foreach (var renderer in board.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (renderer.sprite != null)
+                {
+                    sprites.Add((renderer.sprite.packed, renderer.sprite.texture.name));
+                }
+            }
+
+            return BoardAtlasUse.Text(sprites);
         }
 
         private void StopListening()
@@ -566,6 +638,8 @@ namespace GateRush.Capture.Editor
             report.AddCondition("Game view", $"{viewSize.x}x{viewSize.y}");
             report.AddFact("about", "These numbers come from the Editor. They are for comparing before with after on one computer, not for how fast the web build is.");
             report.AddCondition("busiest level", busiest.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            MeasureReport.AddBatcher(report, isBatcherOnInProject);
+            report.AddFact("board atlas", atlasUse);
             report.AddFact("frame time", isWaitLeftOut
                 ? $"\"{FrameRecorders.PlayerLoopName}\" less \"{FrameRecorders.WaitName}\", the wait for vSync or a target frame rate"
                 : $"the whole of \"{FrameRecorders.PlayerLoopName}\", because this Unity has no \"{FrameRecorders.WaitName}\" marker; a wait for vSync may be in it");
@@ -621,6 +695,9 @@ namespace GateRush.Capture.Editor
 
             /// <summary>What the frame reported on its own is; null for none.</summary>
             public string MarkedFrame { get; set; }
+
+            /// <summary>Whether it is measured with the SRP Batcher the other way.</summary>
+            public bool IsBatcherTurned { get; set; }
         }
     }
 }

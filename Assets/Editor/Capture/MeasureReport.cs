@@ -62,6 +62,33 @@ namespace GateRush.Capture.Editor
             (FrameColumn.SetPassCalls, "SetPass calls", "count")
         };
 
+        /// <summary>The fact that says how the project draws, on which every section that does not name the SRP Batcher depends.</summary>
+        public const string BatcherFact = "SRP Batcher";
+
+        /// <summary>
+        /// Adds how the SRP Batcher stands in the project (Module 53), as a
+        /// condition: a section keeps its name when the project's switch
+        /// changes, so against a file made in the other state, or one that
+        /// does not say, the changes come with a warning.
+        /// </summary>
+        /// <param name="report">The file's numbers.</param>
+        /// <param name="isOn">Whether the project draws with it on.</param>
+        public static void AddBatcher(NumberReport report, bool isOn)
+        {
+            if (report == null)
+            {
+                throw new ArgumentNullException(nameof(report));
+            }
+
+            // The older files have these very words; another wording would
+            // warn between two files made in the same state.
+            report.AddCondition(
+                BatcherFact, $"{OnOrOff(isOn)} in the project; the sections that name it were measured the other way");
+        }
+
+        /// <summary>How the file writes a switch's state.</summary>
+        public static string OnOrOff(bool isOn) => isOn ? "on" : "off";
+
         /// <summary>Adds a section for <paramref name="result"/>.</summary>
         public static void Add(NumberReport report, SituationResult result)
         {
