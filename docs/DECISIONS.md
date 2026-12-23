@@ -1530,6 +1530,9 @@ it ourselves: more work for no gain at this stage.
 **Later (D86).** The save moves to `localStorage`, so it does carry over from
 one upload to the next.
 
+**Later (D87).** The build has its own page, which fills whatever frame it is
+given, so the viewport no longer has to match the canvas size.
+
 ---
 
 ## D52 — Sound comes before the meta game
@@ -2695,5 +2698,31 @@ upload, and Module 23 had put the save behind `ISaveStore` for this change.
 works too, but needs file writes and a flush that ends later, against the
 rule of no file system in the web build. A server: there is none, and nothing
 else needs one.
+
+---
+
+## D87 — The web build has its own page
+
+**Decision.** The web build opens in a page template of the project instead of
+Unity's default one (Module 52). The game fills the frame up to 9:16 and stays
+portrait in a wider one, a loading page shows the logo, the drawing density is
+capped at 2, and Unity's splash screen is off.
+
+**Why.** The default page puts a footer of 38 pixels under a canvas of a fixed
+size, so in a frame as high as the canvas the game was cut off at the top and
+the bottom. The loading page is also the first thing anyone sees of the game.
+On a phone the default page zoomed and scrolled away while a name was typed.
+
+**Consequences.**
+- The itch.io frame only has to be portrait; its size no longer has to match
+  the build's canvas (D51).
+- Above a density of 2 the picture is scaled up by the browser. On such small,
+  dense screens the difference is hard to see, and a phone at 3 draws less than
+  half the pixels.
+- Fullscreen is itch.io's button, not the page's.
+
+**Rejected.** Unity's *Minimal* template: no footer, but also no loading page
+and a canvas that does not follow the frame. A larger itch.io frame: it only
+makes room for the footer.
 
 ---

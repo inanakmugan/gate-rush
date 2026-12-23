@@ -3,10 +3,11 @@ using System;
 namespace GateRush.Runtime
 {
     /// <summary>
-    /// The seconds a joker has earned that the player has not been shown yet
-    /// (Module 51). The countdown takes them when the joker is applied; the
-    /// timer goes on showing the time without them until the block that
-    /// carries them is hit.
+    /// The seconds a joker, or a winning move (Module 52), has earned that the
+    /// player has not been shown (Module 51). The countdown takes them when
+    /// they are earned; the timer goes on showing the time without them: for
+    /// a joker until the block that carries them is hit, for a win for
+    /// good.
     /// </summary>
     public sealed class PendingTimeBonus
     {
@@ -23,6 +24,25 @@ namespace GateRush.Runtime
             }
 
             seconds += earned;
+        }
+
+        /// <summary>
+        /// Takes in a bonus just earned: true when it is to be shown at once,
+        /// a move's; false when it is held back instead. A joker's waits for
+        /// its block's hit. One earned by the clear that solves the board
+        /// (Module 52) waits for the win, whose <see cref="Silence"/> follows
+        /// in the same call, so it is neither shown nor added to the timer.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="earned"/> is negative.</exception>
+        public bool ShowsAtOnce(int earned, bool isJoker, bool isSolved)
+        {
+            if (!isJoker && !isSolved)
+            {
+                return true;
+            }
+
+            Hold(earned);
+            return false;
         }
 
         /// <summary>

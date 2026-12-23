@@ -304,6 +304,8 @@ runtime. Therefore:
 | No threads | Solver never runs at runtime — it is editor-only |
 | Haptics | `IHaptics` → `WebHaptics`, the browser's Vibration API through a `.jslib`; does nothing in the Editor and where the API is missing (every iOS browser). Switched by its own setting, independent of the sound (Module 38) |
 | Mouse vs. touch | Unified pointer handling in `InputController` |
+| The page around the game | A template of the project's own (D87): fills the frame, shows a loading page until the game reports its first drawn screen through a `.jslib`, caps the drawing density at 2 |
+| The browser leaves and comes back | Being away and the time one frame may take are read each frame; nothing is stopped or started (Module 52) |
 | Large build size | Code stripping, Brotli without decompression fallback: itch.io sends the right `Content-Encoding` (D51) |
 
 Take the **first WebGL build early** — immediately after the first playable
@@ -324,7 +326,7 @@ small project than a finished one.
 | `GateRush.UI` | Runtime, Meta, Platform | All |
 | `GateRush.Editor` | All of the above except UI, incl. Solver | Editor only |
 | `GateRush.UI.Editor` | UI, Runtime, Meta | Editor only |
-| `GateRush.Capture.Editor` | Core, Meta, Platform, Serialization, Runtime, UI | Editor only |
+| `GateRush.Capture.Editor` | Core, Meta, Platform, Serialization, Runtime, UI, Solver | Editor only |
 | `GateRush.Tests` | All of the above | Editor only |
 
 `GateRush.Core`, `GateRush.Meta`, `GateRush.Platform`, and `GateRush.Solver`

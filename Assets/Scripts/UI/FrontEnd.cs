@@ -579,6 +579,12 @@ namespace GateRush.UI
                 return;
             }
 
+            // Escape while the name is edited ends the edit only (Module 52).
+            if (profile.TakesEscape)
+            {
+                return;
+            }
+
             if (navigation.Back())
             {
                 ButtonPressed?.Invoke();

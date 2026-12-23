@@ -1432,6 +1432,22 @@ namespace GateRush.Tests
         }
 
         [Test]
+        public void Cancel_BlockHeldOverAnotherCell_LeavesNoDragAndNoMoveToEnd()
+        {
+            // Module 52: an interrupted drag is cancelled, never ended, so
+            // where the block was held makes no difference.
+            var ctx = Ctx(3, 3, new[] { Block(1, new Coord(0, 0)) }, new[] { Gate(1, BoardEdge.Left, 0, 1, BlockColor.Red) });
+            var drag = BeginOn(ctx, InstantDrag());
+            drag.Update(PointerFor(2f, 0f), Instant);
+
+            drag.Cancel();
+
+            Assert.IsFalse(drag.IsDragging);
+            Assert.IsNull(drag.Pull);
+            Assert.Throws<System.InvalidOperationException>(() => drag.End(PointerFor(2f, 0f)));
+        }
+
+        [Test]
         public void End_ReturningTowardItsStartOnAGate_IsNeitherPulledNorCaptured()
         {
             // Dragged away and led back toward its start, which is flush

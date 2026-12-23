@@ -5,16 +5,16 @@ using UnityEngine;
 namespace GateRush.Runtime
 {
     /// <summary>
-    /// The <see cref="ISaveStore"/> of the player: <c>PlayerPrefs</c>, which
-    /// works on every target, WebGL included, where it lives in the browser's
-    /// IndexedDB. The one place in the project that touches
-    /// <c>PlayerPrefs</c>.
+    /// The <see cref="ISaveStore"/> over <c>PlayerPrefs</c>: the player's in
+    /// the Editor, and in the web build the fallback behind
+    /// <see cref="LocalStorageSaveStore"/> (Module 52, D86). The one place in
+    /// the project that touches <c>PlayerPrefs</c>.
     /// </summary>
     /// <remarks>
-    /// On itch.io the IndexedDB path changes with every upload, so what is
-    /// saved survives reloads of one upload and starts empty after the next
-    /// (D51). A store that outlives uploads can replace this one behind the
-    /// interface.
+    /// In the web build <c>PlayerPrefs</c> lives in the browser's IndexedDB,
+    /// under a path that changes with every upload on itch.io, so what is saved
+    /// here survives reloads of one upload and starts empty after the next
+    /// (D51).
     /// </remarks>
     public sealed class PlayerPrefsSaveStore : ISaveStore
     {

@@ -8,6 +8,8 @@
         "GateRush.Serialization",
         "GateRush.Runtime",
         "GateRush.UI",
+        "GateRush.Solver",
+        "Unity.InputSystem",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ],

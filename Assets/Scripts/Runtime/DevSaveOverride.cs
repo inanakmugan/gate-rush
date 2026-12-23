@@ -13,8 +13,8 @@ namespace GateRush.Runtime
     /// </summary>
     /// <remarks>
     /// Holds no field of its own: the store is the editor's. Outside the
-    /// editor only <see cref="TakeStore"/> exists, and it always returns a
-    /// <see cref="PlayerPrefsSaveStore"/>, so a build carries no override.
+    /// editor only <see cref="TakeStore"/> exists, and it always returns the
+    /// player's own store, so a build carries no override.
     /// </remarks>
     public static class DevSaveOverride
     {
@@ -51,8 +51,9 @@ namespace GateRush.Runtime
         /// <summary>
         /// The store the bootstrap keeps the save in, once: with a request,
         /// a new <see cref="SeededSaveStore"/> holding its text, and taking
-        /// clears the request; otherwise, and always outside the editor, a
-        /// <see cref="PlayerPrefsSaveStore"/>, the player's own.
+        /// clears the request; otherwise the player's own: in the web build a
+        /// <see cref="LocalStorageSaveStore"/> (Module 52, D86), anywhere else
+        /// a <see cref="PlayerPrefsSaveStore"/>.
         /// </summary>
         public static ISaveStore TakeStore()
         {
@@ -64,7 +65,11 @@ namespace GateRush.Runtime
                 return new SeededSaveStore(stored);
             }
 #endif
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return new LocalStorageSaveStore(new WebLocalStorage(), new PlayerPrefsSaveStore(), UnityEngine.Debug.LogWarning);
+#else
             return new PlayerPrefsSaveStore();
+#endif
         }
     }
 }

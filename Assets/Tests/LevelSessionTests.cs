@@ -111,6 +111,22 @@ namespace GateRush.Tests
         }
 
         [Test]
+        public void TimeBonusEarned_OnTheWinningMove_IsRaisedWithTheLevelAlreadySolved()
+        {
+            // Module 52: the listener tells a winning move's bonus by this.
+            var ctx = Ctx(3, 1,
+                new[] { Block(1, new Coord(0, 0), timeBonusSeconds: TimeBonus) },
+                new[] { Gate(1, BoardEdge.Left, 0, 1, BlockColor.Red) });
+            var session = new LevelSession(ctx);
+            var solvedWhenRaised = new List<bool>();
+            session.TimeBonusEarned += _ => solvedWhenRaised.Add(session.IsSolved);
+
+            session.TryApply(new Move(0, new Coord(0, 0)));
+
+            CollectionAssert.AreEqual(new[] { true }, solvedWhenRaised);
+        }
+
+        [Test]
         public void TryApply_ClearThatLeavesATimeBonusBlockAlive_RaisesNoTimeBonus()
         {
             // M10: the bonus is paid when the block is destroyed, not on each clear.

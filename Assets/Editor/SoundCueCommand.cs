@@ -8,8 +8,9 @@ namespace GateRush.Editor
 {
     /// <summary>
     /// <i>Gate Rush → Dev → Add Missing Sound Cues</i> (Module 51): gives the
-    /// project's Sound Config the cues of the Rocket and the Broom, and their
-    /// clips the import settings short effects play with.
+    /// project's Sound Config the cues of the Rocket and the Broom, and every
+    /// clip it uses the import settings short effects play with (Module 52),
+    /// leaving the compression of a clip it did not add as it is.
     /// </summary>
     /// <remarks>
     /// <para><b>Only what is missing.</b> A cue with no entry is added with
@@ -139,7 +140,7 @@ namespace GateRush.Editor
             var changes = new List<string>();
             foreach (var importer in importers)
             {
-                if (ApplyImportSettings(importer))
+                if (ApplyImportSettings(importer, true))
                 {
                     changes.Add($"{importer.assetPath}: import settings set");
                 }
@@ -167,30 +168,98 @@ namespace GateRush.Editor
                 changes.AddRange(cueChanges);
             }
 
+            // Every other clip the config uses (Module 52), the added cues'
+            // files being set above.
+            foreach (var clipPath in ClipPaths(config))
+            {
+                if (!IsAddedClip(clipPath) && AssetImporter.GetAtPath(clipPath) is AudioImporter importer
+                    && ApplyImportSettings(importer, false))
+                {
+                    changes.Add($"{clipPath}: import settings set, compression kept");
+                }
+            }
+
             Debug.Log(changes.Count == 0
-                ? $"{LogPrefix}: nothing to add; every cue has its clip."
+                ? $"{LogPrefix}: nothing to change; every cue has its clip and every clip its import settings."
                 : $"{LogPrefix}: {string.Join("; ", changes)}.");
         }
 
+        private static bool IsAddedClip(string path)
+        {
+            foreach (var (_, clipPath) in Cues)
+            {
+                if (clipPath == path)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
-        /// Decompress On Load, PCM and preloaded, so a short effect starts
-        /// without a delay in the browser. Reimports, and answers true, only
-        /// when a setting differs.
+        /// The settings a short effect plays with: Decompress On Load and
+        /// preloaded, so it starts without a delay in the browser. A clip the
+        /// command adds itself (<paramref name="isAdded"/>) is PCM too; any
+        /// other keeps the compression it was given (Module 52). Everything
+        /// else stays as in <paramref name="settings"/>.
         /// </summary>
-        private static bool ApplyImportSettings(AudioImporter importer)
+        public static AudioImporterSampleSettings Wanted(AudioImporterSampleSettings settings, bool isAdded)
+        {
+            settings.loadType = AudioClipLoadType.DecompressOnLoad;
+            settings.preloadAudioData = true;
+            if (isAdded)
+            {
+                settings.compressionFormat = AudioCompressionFormat.PCM;
+            }
+
+            return settings;
+        }
+
+        /// <summary>
+        /// The paths of the clip files <paramref name="config"/> uses, each
+        /// once, in the config's order. An empty slot, and a clip that is not
+        /// a file of the project, is left out.
+        /// </summary>
+        /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
+        public static IReadOnlyList<string> ClipPaths(SoundConfig config)
+        {
+            if (config == null)
+            {
+                throw new ArgumentNullException(nameof(config));
+            }
+
+            var paths = new List<string>();
+            var entries = new SerializedObject(config).FindProperty(CuesField);
+            for (var i = 0; i < entries.arraySize; i++)
+            {
+                var clips = entries.GetArrayElementAtIndex(i).FindPropertyRelative(ClipsField);
+                for (var c = 0; c < clips.arraySize; c++)
+                {
+                    var path = AssetDatabase.GetAssetPath(clips.GetArrayElementAtIndex(c).objectReferenceValue);
+                    if (!string.IsNullOrEmpty(path) && !paths.Contains(path))
+                    {
+                        paths.Add(path);
+                    }
+                }
+            }
+
+            return paths;
+        }
+
+        /// <summary>Gives <paramref name="importer"/> the <see cref="Wanted"/> settings. Reimports, and answers true, only when one differs.</summary>
+        private static bool ApplyImportSettings(AudioImporter importer, bool isAdded)
         {
             var settings = importer.defaultSampleSettings;
-            if (settings.loadType == AudioClipLoadType.DecompressOnLoad
-                && settings.compressionFormat == AudioCompressionFormat.PCM
-                && settings.preloadAudioData)
+            var wanted = Wanted(settings, isAdded);
+            if (settings.loadType == wanted.loadType
+                && settings.compressionFormat == wanted.compressionFormat
+                && settings.preloadAudioData == wanted.preloadAudioData)
             {
                 return false;
             }
 
-            settings.loadType = AudioClipLoadType.DecompressOnLoad;
-            settings.compressionFormat = AudioCompressionFormat.PCM;
-            settings.preloadAudioData = true;
-            importer.defaultSampleSettings = settings;
+            importer.defaultSampleSettings = wanted;
             importer.SaveAndReimport();
             return true;
         }

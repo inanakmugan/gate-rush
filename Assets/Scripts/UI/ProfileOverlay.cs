@@ -70,9 +70,9 @@ namespace GateRush.UI
         // The name last shown, which a refused edit puts back.
         private string shownName = string.Empty;
 
-        // True from the field's selection until its edit ends; a refresh then
-        // leaves the text alone.
-        private bool isEditing;
+        // Whether the name is being edited: a refresh then leaves the text
+        // alone, and Escape is the field's (Module 52).
+        private readonly NameEdit nameEdit = new NameEdit();
 
         /// <summary>Raised when the close button is pressed.</summary>
         public event Action CloseRequested;
@@ -82,6 +82,13 @@ namespace GateRush.UI
 
         /// <summary>Raised with an avatar's id when its cell is pressed.</summary>
         public event Action<string> AvatarChangeRequested;
+
+        /// <summary>
+        /// Whether an Escape pressed this frame only ends the name's edit, and
+        /// so is not the front end's Back (Module 52). True whichever of the
+        /// two reads the key first.
+        /// </summary>
+        public bool TakesEscape => nameField != null && nameEdit.TakesEscape(nameField.isFocused, Time.frameCount);
 
         /// <summary>
         /// Shows the name, the avatar and the statistics of
@@ -106,7 +113,7 @@ namespace GateRush.UI
             hintLabel.text = config.NameEditHint;
 
             shownName = state.PlayerName ?? string.Empty;
-            if (!isEditing)
+            if (!NameEdit.IsEditing(nameField.isFocused))
             {
                 nameField.SetTextWithoutNotify(shownName);
             }
@@ -233,8 +240,6 @@ namespace GateRush.UI
                 nameField.onSelect.RemoveListener(OnNameSelected);
                 nameField.onEndEdit.RemoveListener(OnNameEditEnded);
             }
-
-            isEditing = false;
         }
 
         private void OnDestroy()
@@ -246,13 +251,12 @@ namespace GateRush.UI
 
         private void OnNameSelected(string text)
         {
-            isEditing = true;
             ClearRefusal();
         }
 
         private void OnNameEditEnded(string text)
         {
-            isEditing = false;
+            nameEdit.ReportEnded(Time.frameCount);
             if (!string.Equals(text, shownName, StringComparison.Ordinal))
             {
                 NameChangeRequested?.Invoke(text);

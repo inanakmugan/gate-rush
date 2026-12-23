@@ -10,8 +10,8 @@
 ## Responsibility
 
 What happens when the player leaves the game for a moment, where the web build
-keeps its save, three small faults from the code review, and two editor
-commands that measure the game before anything is made faster.
+keeps its save, the page the web build opens in, a few small faults, and two
+editor commands that measure the game before anything is made faster.
 
 It changes no rule, no level, no drawing and no price, and it makes nothing
 faster by itself. Desktop and phone browsers count the same: a change that
@@ -58,17 +58,37 @@ helps one may not cost the other.
 - Players of the earlier upload start again once more: their save sits under
   the old upload's path, which a new one cannot find.
 
+### The web page (D87)
+
+- The project has a page template of its own, `Assets/WebGLTemplates/GateRush`,
+  chosen by *Gate Rush → Dev → Use Web Page Template*, so every build comes out
+  with it.
+- The game fills the frame it is given and is never cropped. Up to 9:16 it
+  fills the window; in a wider one it stays portrait, centred, with the page's
+  colours beside it. There is no footer and no button around it.
+- While the build loads: the day sky's colours, the logo and a progress bar.
+  No other colour flashes between this page and Home.
+- The page keeps the game clear of a notch and the home bar.
+- It is drawn at the screen's own density, but at no more than 2 pixels per
+  page pixel. Ordinary desktop screens are below that and do not change.
+- Typing the name on a phone neither moves nor zooms the page: the browser's
+  own text box is there but not seen, and the letters appear in the game's
+  field.
+- Unity's splash screen is off.
+
 ### Small faults
 
 - A move that wins shows and sounds no time bonus (B10).
 - Escape while the profile name is being edited ends the edit only; Profile
   stays open (B11). A second Escape closes it as before.
+- What the player types in the name field is never overwritten while the field
+  is being edited, also when it was opened again right after Enter.
 - The Level Editor asks before it is closed, or Unity is quit, with unsaved
   edits (B4), through Unity's own unsaved-changes prompt. Saving a level that
   has no file yet asks for one; cancelling that keeps the edits.
 - The lift and drop sounds load with the game like every other clip. The
   command that sets the sounds' import settings covers every clip the sound
-  config uses.
+  config uses, but leaves the compression of a clip it did not add itself.
 
 ### Measure Performance
 
@@ -77,6 +97,7 @@ helps one may not cost the other.
   Home while lives refill; the busiest level standing still; grabbing a block;
   dragging it; a move that clears nothing; a move that clears a block; a Rocket;
   a Broom.
+- The level is played in free play, where every joker is there.
 - For each: the median and the worst frame time, the garbage made per frame and
   in the worst frame, draw calls, SetPass calls and the count of active and all
   game objects. Each action is repeated and the first run is not counted.
@@ -92,15 +113,15 @@ helps one may not cost the other.
 - *Gate Rush → Dev → Build Web And Save Sizes* builds the web player with the
   project's own settings into `Builds/Web`, which git ignores, and writes the
   total, the size of each output file and the 30 largest assets to the same
-  folder and in the same way.
+  folder, dated and as `latest-build-sizes.txt`, with the change printed in the
+  same way.
 - It changes no project setting and uploads nothing.
 
 ---
 
 ## Not in scope
 
-The performance changes themselves, texture formats, the resolution on dense
-screens, HDR, code stripping, unused packages, splitting `LevelBootstrap`, and
+The performance changes themselves, texture formats, HDR, code stripping, unused packages, splitting `LevelBootstrap`, and
 the other open items of the review.
 
 ---
@@ -113,4 +134,5 @@ the other open items of the review.
 - Both commands run and leave their files.
 - In the web build, on a desktop and on a phone: 30 seconds in another tab take
   no time off a level; a drag cut short puts the block back; the save survives
-  a second upload.
+  a second upload; the game is not cropped in the itch.io frame at 540x960;
+  typing the name on a phone leaves the page where it is.

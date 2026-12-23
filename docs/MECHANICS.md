@@ -318,6 +318,8 @@ Time is not part of `BoardState` and not part of the search space. The
 editor's suggested time budget leaves bonuses out and shows their total
 beside it (D54).
 
+A block destroyed by the winning move shows no bonus.
+
 ---
 
 ## Win and loss
@@ -328,6 +330,9 @@ elevator is exhausted.
 **Loss:** the countdown reaches zero, or the player leaves the level
 voluntarily. Voluntary exit **costs a life** and must be preceded by a
 confirmation prompt stating so.
+
+The countdown stands still while the player is away from the game, and no block
+stays held (Module 52).
 
 ---
 
