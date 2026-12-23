@@ -13,12 +13,13 @@ using UnityEngine.TextCore;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="InterfaceFont"/> (Module 50): the face it gives Titan
-    /// One, from made-up faces; the fallback's scale; and, by reading the
+    /// Covers <see cref="InterfaceFont"/> (Module 50): the face it gives Baloo
+    /// 2, from made-up faces; the fallback's scale; and, by reading the
     /// project's assets after <i>Rebuild All UI</i>, the asset itself — static,
     /// sampled as specified, with its kerning, its face at the scale with
-    /// Fredoka's line box, Nunito behind it at the matching scale — the
-    /// characters it and its fallback hold, and every interface text drawn in
+    /// Fredoka's line box, every glyph inside that box, Nunito behind it at
+    /// the matching scale — the characters it and its fallback hold, every
+    /// Turkish letter in the asset itself, and every interface text drawn in
     /// it.
     /// </summary>
     public class InterfaceFontTests
@@ -28,15 +29,18 @@ namespace GateRush.Tests
         private const string UiPrefabFolder = "Assets/Prefabs/UI";
         private const string RuntimeConfigPath = "Assets/Config/RuntimeConfig.asset";
 
-        // The ranges of the asset Titan One replaced: 95 + 96 + 2 + 2 + 2.
+        // ASCII, Latin-1 and the Turkish letters outside it: 95 + 96 + 2 + 2 + 2.
         private const int RangeCharacterCount = 197;
+
+        // The Turkish letters outside ASCII, the capital dotted I included.
+        private const string TurkishLetters = "\u00C7\u00E7\u011E\u011F\u0130\u0131\u00D6\u00F6\u015E\u015F\u00DC\u00FC";
 
         // Probes read only for their faces.
         private const int ProbePadding = 1;
         private const int ProbeAtlasSize = 256;
 
         // Made-up faces at their own point sizes: a reference like Fredoka's
-        // and an own face like Titan One's.
+        // and an own face like Baloo 2's, its box much the taller.
         private static FaceInfo Reference => new FaceInfo
         {
             pointSize = 100, ascentLine = 93.4f, descentLine = -23.6f, capLine = 70f, lineHeight = 121f, scale = 1f,
@@ -44,7 +48,7 @@ namespace GateRush.Tests
 
         private static FaceInfo Own => new FaceInfo
         {
-            pointSize = 80, ascentLine = 77.6f, descentLine = -14f, capLine = 56.8f, lineHeight = 91.6f, scale = 1f,
+            pointSize = 80, ascentLine = 86.2f, descentLine = -41.9f, capLine = 49.4f, lineHeight = 128.2f, scale = 1f,
         };
 
         [Test]
@@ -114,7 +118,7 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void RangeCharacters_TheReplacedAssetsRanges_AreEveryCodeOnce()
+        public void RangeCharacters_TheRanges_AreEveryCodeOnce()
         {
             var characters = InterfaceFont.RangeCharacters();
 
@@ -171,7 +175,34 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Asset_Project_FaceIsTitanOnesWithFredokasLineBoxAtTheScale()
+        public void Asset_Project_HoldsEveryTurkishLetterItself()
+        {
+            var font = LoadInterfaceFont();
+
+            // Asked of the asset alone, without its fallback.
+            var lacking = TurkishLetters.Where(letter => !font.HasCharacter(letter)).Select(letter => $"U+{(int)letter:X4}").ToList();
+
+            Assert.IsEmpty(lacking, "Turkish letters left to the fallback");
+        }
+
+        [Test]
+        public void Asset_Project_EveryGlyphStaysInsideTheLineBox()
+        {
+            var font = LoadInterfaceFont();
+            var face = font.faceInfo;
+
+            var outside = font.characterTable
+                .Where(character => character.glyph.metrics.horizontalBearingY > face.ascentLine
+                    || character.glyph.metrics.horizontalBearingY - character.glyph.metrics.height < face.descentLine)
+                .Select(character => $"U+{character.unicode:X4}")
+                .ToList();
+
+            Assert.That(font.characterTable, Is.Not.Empty);
+            Assert.IsEmpty(outside, "characters a mask round their line would clip: an accent above it or a descender below it");
+        }
+
+        [Test]
+        public void Asset_Project_FaceIsBaloo2sWithFredokasLineBoxAtTheScale()
         {
             var font = LoadInterfaceFont();
             var own = ProbeFace(InterfaceFont.SourceFontPath);
@@ -227,7 +258,7 @@ namespace GateRush.Tests
             }
 
             Assert.That(wanted.Length, Is.GreaterThanOrEqualTo(InterfaceFont.RangeCharacters().Count(InterfaceFont.NeedsGlyph)), "the ranges at least were checked");
-            Assert.IsEmpty(inNeither, "characters Titan One has that the asset lacks, or that neither font has");
+            Assert.IsEmpty(inNeither, "characters Baloo 2 has that the asset lacks, or that neither font has");
         }
 
         [Test]
@@ -275,7 +306,7 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Licence_TitanOne_IsBesideTheFont()
+        public void Licence_Baloo2_IsBesideTheFont()
         {
             var folder = Path.GetDirectoryName(InterfaceFont.SourceFontPath)?.Replace('\\', '/');
 

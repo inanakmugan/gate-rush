@@ -118,6 +118,7 @@ namespace GateRush.Tests
         private const float HeartOverhang = 22f;
         private const float PlusDiscSize = 60f;
         private const float PlusDiscInset = 12f;
+        private const string Digits = "0123456789";
         private const int LargestShownGold = 99999;
         private const float PlayWidth = 620f;
         private const float PlayHeight = 209f;
@@ -292,7 +293,7 @@ namespace GateRush.Tests
         // no lower than 32. TMP reads an atlas's padding as a range of 1, so
         // the outline (with face dilate and the bold weight) and the underlay
         // (offset, dilate and softness) each stay within it.
-        private const string OutlinedTextMaterialPath = "Assets/Art/Fonts/TitanOne-Regular SDF - Outline Underlay.mat";
+        private const string OutlinedTextMaterialPath = "Assets/Art/Fonts/Baloo2-ExtraBold SDF - Outline Underlay.mat";
         private const string DistanceFieldShaderName = "TextMeshPro/Distance Field";
         private const string OutlineColorHex = "#2A1650";
         private const string UnderlayColorHex = "#2A165099";
@@ -2031,7 +2032,7 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Fit_TimerFromOneElevenToNought_HourglassAndTextStayStill()
+        public void Fit_TimerFromTheNarrowestToTheWidestDigits_HourglassAndTextStayStill()
         {
             var contents = PrefabUtility.LoadPrefabContents($"{folder}/{LevelHudName}.prefab");
             try
@@ -2041,18 +2042,23 @@ namespace GateRush.Tests
                     var label = Label(serialized, "timerLabel");
                     var group = Named(contents, "Timer").GetComponent<PillGroup>();
                     var hourglass = Named(contents, "Hourglass");
-                    label.text = "1:11";
+                    var digits = Digits.OrderBy(digit => AdvanceOf(label.font, digit)).ToList();
+                    var narrowest = digits.First();
+                    var widest = digits.Last();
+                    label.text = $"{narrowest}:{narrowest}{narrowest}";
                     group.Fit();
                     var hourglassAt = hourglass.anchoredPosition.x;
                     var textAt = label.rectTransform.anchoredPosition.x;
                     var textWidth = label.rectTransform.sizeDelta.x;
 
-                    label.text = "0:00";
+                    label.text = $"{widest}:{widest}{widest}";
                     group.Fit();
 
+                    Assert.That(AdvanceOf(label.font, widest), Is.GreaterThan(AdvanceOf(label.font, narrowest)), "the font's digits differ in width, so the test can fail");
                     Assert.AreEqual(hourglassAt, hourglass.anchoredPosition.x, Tolerance, "the hourglass stays still");
                     Assert.AreEqual(textAt, label.rectTransform.anchoredPosition.x, Tolerance, "the text starts where it did");
                     Assert.AreEqual(textWidth, label.rectTransform.sizeDelta.x, Tolerance, "the text's box keeps its width");
+                    Assert.AreEqual(WidthAt(label, label.text, label.fontSize), textWidth, Tolerance, "which is the width of the widest digits");
                 }
             }
             finally
@@ -4145,6 +4151,13 @@ namespace GateRush.Tests
             {
                 return Label(serialized, "nameLabel");
             }
+        }
+
+        /// <summary>How far <paramref name="font"/> advances for <paramref name="character"/>, at its sampling size.</summary>
+        private static float AdvanceOf(TMP_FontAsset font, char character)
+        {
+            Assert.IsTrue(font.characterLookupTable.TryGetValue(character, out var held), $"{font.name} holds '{character}'");
+            return held.glyph.metrics.horizontalAdvance;
         }
 
         /// <summary>The width <paramref name="label"/> needs for <paramref name="text"/> at <paramref name="fontSize"/>, its own settings left as they were.</summary>
