@@ -2639,3 +2639,30 @@ would stop matching the menu. Redrawing the surfaces with the image
 generator: three themes would triple the sheets.
 
 ---
+
+## D85 — A joker's effect plays after its result is decided, on stopped time
+
+**Decision.** A Rocket flies from its button to the block and explodes there,
+and a Broom sweeps once across the board (Module 51). The joker is spent,
+applied and saved the moment it is used, as before; the effect only delays
+showing the result. The countdown stands still until the last block is hit,
+and no block can be moved meanwhile.
+
+**Why.** Both jokers cleared their blocks with nothing linking the button to
+the result, so the strongest action in the game was the least visible. The
+effect takes about half a second, and time the player paid to win back should
+not be spent watching it, nor should a level be lost during it.
+
+**Consequences.**
+- An interrupted effect needs no recovery: the state and the save are already
+  right, and the board is drawn from them.
+- The countdown's hold is read from the board each frame instead of being
+  stopped and started, so no interruption can leave it standing.
+- The effects keep to the pooled sprites and tweens of D81.
+
+**Rejected.** Applying the joker on impact: leaving during the flight would
+have to refund or finish it. Letting the countdown run: half a second lost for
+each joker, and a level could end between the tap and the hit. Letting blocks
+move during the flight: the target could leave its cell before the hit.
+
+---

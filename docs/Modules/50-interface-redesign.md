@@ -210,6 +210,7 @@ Gate Rush/Dev/Capture All Screens
 Gate Rush/Dev/Run Tests And Save Results
 Gate Rush/Dev/Move Campaign To Last Level
 Gate Rush/Dev/Delete Retired Files
+Gate Rush/Dev/Add Missing Sound Cues (Module 51)
 ```
 
 - *Apply Theme Defaults* writes the values above into the config asset each

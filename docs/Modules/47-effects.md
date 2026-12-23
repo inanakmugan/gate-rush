@@ -131,7 +131,7 @@ value are plain, tested code, not worked out inside a view, is not.
   its gate under a mask while cubes stream from the gate's outer line
   and the gate glows; only the debris changes.
 - **A peel.** As Module 20 resolved, with the new cubes and glow.
-- **In place (a joker).** The block breaks apart where it stands: the
+- **In place (a joker; when it is hit, see Module 51).** The block breaks apart where it stands: the
   new cubes burst outward in every direction from the block's cells,
   with a short white flash on the block as it goes. A Broom's clears
   start together, as today.

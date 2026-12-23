@@ -114,6 +114,8 @@ not.
 | Loss | The loss panel opens | Music Jingles |
 | UiTap | Any button on the menu, the HUD, the result panel and the introduction card | UI Audio |
 
+Module 51 adds RocketLaunch, RocketImpact and BroomSweep, made for the game.
+
 Exit and Peel can both play in one leave stage. A move that clears nothing
 plays only Drop.
 
