@@ -223,10 +223,37 @@ namespace GateRush.Tests
             Assert.IsTrue(problems.Any(problem => problem.Contains("Lives Missing")));
         }
 
+        [TestCase(-0.1f)]
+        [TestCase(1f)]
+        [TestCase(float.NaN)]
+        public void Problems_ShotFractionOutsideTheEffect_NamesTheField(float fraction)
+        {
+            var choices = Choices(new[] { 1 }, rocketImpactShotFraction: fraction);
+
+            var problems = choices.Problems(realData, rules);
+
+            Assert.IsTrue(problems.Any(problem => problem.Contains("Rocket Impact Shot Fraction")));
+        }
+
+        [Test]
+        public void Build_JokerEffects_AreShotAtTheLevelWhereEveryJokerIsUnlocked()
+        {
+            var choices = settings.ToChoices();
+
+            var list = CaptureShotList.Build(realData, choices);
+
+            foreach (var name in new[] { CaptureShotList.RocketInFlight, CaptureShotList.RocketImpact, CaptureShotList.BroomHalfway })
+            {
+                Assert.AreEqual(choices.JokerBarLevel, list.Find(name).Level, name);
+            }
+        }
+
         private static int Occurrences(CaptureShotList list, string name) =>
             list.Shots.Count(shot => shot.Name == name) + list.Skipped.Count(entry => entry.Name == name);
 
-        private CaptureChoices Choices(int[] boardLevels, int jokerBarLevel = 0, string refusedName = "Player#1", int livesMissing = 1)
+        private CaptureChoices Choices(
+            int[] boardLevels, int jokerBarLevel = 0, string refusedName = "Player#1", int livesMissing = 1,
+            float? rocketImpactShotFraction = null)
         {
             var defaults = settings.ToChoices();
             return new CaptureChoices(
@@ -244,7 +271,10 @@ namespace GateRush.Tests
                 defaults.HeldJokers,
                 livesMissing,
                 refusedName,
-                defaults.TimeBonusShotFraction);
+                defaults.TimeBonusShotFraction,
+                defaults.RocketFlightShotFraction,
+                rocketImpactShotFraction ?? defaults.RocketImpactShotFraction,
+                defaults.BroomShotFraction);
         }
 
         private static IReadOnlyCollection<LevelMechanic>[] Mechanics(int levels)

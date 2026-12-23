@@ -92,6 +92,15 @@ namespace GateRush.Tests
         [TestCase("sparkleArmWidth", 0.6f, "Sparkle Arm Width")]
         [TestCase("sparkleHaloSigma", 0f, "Sparkle Halo Sigma")]
         [TestCase("sparkleCoreRadius", 0f, "Sparkle Core Radius")]
+        [TestCase("jokerBrightShare", 0.9f, "Joker Bright Share")]
+        [TestCase("jokerSolidShare", 1f, "Joker Solid Share")]
+        [TestCase("jokerEdgeTone", 1.5f, "Joker Edge Tone")]
+        [TestCase("impactRingRadius", 0.95f, "Impact Ring Radius")]
+        [TestCase("impactRingHalfWidth", 0f, "Impact Ring Half Width")]
+        [TestCase("flameHeadRadius", 0f, "Flame Head Radius")]
+        [TestCase("flameHeadHeight", 0.8f, "Flame Head Height")]
+        [TestCase("flameTaper", 0f, "Flame Taper")]
+        [TestCase("puffRadius", 1.1f, "Puff Radius")]
         [TestCase("iceInsetPixels", 3f, "Ice Inset Pixels")]
         [TestCase("iceBevelPixels", 30f, "Ice Bevel Pixels")]
         [TestCase("badgeDigitWidthPixels", 0f, "Badge Size Pixels")]
@@ -151,6 +160,10 @@ namespace GateRush.Tests
         [TestCase("gateGlowPixels", "Gate Glow Pixels")]
         [TestCase("sparklePixels", "Sparkle Pixels")]
         [TestCase("roundGlowPixels", "Round Glow Pixels")]
+        [TestCase("impactRingPixels", "Impact Ring Pixels")]
+        [TestCase("flamePixels", "Flame Pixels")]
+        [TestCase("puffPixels", "Puff Pixels")]
+        [TestCase("sweepBandPixels", "Sweep Band Pixels")]
         public void Problems_EffectPixelsTooSmall_IsReported(string field, string label)
         {
             var serialized = new SerializedObject(recipe);

@@ -651,6 +651,64 @@ namespace GateRush.Tests
             Assert.AreEqual(0, sparkle.Pixels[last * sparkle.Width + last].a, "nor in the opposite one");
         }
 
+        [TestCase(ArtSprite.ImpactRing)]
+        [TestCase(ArtSprite.Flame)]
+        [TestCase(ArtSprite.Puff)]
+        public void Paint_JokerPiece_HasAWhiteMiddleASolidDarkEdgeAndClearsBeforeItsRim(ArtSprite sprite)
+        {
+            var image = ArtPainter.Paint(recipe, sprite);
+            var edgeTone = recipe.JokerEdgeTone * 255f;
+            var last = image.Width - 1;
+
+            Assert.AreEqual(image.Width, image.Height, "square");
+            Assert.IsTrue(image.Pixels.All(p => p.r == p.g && p.g == p.b), "grey, to be tinted");
+            Assert.IsTrue(image.Pixels.Any(p => p.a == 255 && p.r == 255), "a white middle, solid");
+            Assert.IsTrue(image.Pixels.Any(p => p.a > 230 && p.r < edgeTone + 25f), "an edge near its dark tone while still solid");
+            Assert.IsTrue(image.Pixels.All(p => p.r >= edgeTone - RoundingTolerance), "nowhere darker than the edge tone");
+            for (var i = 0; i <= last; i++)
+            {
+                Assert.AreEqual(0, image.Pixels[i].a, $"bottom row, {i}");
+                Assert.AreEqual(0, image.Pixels[last * image.Width + i].a, $"top row, {i}");
+                Assert.AreEqual(0, image.Pixels[i * image.Width].a, $"left column, {i}");
+                Assert.AreEqual(0, image.Pixels[i * image.Width + last].a, $"right column, {i}");
+            }
+        }
+
+        [Test]
+        public void Paint_ImpactRing_IsOpenInTheMiddle()
+        {
+            var ring = ArtPainter.Paint(recipe, ArtSprite.ImpactRing);
+
+            Assert.AreEqual(0, Pixel(ring, ring.Width / 2.0, ring.Height / 2.0).a);
+        }
+
+        [Test]
+        public void Paint_Flame_IsWideAtItsHeadAtTheTopAndNarrowsToTheFoot()
+        {
+            var flame = ArtPainter.Paint(recipe, ArtSprite.Flame);
+            int Shown(double height) => Row(flame, (int)(height * flame.Height)).Count(p => p.a > 0);
+
+            Assert.Greater(Shown(0.7), Shown(0.4));
+            Assert.Greater(Shown(0.4), Shown(0.15));
+        }
+
+        [Test]
+        public void Paint_SweepBand_IsWhiteSoftAtTheSidesAndEvenFromBottomToTop()
+        {
+            var band = ArtPainter.Paint(recipe, ArtSprite.SweepBand);
+            var bottom = Row(band, 0);
+            var middle = band.Width / 2;
+
+            Assert.IsTrue(band.Pixels.All(p => p.r == 255 && p.g == 255 && p.b == 255));
+            Assert.Greater(bottom[middle].a, 250, "full along its middle");
+            Assert.Less(bottom[0].a, 5, "nothing at the left");
+            Assert.Less(bottom[band.Width - 1].a, 5, "nor at the right");
+            for (var y = 1; y < band.Height; y++)
+            {
+                CollectionAssert.AreEqual(bottom, Row(band, y), $"row {y}");
+            }
+        }
+
         /// <summary>
         /// The centres of the studs along one axis of the cell sprite:
         /// Stud Spacing Pixels apart, centred on the cell.

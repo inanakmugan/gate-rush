@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GateRush.Core;
+using GateRush.Meta;
 using GateRush.Runtime;
 using NUnit.Framework;
 
@@ -214,6 +215,42 @@ namespace GateRush.Tests
         {
             Assert.Throws<ArgumentNullException>(() => MoveCues.Leave(null));
             Assert.Throws<ArgumentNullException>(() => MoveCues.Arrive(null));
+        }
+
+        // ----- Module 51: a joker's approach and its hits -----
+
+        [TestCase(JokerKind.Rocket, SoundCue.RocketLaunch)]
+        [TestCase(JokerKind.Broom, SoundCue.BroomSweep)]
+        public void Approach_JokerWithAnEffect_GivesItsOwnCue(JokerKind kind, SoundCue expected)
+        {
+            var cue = MoveCues.Approach(kind);
+
+            Assert.AreEqual(expected, cue);
+        }
+
+        [Test]
+        public void Approach_Clock_Throws()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => MoveCues.Approach(JokerKind.Clock));
+        }
+
+        [Test]
+        public void Hit_DestroyedBlock_SoundsForABroomAndIsSilentForARocketWhoseImpactSounded()
+        {
+            var rocket = MoveCues.Hit(JokerKind.Rocket, Destroyed(0));
+            var broom = MoveCues.Hit(JokerKind.Broom, Destroyed(0));
+
+            Assert.IsNull(rocket);
+            Assert.AreEqual(SoundCue.Exit, broom);
+        }
+
+        [TestCase(JokerKind.Rocket)]
+        [TestCase(JokerKind.Broom)]
+        public void Hit_SurvivingBlock_GivesPeel(JokerKind kind)
+        {
+            var cue = MoveCues.Hit(kind, Peeled(0));
+
+            Assert.AreEqual(SoundCue.Peel, cue);
         }
 
         /// <summary>A block whose last colour was cleared through a bottom gate.</summary>
