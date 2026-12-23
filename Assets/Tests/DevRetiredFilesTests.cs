@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using GateRush.Editor;
 using GateRush.UI.Editor;
@@ -11,15 +14,17 @@ namespace GateRush.Tests
     /// Covers <see cref="DevRetiredFiles"/> (Module 50): a listed file that
     /// another asset still refers to refuses the run, naming both; a listed
     /// file already gone is skipped; a path outside Assets and a folder are
-    /// refused; an unreferenced file is deleted; and every path of the real
-    /// list is a file path under Assets, outside the board's art, and none
-    /// of the fonts still used: the logo's Fredoka, the interface's Titan
-    /// One and its Nunito fallback.
+    /// refused; an unreferenced file is deleted; a font's folder goes with
+    /// its last file, and no other folder does; and every path of the real
+    /// list is a file path under Assets, outside the board's art, none of
+    /// the fonts still used — the logo's Fredoka, the interface's Baloo 2
+    /// and its Nunito fallback — and with every file of Titan One's folder.
     /// </summary>
     /// <remarks>
-    /// The check runs over temporary assets in a folder of their own, which
-    /// each test removes. Nothing is deleted by these tests but those
-    /// assets: they call the check, never the menu command.
+    /// The check and the deletion run over temporary assets in folders of
+    /// their own, one of them among the fonts, which each test removes.
+    /// Nothing is deleted by these tests but those assets: they never call
+    /// the menu command or delete the real list.
     /// </remarks>
     public class DevRetiredFilesTests
     {
@@ -29,6 +34,12 @@ namespace GateRush.Tests
         private const string TexturePath = Folder + "/retired.asset";
         private const string MaterialPath = Folder + "/user.mat";
         private const string GonePath = Folder + "/gone.png";
+        private const string FontsParent = "Assets/ThirdParty/Fonts";
+        private const string FontFolder = FontsParent + "/" + FolderName;
+        private const string FontFilePath = FontFolder + "/retired.asset";
+        private const string OtherFontFilePath = FontFolder + "/other.asset";
+        private const string TitanOneFolder = FontsParent + "/TitanOne";
+        private const string MetaExtension = ".meta";
         private const int TextureSide = 4;
 
         // The board's own generated art and the level data, which the list
@@ -39,14 +50,18 @@ namespace GateRush.Tests
         public void SetUp()
         {
             AssetDatabase.DeleteAsset(Folder);
+            AssetDatabase.DeleteAsset(FontFolder);
             AssetDatabase.CreateFolder(Parent, FolderName);
+            AssetDatabase.CreateFolder(FontsParent, FolderName);
             AssetDatabase.CreateAsset(new Texture2D(TextureSide, TextureSide), TexturePath);
+            AssetDatabase.CreateAsset(new Texture2D(TextureSide, TextureSide), FontFilePath);
         }
 
         [TearDown]
         public void TearDown()
         {
             AssetDatabase.DeleteAsset(Folder);
+            AssetDatabase.DeleteAsset(FontFolder);
         }
 
         [Test]
@@ -115,6 +130,101 @@ namespace GateRush.Tests
             var check = DevRetiredFiles.Check(new[] { Folder });
 
             Assert.That(check.Refusals, Has.Some.Contains(Folder).And.Contains("folder"));
+        }
+
+        [Test]
+        public void Delete_LastFileOfAFontsFolder_DeletesTheFolderTooAndSaysSo()
+        {
+            var check = DevRetiredFiles.Check(new[] { FontFilePath });
+
+            var outcome = DevRetiredFiles.Delete(check);
+
+            CollectionAssert.AreEqual(new[] { FontFolder }, check.EmptiedFolders, "announced before anything is deleted");
+            CollectionAssert.AreEqual(new[] { FontFilePath }, outcome.Files);
+            CollectionAssert.AreEqual(new[] { FontFolder }, outcome.Folders);
+            Assert.IsEmpty(outcome.Failed);
+            Assert.IsFalse(File.Exists(FontFilePath), "the file is gone");
+            Assert.IsFalse(Directory.Exists(FontFolder), "and its folder");
+            Assert.IsTrue(Directory.Exists(FontsParent), "but not the folder of all the fonts");
+        }
+
+        [Test]
+        public void Delete_FontsFolderStillHoldsAFile_KeepsTheFolder()
+        {
+            AssetDatabase.CreateAsset(new Texture2D(TextureSide, TextureSide), OtherFontFilePath);
+            var check = DevRetiredFiles.Check(new[] { FontFilePath });
+
+            var outcome = DevRetiredFiles.Delete(check);
+
+            Assert.IsEmpty(check.EmptiedFolders);
+            Assert.IsEmpty(outcome.Folders);
+            Assert.IsFalse(File.Exists(FontFilePath), "the listed file is gone");
+            Assert.IsTrue(File.Exists(OtherFontFilePath), "the other stays, and its folder");
+        }
+
+        [Test]
+        public void Delete_FileAddedToTheFolderAfterTheCheck_KeepsTheFolder()
+        {
+            var check = DevRetiredFiles.Check(new[] { FontFilePath });
+            AssetDatabase.CreateAsset(new Texture2D(TextureSide, TextureSide), OtherFontFilePath);
+
+            var outcome = DevRetiredFiles.Delete(check);
+
+            Assert.IsEmpty(outcome.Folders);
+            Assert.IsTrue(File.Exists(OtherFontFilePath), "nothing unlisted is deleted");
+        }
+
+        [Test]
+        public void Delete_LastFileOfAFolderOutsideTheFonts_KeepsTheFolder()
+        {
+            var check = DevRetiredFiles.Check(new[] { TexturePath });
+
+            var outcome = DevRetiredFiles.Delete(check);
+
+            Assert.IsEmpty(check.EmptiedFolders);
+            CollectionAssert.AreEqual(new[] { TexturePath }, outcome.Files);
+            Assert.IsEmpty(outcome.Folders);
+            Assert.IsTrue(Directory.Exists(Folder), "only a folder among the fonts goes with its last file");
+        }
+
+        [Test]
+        public void Delete_FontsFolderLeftEmptyByAnEarlierRun_DeletesTheFolder()
+        {
+            AssetDatabase.DeleteAsset(FontFilePath);
+            var check = DevRetiredFiles.Check(new[] { FontFilePath });
+
+            var outcome = DevRetiredFiles.Delete(check);
+
+            CollectionAssert.AreEqual(new[] { FontFilePath }, check.Missing);
+            CollectionAssert.AreEqual(new[] { FontFolder }, outcome.Folders);
+            Assert.IsFalse(Directory.Exists(FontFolder));
+        }
+
+        [Test]
+        public void Delete_RefusedCheck_ThrowsAndDeletesNothing()
+        {
+            var check = DevRetiredFiles.Check(new[] { Folder, FontFilePath });
+
+            Assert.Throws<InvalidOperationException>(() => DevRetiredFiles.Delete(check));
+
+            Assert.IsTrue(File.Exists(FontFilePath));
+        }
+
+        [Test]
+        public void Paths_TitanOnesFolder_EveryFileIsListedSoTheFolderGoesWithThem()
+        {
+            var listed = DevRetiredFiles.Paths;
+
+            // Once the command has run, the folder is gone and holds nothing.
+            var unlisted = Directory.Exists(TitanOneFolder)
+                ? Directory.GetFileSystemEntries(TitanOneFolder)
+                    .Select(entry => entry.Replace('\\', '/'))
+                    .Where(entry => !entry.EndsWith(MetaExtension, StringComparison.Ordinal) && !listed.Contains(entry))
+                    .ToList()
+                : new List<string>();
+
+            Assert.IsTrue(listed.Any(path => path.StartsWith(TitanOneFolder + "/", StringComparison.Ordinal)), "its files are listed");
+            Assert.IsEmpty(unlisted, "files that would keep the folder");
         }
 
         [Test]

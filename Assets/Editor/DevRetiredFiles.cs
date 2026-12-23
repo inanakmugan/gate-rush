@@ -19,6 +19,10 @@ namespace GateRush.Editor
     /// run, deleting nothing, when a path lies outside Assets or names a
     /// folder, when any asset outside the list refers to a listed file, in
     /// Play Mode, and while scripts compile.</para>
+    /// <para>When the last file of a listed file's folder is gone, the folder
+    /// goes too, but only a folder under <see cref="FontsRoot"/>: a font's
+    /// folder is made for that font alone. A folder that still holds anything
+    /// stays. One left empty by an earlier run is deleted by the next.</para>
     /// <para>A sprite atlas refers to a file only when it names that file
     /// itself: an atlas that packs a whole folder holds the folder, so the
     /// files in it are free to go.</para>
@@ -33,28 +37,33 @@ namespace GateRush.Editor
         private const string DialogTitle = "Delete Retired Files";
         private const string LogPrefix = "Delete Retired Files";
         private const string AssetsRoot = "Assets/";
-        private const string FredokaFolder = "Assets/ThirdParty/Fonts/Fredoka/";
-        private const string FontMaterialFolder = "Assets/Art/Fonts/";
+        private const string TitanOneFolder = FontsRoot + "TitanOne/";
+        private const string FontAssetFolder = "Assets/Art/Fonts/";
+        private const string MetaExtension = ".meta";
+
+        /// <summary>The one place where a folder the run leaves empty is deleted too: the third-party fonts, each in a folder of its own.</summary>
+        public const string FontsRoot = "Assets/ThirdParty/Fonts/";
 
         private static readonly string[] AtlasExtensions = { ".spriteatlas", ".spriteatlasv2" };
 
         /// <summary>
-        /// The retired files, the one list the command reads: Fredoka Bold's
-        /// interface font asset and its outlined material, which Titan One's
-        /// asset and its own outlined material replaced (Module 50). The
-        /// logo keeps its own Fredoka asset, made from the font file, which
-        /// stays with its licence; Nunito, which fell back for Fredoka, now
-        /// falls back for Titan One.
+        /// The retired files, the one list the command reads: Titan One's
+        /// font asset and its outlined material, which Baloo 2's replaced
+        /// (Module 50), and its font file with its licence, which nothing
+        /// else is made from.
         /// </summary>
         public static IReadOnlyList<string> Paths { get; } = Array.AsReadOnly(new[]
         {
-            FredokaFolder + "Fredoka-Bold SDF.asset",
-            FontMaterialFolder + "Fredoka-Bold SDF - Outline Underlay.mat",
+            FontAssetFolder + "TitanOne-Regular SDF.asset",
+            FontAssetFolder + "TitanOne-Regular SDF - Outline Underlay.mat",
+            TitanOneFolder + "TitanOne-Regular.ttf",
+            TitanOneFolder + "OFL.txt",
         });
 
         /// <summary>
         /// What a run over <paramref name="paths"/> would do, deleting
-        /// nothing: the files to delete, the paths already gone, and the
+        /// nothing: the files to delete, the paths already gone, the folders
+        /// that would be left empty under <see cref="FontsRoot"/>, and the
         /// refusals — a path outside Assets, a folder, or an asset outside
         /// the list that refers to a listed file, each naming both. Any
         /// refusal stops the whole run.
@@ -95,7 +104,72 @@ namespace GateRush.Editor
                 refusals.AddRange(References(present, new HashSet<string>(paths, StringComparer.Ordinal)));
             }
 
-            return new RetiredFilesCheck(present, missing, refusals);
+            var emptied = present.Concat(missing)
+                .Select(FolderOf)
+                .Distinct(StringComparer.Ordinal)
+                .Where(folder => IsEmptyFontFolderWithout(folder, present))
+                .ToList();
+            return new RetiredFilesCheck(present, missing, emptied, refusals);
+        }
+
+        /// <summary>
+        /// Deletes what <paramref name="check"/> found, asking nothing: its
+        /// files, each with its .meta, then those of its folders that are
+        /// empty once the files are gone. A folder still holding a file, one
+        /// that could not be deleted for instance, stays.
+        /// </summary>
+        /// <exception cref="ArgumentNullException"><paramref name="check"/> is null.</exception>
+        /// <exception cref="InvalidOperationException"><paramref name="check"/> holds a refusal; nothing was deleted.</exception>
+        public static RetiredFilesOutcome Delete(RetiredFilesCheck check)
+        {
+            if (check == null)
+            {
+                throw new ArgumentNullException(nameof(check));
+            }
+
+            if (check.Refusals.Count > 0)
+            {
+                throw new InvalidOperationException($"Refused, nothing was deleted: {string.Join("; ", check.Refusals)}");
+            }
+
+            var failed = new List<string>();
+            var files = DeleteAll(check.Present, failed);
+            var emptied = check.EmptiedFolders.Where(folder => IsEmptyFontFolderWithout(folder, Array.Empty<string>())).ToList();
+            var folders = DeleteAll(emptied, failed);
+            return new RetiredFilesOutcome(files, folders, failed);
+        }
+
+        /// <summary>Deletes <paramref name="paths"/> through the Asset Database, adds those it could not to <paramref name="failed"/> and returns the rest.</summary>
+        private static IReadOnlyList<string> DeleteAll(IReadOnlyList<string> paths, List<string> failed)
+        {
+            if (paths.Count == 0)
+            {
+                return paths;
+            }
+
+            var refused = new List<string>();
+            AssetDatabase.DeleteAssets(paths.ToArray(), refused);
+            failed.AddRange(refused);
+            return paths.Where(path => !refused.Contains(path)).ToList();
+        }
+
+        /// <summary>The folder <paramref name="path"/> lies in, without a closing slash.</summary>
+        private static string FolderOf(string path) => path.Substring(0, path.LastIndexOf('/'));
+
+        /// <summary>
+        /// True when <paramref name="folder"/> is a folder under
+        /// <see cref="FontsRoot"/> that holds nothing but
+        /// <paramref name="going"/> and their .meta files.
+        /// </summary>
+        private static bool IsEmptyFontFolderWithout(string folder, IReadOnlyList<string> going)
+        {
+            if (!folder.StartsWith(FontsRoot, StringComparison.Ordinal) || !Directory.Exists(folder))
+            {
+                return false;
+            }
+
+            var gone = new HashSet<string>(going.Concat(going.Select(path => path + MetaExtension)), StringComparer.Ordinal);
+            return Directory.GetFileSystemEntries(folder).All(entry => gone.Contains(entry.Replace('\\', '/')));
         }
 
         /// <summary>
@@ -172,28 +246,35 @@ namespace GateRush.Editor
                 return;
             }
 
-            if (check.Present.Count == 0)
+            if (check.Present.Count == 0 && check.EmptiedFolders.Count == 0)
             {
                 Debug.Log($"{LogPrefix}: nothing to delete.{skipped}");
                 Tell($"Nothing to delete.{skipped}");
                 return;
             }
 
-            var list = string.Join("\n", check.Present);
-            if (!EditorUtility.DisplayDialog(DialogTitle, $"Delete these files, each with its .meta?\n{list}{skipped}", "Delete", "Cancel"))
+            var question = string.Join("\n\n", new[]
+            {
+                Section("Delete these files, each with its .meta?", check.Present),
+                Section("Delete these folders, which are then empty?", check.EmptiedFolders),
+            }.Where(section => section.Length > 0));
+            if (!EditorUtility.DisplayDialog(DialogTitle, $"{question}{skipped}", "Delete", "Cancel"))
             {
                 return;
             }
 
-            var failed = new List<string>();
-            AssetDatabase.DeleteAssets(check.Present.ToArray(), failed);
-            var deleted = check.Present.Where(path => !failed.Contains(path)).ToList();
-            Debug.Log($"{LogPrefix}: deleted {deleted.Count} files.\n{string.Join("\n", deleted)}{skipped}");
-            if (failed.Count > 0)
+            var outcome = Delete(check);
+            Debug.Log($"{LogPrefix}: deleted {outcome.Files.Count} files and {outcome.Folders.Count} empty folders.\n" +
+                      $"{string.Join("\n", outcome.Files.Concat(outcome.Folders))}{skipped}");
+            if (outcome.Failed.Count > 0)
             {
-                Debug.LogError($"{LogPrefix}: could not delete:\n{string.Join("\n", failed)}");
+                Debug.LogError($"{LogPrefix}: could not delete:\n{string.Join("\n", outcome.Failed)}");
             }
         }
+
+        /// <summary><paramref name="heading"/> over <paramref name="paths"/>, one a line; empty when there are none.</summary>
+        private static string Section(string heading, IReadOnlyList<string> paths) =>
+            paths.Count == 0 ? string.Empty : $"{heading}\n{string.Join("\n", paths)}";
 
         private static void Tell(string message)
         {
@@ -201,14 +282,16 @@ namespace GateRush.Editor
         }
     }
 
-    /// <summary>What <see cref="DevRetiredFiles.Check"/> found: the files to delete, the paths already gone, and the refusals.</summary>
+    /// <summary>What <see cref="DevRetiredFiles.Check"/> found: the files to delete, the paths already gone, the folders left empty, and the refusals.</summary>
     public sealed class RetiredFilesCheck
     {
-        /// <summary>Takes the three lists as given.</summary>
-        public RetiredFilesCheck(IReadOnlyList<string> present, IReadOnlyList<string> missing, IReadOnlyList<string> refusals)
+        /// <summary>Takes the four lists as given.</summary>
+        public RetiredFilesCheck(
+            IReadOnlyList<string> present, IReadOnlyList<string> missing, IReadOnlyList<string> emptiedFolders, IReadOnlyList<string> refusals)
         {
             Present = present;
             Missing = missing;
+            EmptiedFolders = emptiedFolders;
             Refusals = refusals;
         }
 
@@ -218,7 +301,31 @@ namespace GateRush.Editor
         /// <summary>The listed paths already gone, which a run skips.</summary>
         public IReadOnlyList<string> Missing { get; }
 
+        /// <summary>The listed files' folders under <see cref="DevRetiredFiles.FontsRoot"/> that hold nothing once those files are gone, which a run deletes after them.</summary>
+        public IReadOnlyList<string> EmptiedFolders { get; }
+
         /// <summary>Why a run would delete nothing; empty when it may go ahead.</summary>
         public IReadOnlyList<string> Refusals { get; }
+    }
+
+    /// <summary>What <see cref="DevRetiredFiles.Delete"/> did: the files and the folders it deleted, and the paths it could not.</summary>
+    public sealed class RetiredFilesOutcome
+    {
+        /// <summary>Takes the three lists as given.</summary>
+        public RetiredFilesOutcome(IReadOnlyList<string> files, IReadOnlyList<string> folders, IReadOnlyList<string> failed)
+        {
+            Files = files;
+            Folders = folders;
+            Failed = failed;
+        }
+
+        /// <summary>The files deleted, each with its .meta.</summary>
+        public IReadOnlyList<string> Files { get; }
+
+        /// <summary>The empty folders deleted.</summary>
+        public IReadOnlyList<string> Folders { get; }
+
+        /// <summary>The files and folders the Asset Database could not delete.</summary>
+        public IReadOnlyList<string> Failed { get; }
     }
 }
