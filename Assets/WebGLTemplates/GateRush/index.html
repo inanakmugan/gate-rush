@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <!--
+      Gate Rush's web page (Module 52, D87). The game fills the window up to 9:16 and stays portrait, centred, in a
+      wider one; TemplateData/style.css does the sizing. viewport-fit=cover lets the page's colours reach under a notch
+      and the home bar while the game stays clear of them. interactive-widget=resizes-visual keeps the game its size
+      while a phone keyboard is open.
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <link rel="icon" href="TemplateData/logo.png">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="game" class="sky">
+      <div class="frame">
+        <canvas id="game-canvas" tabindex="-1"></canvas>
+      </div>
+      <div id="loading" class="sky">
+        <div class="frame">
+          <img id="logo" src="TemplateData/logo.png" width="525" height="368" alt="{{{ PRODUCT_NAME }}}" draggable="false">
+          <div id="progress"><div id="progress-fill"></div></div>
+          <div id="failure" role="alert" hidden>
+            <p>The game could not be loaded. Check your connection, then reload the page.</p>
+            <p id="failure-detail"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // The most device pixels drawn per page pixel. Phones report up to 4; above 2 the difference is hard to see and
+      // costs drawing time (D87).
+      var MAX_PIXEL_RATIO = 2;
+
+      // How long after Unity has started the loading page waits for the game's signal before it goes away without one,
+      // so that a lost signal never leaves the game covered.
+      var SIGNAL_TIMEOUT_MS = 5000;
+
+      var canvas = document.querySelector("#game-canvas");
+      var loading = document.querySelector("#loading");
+      var isLoading = true;
+      var hasFailed = false;
+
+      function cappedPixelRatio() {
+        return Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+      }
+
+      function showGame() {
+        isLoading = false;
+        loading.style.display = "none";
+      }
+
+      // Called by the game (Assets/Plugins/WebGL/WebPage.jslib) once its first screen has been drawn. Unity's own
+      // promise comes earlier: when the first scene is loaded, not when it is drawn.
+      window.gateRushGameShown = showGame;
+
+      function showFailure(message) {
+        console.error(message);
+        if (!isLoading || hasFailed) {
+          return;
+        }
+
+        hasFailed = true;
+        document.querySelector("#progress").style.display = "none";
+        // Some of the loader's messages hold HTML; the page shows plain text.
+        document.querySelector("#failure-detail").textContent = String(message).replace(/<[^>]*>/g, " ");
+        document.querySelector("#failure").hidden = false;
+      }
+
+      // Several failed loads only reach this and never the promise below. Warnings are for the developer.
+      function showBanner(message, type) {
+        if (type == "error") {
+          showFailure(message);
+        } else {
+          console.warn(message);
+        }
+      }
+
+      var buildUrl = "Build";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: showBanner,
+        // Until the game shows, an error is a failed load: true keeps Unity from opening an alert for it.
+        errorHandler: function (message) {
+          if (!isLoading) {
+            return false;
+          }
+
+          showFailure(message);
+          return true;
+        },
+        devicePixelRatio: cappedPixelRatio()
+      };
+
+      var script = document.createElement("script");
+      script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      script.onerror = function () {
+        showFailure("Unable to load " + script.src);
+      };
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          document.querySelector("#progress-fill").style.width = 100 * progress + "%";
+        }).then(function (unityInstance) {
+          // Unity asks this property wherever it would ask the browser's own ratio. Answering afresh each time follows
+          // a resize, a zoom and a move to another monitor just as an uncapped page does.
+          Object.defineProperty(unityInstance.Module, "devicePixelRatio", { get: cappedPixelRatio });
+
+          setTimeout(function () {
+            if (isLoading && !hasFailed) {
+              showGame();
+            }
+          }, SIGNAL_TIMEOUT_MS);
+        }).catch(showFailure);
+      };
+      document.body.appendChild(script);
+
+      // A phone may scroll the page while the name is typed, although style.css gives it no reason to. Once nothing is
+      // being typed the page goes back to its place.
+      function restorePlace() {
+        var active = document.activeElement;
+        var isTyping = active && (active.tagName == "INPUT" || active.tagName == "TEXTAREA");
+        if (!isTyping && (window.scrollX || window.scrollY)) {
+          window.scrollTo(0, 0);
+        }
+      }
+
+      document.addEventListener("focusout", function () {
+        // While the event runs, the box may still be the active element.
+        setTimeout(restorePlace, 0);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", restorePlace);
+      }
+    </script>
+  </body>
+</html>
