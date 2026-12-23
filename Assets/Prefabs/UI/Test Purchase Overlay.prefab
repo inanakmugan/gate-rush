@@ -466,8 +466,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: This is a simulated store. No money is charged.
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
-  m_sharedMaterial: {fileID: 7462701319795166638, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
+  m_sharedMaterial: {fileID: -5893098255020108542, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -530,7 +530,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 122, y: 0, z: 122, w: 0}
+  m_margin: {x: 126, y: 0, z: 126, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -754,8 +754,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Test Purchase
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
-  m_sharedMaterial: {fileID: 7462701319795166638, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
+  m_sharedMaterial: {fileID: -5893098255020108542, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -913,8 +913,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 1,500 gold for $2.49
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
-  m_sharedMaterial: {fileID: 7462701319795166638, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
+  m_sharedMaterial: {fileID: -5893098255020108542, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

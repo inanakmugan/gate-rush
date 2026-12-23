@@ -34,7 +34,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -76.938126, y: 0}
+  m_AnchoredPosition: {x: -76.24812, y: 0}
   m_SizeDelta: {x: 43.65625, y: 44}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &7721403620482386246
@@ -109,8 +109,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -35.8975, y: 0}
-  m_SizeDelta: {x: 139.17, y: 0}
+  m_AnchoredPosition: {x: -35.402496, y: 0}
+  m_SizeDelta: {x: 138.18, y: 0}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &6987573372740798243
 CanvasRenderer:
@@ -142,8 +142,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 1:15
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
-  m_sharedMaterial: {fileID: 7462701319795166638, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
+  m_sharedMaterial: {fileID: -5893098255020108542, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -381,8 +381,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -25.281876, y: 0}
-  m_SizeDelta: {x: 102.22, y: 0}
+  m_AnchoredPosition: {x: -24.591873, y: 0}
+  m_SizeDelta: {x: 100.84, y: 0}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &1262437885203169344
 CanvasRenderer:
@@ -414,8 +414,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 1500
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
-  m_sharedMaterial: {fileID: 7462701319795166638, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
+  m_sharedMaterial: {fileID: -5893098255020108542, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -551,8 +551,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Level 1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 43e444fe8bd33da45ae29a878c1eb44a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 40e352e50837b1c48b17d14e831ec81a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -767,7 +767,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -103.2725, y: 0}
+  m_AnchoredPosition: {x: -102.7775, y: 0}
   m_SizeDelta: {x: 59.375, y: 76}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &6999321272153197627
@@ -875,8 +875,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: +20
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 43e444fe8bd33da45ae29a878c1eb44a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 40e352e50837b1c48b17d14e831ec81a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

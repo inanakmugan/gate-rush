@@ -289,7 +289,7 @@ MonoBehaviour:
   generatorPreviewCornerCells: 0.18
   generatorPreviewFadeInSeconds: 0.1
   generatorPreviewFadeOutSeconds: 0.12
-  introFont: {fileID: 11400000, guid: bba3dac3c7977a947acec9750b48d1f5, type: 2}
+  introFont: {fileID: 11400000, guid: 87a6b21b84e715f469a002555f55502d, type: 2}
   introScrimAlpha: 0.8
   introPopSeconds: 0.25
   introPopEase: 27
