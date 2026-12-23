@@ -94,6 +94,18 @@ namespace GateRush.Tests
         }
 
         [Test]
+        public void Problems_MaxCountdownFrameSeconds_ReportedOnlyWhenNotAboveZero()
+        {
+            var before = config.Problems();
+            SetFloat("maxCountdownFrameSeconds", 0f);
+
+            var after = config.Problems();
+
+            Assert.That(before, Has.None.Contains("Max Countdown Frame Seconds"));
+            Assert.That(after, Has.Some.Contains("Max Countdown Frame Seconds"));
+        }
+
+        [Test]
         public void Problems_DefaultIntroductions_ReportNothingAboutThem()
         {
             var problems = config.Problems();

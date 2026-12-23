@@ -94,6 +94,44 @@ namespace GateRush.Tests
         }
 
         [Test]
+        public void ShowsAtOnce_AMoveThatDoesNotWin_ShowsTheWholeTime()
+        {
+            var pending = new PendingTimeBonus();
+
+            var isShown = pending.ShowsAtOnce(5, isJoker: false, isSolved: false);
+
+            Assert.IsTrue(isShown);
+            Assert.AreEqual(Remaining, pending.Shown(Remaining));
+        }
+
+        [Test]
+        public void ShowsAtOnce_TheWinningMove_IsNeverSeen()
+        {
+            // The bonus comes before the win is known to the timer, and the
+            // win then silences what waited (Module 52).
+            var pending = new PendingTimeBonus();
+
+            var isShown = pending.ShowsAtOnce(5, isJoker: false, isSolved: true);
+            pending.Silence();
+            pending.Release();
+
+            Assert.IsFalse(isShown);
+            Assert.AreEqual(Remaining - 5f, pending.Shown(Remaining), "the timer does not jump up under the win");
+        }
+
+        [Test]
+        public void ShowsAtOnce_AJoker_WaitsForItsHit()
+        {
+            var pending = new PendingTimeBonus();
+
+            var isShown = pending.ShowsAtOnce(5, isJoker: true, isSolved: false);
+            var taken = pending.Take(5);
+
+            Assert.IsFalse(isShown);
+            Assert.AreEqual(5, taken);
+        }
+
+        [Test]
         public void Hold_Negative_Throws()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => new PendingTimeBonus().Hold(-1));

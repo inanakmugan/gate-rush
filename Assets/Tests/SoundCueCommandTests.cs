@@ -131,6 +131,63 @@ namespace GateRush.Tests
             }
         }
 
+        [Test]
+        public void Wanted_AnyClip_StartsWithoutADelayAndOnlyAnAddedOneBecomesPcm()
+        {
+            var given = new AudioImporterSampleSettings
+            {
+                loadType = AudioClipLoadType.CompressedInMemory,
+                preloadAudioData = false,
+                compressionFormat = AudioCompressionFormat.Vorbis,
+                quality = 0.7f
+            };
+
+            var added = SoundCueCommand.Wanted(given, true);
+            var other = SoundCueCommand.Wanted(given, false);
+
+            foreach (var wanted in new[] { added, other })
+            {
+                Assert.AreEqual(AudioClipLoadType.DecompressOnLoad, wanted.loadType);
+                Assert.IsTrue(wanted.preloadAudioData);
+                Assert.AreEqual(given.quality, wanted.quality);
+            }
+
+            Assert.AreEqual(AudioCompressionFormat.PCM, added.compressionFormat);
+            Assert.AreEqual(AudioCompressionFormat.Vorbis, other.compressionFormat, "its compression is kept (Module 52)");
+        }
+
+        [Test]
+        public void ClipPaths_ProjectsSoundConfig_HasEveryClipFileOnce()
+        {
+            var guids = AssetDatabase.FindAssets($"t:{nameof(SoundConfig)}");
+            Assert.AreEqual(1, guids.Length, "the project has one Sound Config");
+            var project = AssetDatabase.LoadAssetAtPath<SoundConfig>(AssetDatabase.GUIDToAssetPath(guids[0]));
+
+            var paths = SoundCueCommand.ClipPaths(project);
+
+            CollectionAssert.AllItemsAreUnique(paths);
+            foreach (SoundCue cue in Enum.GetValues(typeof(SoundCue)))
+            {
+                if (!project.TryGetCue(cue, out var clips, out _, out _, out _))
+                {
+                    continue;
+                }
+
+                foreach (var used in clips.Where(used => used != null))
+                {
+                    CollectionAssert.Contains(paths, AssetDatabase.GetAssetPath(used), $"{cue}");
+                }
+            }
+        }
+
+        [Test]
+        public void ClipPaths_ClipThatIsNoFile_IsLeftOut()
+        {
+            SoundCueCommand.AddMissing(config, Additions());
+
+            CollectionAssert.IsEmpty(SoundCueCommand.ClipPaths(config));
+        }
+
         private (SoundCue cue, AudioClip clip)[] Additions() =>
             SoundCueCommand.Cues.Select(entry => (entry.cue, clip)).ToArray();
 
