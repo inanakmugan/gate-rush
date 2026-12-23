@@ -2625,10 +2625,10 @@ where the player must look.
 - The project blends in linear light, so an alpha read off a design in screen
   colours looks weaker in the game. The scrim, the muted text and the tinted
   rows store the alpha that gives the intended result as drawn.
-- The interface's font is Titan One. It runs about a fifth wider than the
-  font it replaced, so its font asset carries one scale (0.88) and the old
-  font's line box: every size, line pitch and popup height keeps its meaning
-  instead of being tuned again. Nunito, the fallback, is scaled to match.
+- The interface's font is Baloo 2 ExtraBold. Its font asset carries one scale
+  (1.04) and the line box the layout was built on: every size, line pitch and
+  popup height keeps its meaning instead of being tuned again. Nunito, the
+  fallback, is scaled to match.
 - The top bar, the tab bar and the Home page are now written by the builder;
   only the shared buttons stay hand-made (D78). The editor commands named in
   earlier entries sit in the menu's UI, Art and Dev groups.

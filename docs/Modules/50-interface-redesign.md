@@ -82,11 +82,10 @@ disabled main button keeps its shape in grey.
 
 ## Text
 
-Every interface text is Titan One, with Nunito for the letters it lacks. The
-logo stays Fredoka and the board's labels stay Lilita One. Titan One runs wide,
-so its font asset carries one scale, 0.88, and Fredoka's line box: the sizes in
-the prefabs and configs, the line pitch and the popup heights keep their
-meaning. Build UI Art makes the asset and stops, naming the character, when
+Every interface text is Baloo 2 ExtraBold, with Nunito for characters it
+lacks. The logo stays Fredoka and the board's labels stay Lilita One. The font
+asset carries one scale, 1.04, and Fredoka's line box: the sizes in the prefabs
+and configs, the line pitch and the popup heights keep their meaning. Build UI Art makes the asset and stops, naming the character, when
 neither font has one that a text uses. The timer's hourglass stays still while
 the seconds change. In a popup a wrapped, centred text never leaves one word
 alone on its last line; the privacy text and runtime messages are exempt.

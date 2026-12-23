@@ -169,9 +169,9 @@ run only in the Unity Test Runner. `ci/README.md` lists them.
   cleaned and sized by hand.
 - Button glyphs: [Kenney](https://kenney.nl) — Game Icons, and one
   checkmark from the UI Pack, CC0.
-- Fonts: [Titan One](https://fonts.google.com/specimen/Titan+One) for the
-  interface, with [Nunito](https://fonts.google.com/specimen/Nunito)
-  ExtraBold as the fallback for the letters it lacks,
+- Fonts: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) ExtraBold for
+  the interface, with [Nunito](https://fonts.google.com/specimen/Nunito)
+  ExtraBold as the fallback for characters it lacks,
   [Fredoka](https://fonts.google.com/specimen/Fredoka) for the logo, and
   [Lilita One](https://fonts.google.com/specimen/Lilita+One) for the
   board's labels, all SIL Open Font License 1.1.
