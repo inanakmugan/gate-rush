@@ -336,10 +336,10 @@ struct rather than using `Vector2Int`.
 
 ## Rendering
 
-Universal Render Pipeline with the 2D Renderer, Linear colour space. HDR and
-post-processing remain **enabled** so that glow and similar effects stay
-available. Disabled: MSAA, depth texture, opaque texture, main and additional
-3D lights — none apply to a 2D renderer.
+Universal Render Pipeline with the 2D Renderer, Linear colour space. Disabled:
+HDR and post-processing (D88), MSAA, depth texture, opaque texture, main and
+additional 3D lights. Glow and similar effects are sprites with an additive
+material.
 
 Sprite materials default to `Sprite-Unlit-Default`. Lit materials are introduced
 only alongside actual `Light 2D` components; a lit sprite in an unlit scene

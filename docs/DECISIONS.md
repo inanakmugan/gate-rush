@@ -434,6 +434,9 @@ kept so only one shader variant set is built.
 the 2D Renderer, lit sprites render black when no `Light 2D` is present; lit
 materials are introduced only alongside actual lights.
 
+**Later (D88).** HDR and post-processing are off: glow is drawn as sprites with
+an additive material and needs neither.
+
 ---
 
 ## D25 — Exit is a property of the move, not the position
@@ -2724,5 +2727,29 @@ On a phone the default page zoomed and scrolled away while a name was typed.
 **Rejected.** Unity's *Minimal* template: no footer, but also no loading page
 and a canvas that does not follow the frame. A larger itch.io frame: it only
 makes room for the footer.
+
+---
+
+## D88 — HDR is off, and what the game does not use does not ship
+
+**Decision.** The render pipeline draws without HDR, unused packages, modules
+and default assets leave the project, and managed code stripping is Medium
+(Module 53).
+
+**Why.** HDR was left on for glow effects that were later drawn as sprites, so
+it only cost a second buffer the size of the screen and a copy each frame. The
+web build is downloaded before the first screen, and part of its 19 MB was
+never used.
+
+**Consequences.**
+- An effect that needs values above white, such as bloom, first needs HDR and
+  the post-processing data back.
+- Code reached only by reflection must be named in `link.xml`, and every web
+  build is played through before it is uploaded.
+- Adding a package back is one line in the manifest.
+
+**Rejected.** High stripping: a few hundred kilobytes more for faults that only
+show in the web build. Compressing the whole interface atlas: the ramps would
+show bands.
 
 ---

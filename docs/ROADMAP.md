@@ -480,10 +480,14 @@ Done:
   0.5 MB of garbage; a level needs about 830 draw calls, Home 26. The web
   build is 19 MB; the interface atlas is 21 MB of it before compression.
 
+In progress:
+- Module 53 (D88): a lighter web build. Fewer draw calls for the board, HDR off,
+  and a smaller download.
+
 Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and a
 static performance analysis:
-- Performance, for desktop and phone browsers alike: the board rebuilt on every
-  move, the draw calls of a level, the uncompressed atlas, canvas rebuilds, stripping and HDR settings.
+- Performance: the board rebuilt on every move and canvas rebuilds. Not felt on
+  an iPhone 13 Pro, so only if a slower phone shows it.
 - Level Editor: false shutter-coverage warning for elevators and generators
   under a shutter (B8); the threshold warning's bound too loose (B9); editor
   tooling that can half-write or overwrite assets (B12).
