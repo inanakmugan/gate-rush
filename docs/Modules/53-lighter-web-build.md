@@ -26,6 +26,8 @@ is 9.0 MB and the data 9.7 MB.
 - The generated board sprites are packed into one atlas of their own, so
   neighbouring pieces no longer change texture. It stays uncompressed: the
   sprites are smooth ramps, and together they are small.
+- The two large rims, of the shutter and the elevator, stay outside it: each is
+  drawn once per piece, and without them the atlas is a single page of 1024.
 - An atlas alone may not join sprites into one draw. The way Unity joins them
   under the 2D Renderer is looked up and measured both ways, with the SRP
   Batcher on and off, and the better one is kept. Fewer draw calls are only

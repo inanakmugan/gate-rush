@@ -480,9 +480,9 @@ Done:
   0.5 MB of garbage; a level needs about 830 draw calls, Home 26. The web
   build is 19 MB; the interface atlas is 21 MB of it before compression.
 
-In progress:
-- Module 53 (D88): a lighter web build. Fewer draw calls for the board, HDR off,
-  and a smaller download.
+- Module 53 (D88): a lighter web build. Level 29 needs 44 draw calls instead of
+  832, HDR is off, and the download went from 19 MB to 13.6 MB in a quick build.
+  Played through on a desktop and a phone.
 
 Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and a
 static performance analysis:

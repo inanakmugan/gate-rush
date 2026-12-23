@@ -2732,16 +2732,29 @@ makes room for the footer.
 
 ## D88 — HDR is off, and what the game does not use does not ship
 
-**Decision.** The render pipeline draws without HDR, unused packages, modules
-and default assets leave the project, and managed code stripping is Medium
-(Module 53).
+**Decision.** The render pipeline draws without HDR and without the SRP
+Batcher, unused packages, modules and default assets leave the project, and
+managed code stripping is Medium (Module 53).
 
 **Why.** HDR was left on for glow effects that were later drawn as sprites, so
 it only cost a second buffer the size of the screen and a copy each frame. The
 web build is downloaded before the first screen, and part of its 19 MB was
 never used.
 
+The SRP Batcher draws each sprite on its own. Without it Unity joins
+neighbouring sprites of one atlas and material. Level 29 standing still, in the
+Editor: 832 draw calls and 1.12 ms with it, 44 and 1.21 ms without; the frame
+that redraws the board 15.5 ms with it, 16.4 ms without. In a browser each draw
+call costs more than in the Editor.
+
 **Consequences.**
+- A new pipeline asset or Quality level must have the SRP Batcher off too.
+- Between moving pieces with the same sorting order, such as a rocket's cubes
+  and sparkles, Unity decides which lies on top.
+- The Tilemap module stays although the game has no tilemap: `SpriteMask`
+  depends on it, and Unity drops every module that depends on a missing one,
+  whatever `link.xml` says. A test and the size file name an engine class that
+  a web build would lose.
 - An effect that needs values above white, such as bloom, first needs HDR and
   the post-processing data back.
 - Code reached only by reflection must be named in `link.xml`, and every web

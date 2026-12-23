@@ -306,7 +306,8 @@ runtime. Therefore:
 | Mouse vs. touch | Unified pointer handling in `InputController` |
 | The page around the game | A template of the project's own (D87): fills the frame, shows a loading page until the game reports its first drawn screen through a `.jslib`, caps the drawing density at 2 |
 | The browser leaves and comes back | Being away and the time one frame may take are read each frame; nothing is stopped or started (Module 52) |
-| Large build size | Code stripping, Brotli without decompression fallback: itch.io sends the right `Content-Encoding` (D51) |
+| Large build size | Medium stripping with a `link.xml`, unused packages and modules removed (D88), Brotli without decompression fallback: itch.io sends the right `Content-Encoding` (D51) |
+| A stripped engine class | An engine component made only from code depends on its module's packages; `EngineModulesTests` and the size file of a build check them |
 
 Take the **first WebGL build early** — immediately after the first playable
 level exists, not at the end of the project. Code stripping occasionally removes
@@ -337,9 +338,13 @@ struct rather than using `Vector2Int`.
 ## Rendering
 
 Universal Render Pipeline with the 2D Renderer, Linear colour space. Disabled:
-HDR and post-processing (D88), MSAA, depth texture, opaque texture, main and
+HDR, post-processing and the SRP Batcher (D88), MSAA, depth texture, opaque texture, main and
 additional 3D lights. Glow and similar effects are sprites with an additive
 material.
+
+Sprites are packed into three atlases: `Board` and `UI`, uncompressed because
+compression draws bands on their ramps, and `Pictures`, the avatars and painted
+icons, compressed.
 
 Sprite materials default to `Sprite-Unlit-Default`. Lit materials are introduced
 only alongside actual `Light 2D` components; a lit sprite in an unlit scene
