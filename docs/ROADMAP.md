@@ -443,8 +443,8 @@ uncompressed WAV files, and their volumes were set again by ear (Module 25).
 
 ## After release
 
-*Status: open.* Work after the published build, none of it changing the
-itch.io version until it is rebuilt.
+*Status: open.* Work after the published build. The itch.io version was
+rebuilt on 23 December 2026 with everything up to Module 53.
 
 Done:
 - CI: the engine-free assemblies and their Edit Mode tests build on plain
@@ -481,8 +481,8 @@ Done:
   build is 19 MB; the interface atlas is 21 MB of it before compression.
 
 - Module 53 (D88): a lighter web build. Level 29 needs 44 draw calls instead of
-  832, HDR is off, and the download went from 19 MB to 13.6 MB in a quick build.
-  Played through on a desktop and a phone.
+  832, HDR is off, and the download went from 19 MB to 12.6 MB in the smallest
+  build, 13.6 MB in a quick one. Played through on a desktop and a phone.
 
 Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and a
 static performance analysis:

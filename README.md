@@ -185,5 +185,5 @@ the files under `Assets/ThirdParty/`.
 ## Note on the web build
 
 Progress (completed levels, gold, lives and the campaign) is stored in
-browser storage. Clearing site data resets it, and so does a new upload of
-the build on itch.io, since each upload is served from a new path.
+the browser's local storage and is kept when a new build is uploaded to
+itch.io. Clearing the site's data resets it.
