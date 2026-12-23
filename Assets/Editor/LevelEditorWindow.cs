@@ -42,6 +42,9 @@ namespace GateRush.Editor
     {
         private const string LevelsFolder = "Assets/Resources/Levels";
 
+        /// <summary>What Unity's prompt says when the window, or Unity, is closed with unsaved edits (Module 52).</summary>
+        private const string UnsavedMessage = "The level in the Level Editor has unsaved changes. Save them?";
+
         /// <summary>
         /// The palette shape preview's fixed footprint, in cells. Not a
         /// <see cref="LevelEditorSettings"/> tunable like the queue entry's free
@@ -260,6 +263,10 @@ namespace GateRush.Editor
             {
                 RefreshOtherLevelIds();
             }
+
+            saveChangesMessage = UnsavedMessage;
+            EditorApplication.delayCall -= AnnounceUnsavedChanges;
+            EditorApplication.delayCall += AnnounceUnsavedChanges;
         }
 
         /// <summary>
@@ -359,6 +366,7 @@ namespace GateRush.Editor
         /// </summary>
         private void OnDisable()
         {
+            EditorApplication.delayCall -= AnnounceUnsavedChanges;
             CancelValidation("the Level Editor was closed or reloaded");
             EditorApplication.update -= PollValidation;
             EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
@@ -478,7 +486,7 @@ namespace GateRush.Editor
         /// </param>
         private void Mutated(bool discardSolve = true)
         {
-            dirty = true;
+            SetDirty(true);
             if (discardSolve)
             {
                 DiscardSolve();
@@ -567,13 +575,13 @@ namespace GateRush.Editor
             {
                 if (GUILayout.Button("Save", EditorStyles.toolbarButton, GUILayout.Width(44)))
                 {
-                    Save(assetPath);
+                    TrySave(assetPath);
                 }
             }
 
             if (GUILayout.Button("Save As", EditorStyles.toolbarButton, GUILayout.Width(56)))
             {
-                SaveAs();
+                TrySave(null);
             }
 
             if (GUILayout.Button(new GUIContent("Play", PlayTooltip()), EditorStyles.toolbarButton, GUILayout.Width(44)))
@@ -2176,7 +2184,7 @@ namespace GateRush.Editor
             dragKind = DragKind.None;
             freeCells.Clear();
             queueEntriesInFreeMode.Clear();
-            dirty = true;
+            SetDirty(true);
             DiscardSolve();
             SyncGridFields();
             Revalidate();
@@ -3603,7 +3611,7 @@ namespace GateRush.Editor
             draft = adopted;
             history.Reset(draft.ToDto());
             assetPath = path;
-            dirty = isDirty;
+            SetDirty(isDirty);
             DiscardSolve();
             selection = null;
             dragKind = DragKind.None;
@@ -3686,23 +3694,104 @@ namespace GateRush.Editor
             return true;
         }
 
-        private void SaveAs()
-        {
-            var path = EditorUtility.SaveFilePanelInProject(
+        private string AskForPath() =>
+            EditorUtility.SaveFilePanelInProject(
                 "Save level", $"level-{draft.LevelId}", "json", "Choose a path under Assets/");
-            if (!string.IsNullOrEmpty(path))
+
+        /// <summary>
+        /// Saves to <paramref name="path"/>, asking for one when it is null,
+        /// from a button of the window. False when nothing was saved: asking
+        /// was cancelled, or the save failed, which a dialog reports. The
+        /// edits are then still unsaved.
+        /// </summary>
+        private bool TrySave(string path)
+        {
+            try
             {
-                Save(path);
+                return LevelSaveFlow.Save(path, AskForPath, Save);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+                EditorUtility.DisplayDialog("Cannot save level", $"The level was not saved; its edits are kept.\n\n{e.Message}", "OK");
+                return false;
             }
         }
 
+        /// <summary>
+        /// Writes the draft to <paramref name="path"/>. The edits count as
+        /// saved only once the file is written; when writing it throws they
+        /// are still unsaved.
+        /// </summary>
         private void Save(string path)
         {
             File.WriteAllText(path, LevelSerializer.ToJson(draft.ToDto()));
-            AssetDatabase.Refresh();
             assetPath = path;
-            dirty = false;
+            SetDirty(false);
+            AssetDatabase.Refresh();
             RefreshOtherLevelIds();
+        }
+
+        // -- unsaved changes (Module 52) ----------------------
+
+        /// <summary>
+        /// Says whether the draft has edits its file does not hold, to this
+        /// window's own checks and to Unity, which asks before the window or
+        /// Unity itself is closed. The one place either is written.
+        /// </summary>
+        private void SetDirty(bool isDirty)
+        {
+            dirty = isDirty;
+            hasUnsavedChanges = isDirty;
+        }
+
+        /// <summary>
+        /// Tells Unity again what <see cref="dirty"/> says. Unity's own flag
+        /// does not survive a script reload, and one set in
+        /// <see cref="OnEnable"/> does not reach the window's frame, which is
+        /// joined to it only afterwards; the frame is told only of a change.
+        /// </summary>
+        private void AnnounceUnsavedChanges()
+        {
+            if (this == null)
+            {
+                return;
+            }
+
+            hasUnsavedChanges = false;
+            hasUnsavedChanges = dirty;
+        }
+
+        /// <summary>
+        /// Save, from Unity's prompt. The window closes only when nothing is
+        /// unsaved afterwards: cancelling the question for a path leaves it
+        /// open with its edits, and so does a save that throws, whose message
+        /// Unity shows.
+        /// </summary>
+        public override void SaveChanges()
+        {
+            LevelSaveFlow.Save(assetPath, AskForPath, Save);
+        }
+
+        /// <summary>
+        /// Discard, from Unity's prompt. The saved file, or a new level, is
+        /// shown again, because Unity may stay open after all when another
+        /// window stops it from quitting; the discarded edits must not then
+        /// stand there as if they were saved.
+        /// </summary>
+        public override void DiscardChanges()
+        {
+            try
+            {
+                LevelSaveFlow.Discard(assetPath, path => TryLoadFrom(path, out _), NewLevel);
+            }
+            catch (Exception e)
+            {
+                // Reading the other levels failed; the edits are gone all the same.
+                Debug.LogException(e, this);
+            }
+
+            SetDirty(false);
         }
 
         // -- play (Module 21) ---------------------------------
@@ -3758,7 +3847,10 @@ namespace GateRush.Editor
                         return;
                     }
 
-                    Save(assetPath);
+                    if (!TrySave(assetPath))
+                    {
+                        return;
+                    }
                 }
             }
 
