@@ -40,7 +40,8 @@ namespace GateRush.Runtime
     /// was seen makes a move; a touch the system took away, a pointer found up
     /// or gone, and a new press all cancel the open drag. The drag follows the
     /// device that began it. Lost focus and a pause cancel it through
-    /// <see cref="CancelDrag"/>, called by the bootstrap.</para>
+    /// <see cref="CancelDrag"/>, called by the bootstrap. A drag the view
+    /// cannot show is given up once, with one logged error.</para>
     /// <para>The drag advances on <see cref="Time.unscaledDeltaTime"/>, the
     /// clock the countdown runs on.</para>
     /// </remarks>
@@ -247,11 +248,12 @@ namespace GateRush.Runtime
                     // A selected joker takes the press (D67): no drag starts.
                     BoardTapped?.Invoke(BoardLayout.CellOf(grid));
                 }
-                else if (drag.TryBegin(run.Session.Context, run.Session.State, grid))
+                else
                 {
+                    // Read only while a drag is open, so it may be set before
+                    // one begins.
                     dragPointer = pointer;
-                    view.BeginDrag(drag.BlockIndex);
-                    DragStarted?.Invoke();
+                    Begin(grid);
                 }
             }
 
@@ -266,8 +268,69 @@ namespace GateRush.Runtime
             }
             else
             {
-                view.ShowDragged(drag.Update(grid, Time.unscaledDeltaTime), drag.Pull);
+                Follow(grid, Time.unscaledDeltaTime);
             }
+        }
+
+        /// <summary>
+        /// Starts a drag of the block under <paramref name="grid"/>, if there
+        /// is one that can move, and lifts it. When the view throws, no drag
+        /// is open afterwards and <see cref="DragStarted"/> is not raised.
+        /// </summary>
+        internal void Begin(Vector2 grid)
+        {
+            if (!drag.TryBegin(run.Session.Context, run.Session.State, grid))
+            {
+                return;
+            }
+
+            try
+            {
+                view.BeginDrag(drag.BlockIndex);
+            }
+            catch (Exception exception)
+            {
+                AbandonDrag(exception);
+                return;
+            }
+
+            DragStarted?.Invoke();
+        }
+
+        /// <summary>
+        /// Moves the open drag on by one frame toward <paramref name="grid"/>
+        /// and shows it. When that throws, the drag ends with no move, once,
+        /// instead of throwing again on every frame the pointer stays down.
+        /// </summary>
+        internal void Follow(Vector2 grid, float deltaSeconds)
+        {
+            try
+            {
+                view.ShowDragged(drag.Update(grid, deltaSeconds), drag.Pull);
+            }
+            catch (Exception exception)
+            {
+                AbandonDrag(exception);
+                DragDropped?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Ends a drag that could not be shown. The board is drawn afresh
+        /// rather than the block snapped back (<see cref="CancelDrag"/>),
+        /// because the exception may have left the block half changed. No
+        /// move was applied, so the state the view draws is still the
+        /// session's.
+        /// </summary>
+        private void AbandonDrag(Exception exception)
+        {
+            var blockIndex = drag.BlockIndex;
+            drag.Cancel();
+            Debug.LogError(
+                $"Level {run.Session.Context.LevelId}: the drag of block {blockIndex} could not be shown. " +
+                $"The drag is cancelled and the board drawn afresh. {exception}",
+                this);
+            view.DrawAfresh();
         }
 
         /// <summary>What <paramref name="pointer"/> did this frame; missing when it is null or no longer connected.</summary>

@@ -149,7 +149,7 @@ namespace GateRush.Runtime
         {
             if (presentingApproach == null)
             {
-                PlayLeave();
+                PlayStage(PlayLeave);
                 return;
             }
 

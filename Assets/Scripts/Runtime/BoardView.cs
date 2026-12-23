@@ -363,11 +363,21 @@ namespace GateRush.Runtime
 
         private void OnEnable()
         {
-            // Disabling killed the tweens mid-way. Presentations that were
-            // waiting on blocks passing through their gates are done: those
-            // blocks went with the debris. A presentation that was interrupted
-            // finishes now, at its end state; otherwise the half-animated
-            // picture is replaced by the state it was drawn from.
+            // Disabling killed the tweens mid-way.
+            DrawAfresh();
+        }
+
+        /// <summary>
+        /// Replaces a drawing that was interrupted, by a disable or by an
+        /// exception half-way through a change, and leaves the view free for
+        /// input. Presentations that were waiting on blocks passing through
+        /// their gates are reported done: those blocks go with the debris. A
+        /// presentation still open finishes now, at its end state, and is
+        /// reported done too; otherwise the board is drawn again from the
+        /// state it was last drawn from. Does nothing when nothing is drawn.
+        /// </summary>
+        public void DrawAfresh()
+        {
             ReleaseDoneAfterPasses();
             if (isPresenting)
             {
