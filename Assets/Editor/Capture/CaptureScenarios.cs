@@ -459,34 +459,14 @@ namespace GateRush.Capture.Editor
         /// </summary>
         private JokerApproach UseJoker(LevelSession session, JokerKind kind, BoardView board)
         {
-            var ctx = session.Context;
-            var before = session.State;
-            var visibility = new VisibilityLayer(ctx);
-            for (var i = 0; i < ctx.TotalBlockCapacity; i++)
+            var block = GameDriver.JokerTarget(session, kind, choices.JokerBarLevel, out var color);
+            var cell = session.State.Origins[block] + session.Context.SpecAt(block).Cells[0];
+            if (!(kind == JokerKind.Rocket ? session.TryRocket(block) : session.TrySweep(color)))
             {
-                if (!before.Alive[i])
-                {
-                    continue;
-                }
-
-                if (kind == JokerKind.Rocket)
-                {
-                    if (session.CanRocket(i) && session.TryRocket(i))
-                    {
-                        return JokerApproach.Rocket(before.Origins[i] + ctx.SpecAt(i).Cells[0], RocketStart(board));
-                    }
-
-                    continue;
-                }
-
-                var color = visibility.Block(before, i).OuterColor;
-                if (color.HasValue && session.CanSweep(color.Value) && session.TrySweep(color.Value))
-                {
-                    return JokerApproach.Broom();
-                }
+                throw new CaptureSkipException($"level {choices.JokerBarLevel} refused the {kind} on a block it can be used on");
             }
 
-            throw new CaptureSkipException($"level {choices.JokerBarLevel} has no block the {kind} can be used on at its start");
+            return kind == JokerKind.Rocket ? JokerApproach.Rocket(cell, RocketStart(board)) : JokerApproach.Broom();
         }
 
         private Vector2 RocketStart(BoardView board)

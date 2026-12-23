@@ -8,9 +8,7 @@ using GateRush.Meta;
 using GateRush.Runtime;
 using GateRush.UI;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -19,10 +17,11 @@ namespace GateRush.Capture.Editor
     /// <summary>
     /// The Play Mode half of Gate Rush > Dev > Capture All Screens. Created by
     /// <see cref="CaptureCommand"/> once Play Mode has started on the Level
-    /// scene with the first capture save; advances one step per
-    /// <see cref="EditorApplication.update"/>. Each scenario loads the Level
+    /// scene with the first capture save; advances through
+    /// <see cref="StepRunner"/>. Each scenario loads the Level
     /// scene again on a save of its own (<see cref="DevSaveOverride"/>),
-    /// reaches its states through the real buttons of the real prefabs, or
+    /// reaches its states through the real buttons of the real prefabs
+    /// (<see cref="GameDriver"/>), or
     /// the views' own interfaces where no quick path exists, and saves the
     /// Game view. A state that does not appear within the timeout skips the
     /// rest of its scenario with the reason; the next scenario starts clean.
@@ -30,13 +29,15 @@ namespace GateRush.Capture.Editor
     /// and exits Play Mode.
     /// </summary>
     /// <remarks>
-    /// Time counts toward a wait only while the Editor is the focused window
-    /// (<see cref="EditorApplication.isFocused"/>) and not paused: the game
-    /// may stop stepping when the Editor loses focus, and a wait must not
-    /// time out because of it. Nothing of this exists in a build or during a
-    /// normal Play: the object lives only from its update subscription.
+    /// <b>Focus (Module 52).</b> The game holds its countdown while it has no
+    /// focus, and a click in another Editor view takes the Game view's away
+    /// while the run goes on. The timer in an image would then depend on that
+    /// click, so while the Editor is in front the run says, every update, that
+    /// the player is here. With the Editor itself in the background nothing is
+    /// said: the run's own waits stand still then too, and the countdown with
+    /// them.
     /// </remarks>
-    internal sealed partial class CaptureRunner
+    internal sealed partial class CaptureRunner : IStepScript
     {
         private const string StartupName = "startup";
 
@@ -44,197 +45,74 @@ namespace GateRush.Capture.Editor
         // Game view's size. Not a tunable.
         private const int NoSuperSize = 1;
 
-        // A ScrollRect's normalized ends. Not tunables.
-        private const float ScrollTop = 1f;
+        // A ScrollRect's normalized end. Not a tunable.
         private const float ScrollBottom = 0f;
 
         private readonly CaptureChoices choices;
         private readonly string outputFolder;
-        private readonly Stack<IEnumerator> stack = new Stack<IEnumerator>();
+        private readonly StepRunner steps;
+        private readonly GameDriver game;
         private readonly List<CaptureShot> saved = new List<CaptureShot>();
         private readonly List<SkippedCapture> skipped = new List<SkippedCapture>();
         private readonly List<Scenario> scenarios = new List<Scenario>();
 
-        private Wait wait;
         private Scenario current;
         private int nextScenario;
-        private bool isStarted;
-        private bool isDone;
-
-        // Seconds counted while the Editor is in front and not paused, and
-        // the editor time of the last tick.
-        private double activeSeconds;
-        private double lastTickTime;
-
-        private float volumeBefore;
-        private bool isMuted;
 
         private CaptureGameData data;
         private MetaRules rules;
         private CaptureShotList list;
         private CaptureSeedBook seeds;
-        private CaptureParts parts;
-        private UiConfig ui;
-        private RuntimeConfig runtime;
 
         /// <summary>A runner writing into <paramref name="outputFolder"/>.</summary>
         public CaptureRunner(CaptureChoices choices, string outputFolder)
         {
             this.choices = choices ?? throw new ArgumentNullException(nameof(choices));
             this.outputFolder = outputFolder ?? throw new ArgumentNullException(nameof(outputFolder));
+            steps = new StepRunner(this, choices.TimeoutSeconds);
+            game = new GameDriver(steps, choices.SettleFrames);
+            scenarios.Add(new Scenario(StartupName, Array.Empty<string>(), Startup));
         }
+
+        private CaptureParts parts => game.Parts;
+
+        private UiConfig ui => game.Ui;
+
+        private RuntimeConfig runtime => game.Runtime;
+
+        private IFrontEnd FrontEndView => game.FrontEndView;
+
+        private ILevelUi LevelUiView => game.LevelUiView;
 
         /// <summary>Starts stepping on every editor update until the run is done or Play Mode ends. False with the reason outside Play Mode.</summary>
-        public bool TryBegin(out string refusal)
+        public bool TryBegin(out string refusal) => steps.TryBegin(out refusal);
+
+        /// <inheritdoc />
+        public void Updating()
         {
-            if (!EditorApplication.isPlaying)
+            if (EditorApplication.isFocused && parts != null && parts.Bootstrap != null)
             {
-                refusal = "Play Mode is not running.";
-                return false;
-            }
-
-            refusal = null;
-            lastTickTime = EditorApplication.timeSinceStartup;
-            current = new Scenario(StartupName, Array.Empty<string>(), Startup);
-            stack.Push(current.Body());
-            EditorApplication.update += Tick;
-            EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
-            return true;
-        }
-
-        private void End()
-        {
-            EditorApplication.update -= Tick;
-            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
-        }
-
-        // The owner pressed Stop, or something else ended Play Mode: what was
-        // saved is kept and listed.
-        private void OnPlayModeStateChanged(PlayModeStateChange change)
-        {
-            if (change == PlayModeStateChange.ExitingPlayMode && !isDone)
-            {
-                Finish("The run was stopped before it finished.");
+                parts.Bootstrap.ReportPlayerPresent();
             }
         }
 
-        private void Tick()
+        /// <inheritdoc />
+        public IEnumerator NextScenario()
         {
-            var now = EditorApplication.timeSinceStartup;
-            if (EditorApplication.isFocused && !EditorApplication.isPaused)
+            if (nextScenario >= scenarios.Count)
             {
-                activeSeconds += now - lastTickTime;
-            }
-
-            lastTickTime = now;
-            if (isDone)
-            {
-                End();
-                return;
-            }
-
-            if (!EditorApplication.isPlaying)
-            {
-                Finish("Play Mode ended before the run finished.");
-                return;
-            }
-
-            if (EditorApplication.isPaused)
-            {
-                return;
-            }
-
-            try
-            {
-                while (true)
-                {
-                    if (wait != null)
-                    {
-                        if (!wait.IsDone())
-                        {
-                            if (activeSeconds > wait.Deadline)
-                            {
-                                FailScenario($"timed out after {choices.TimeoutSeconds} s waiting for {wait.What}");
-                            }
-
-                            return;
-                        }
-
-                        wait = null;
-                    }
-
-                    if (stack.Count == 0)
-                    {
-                        if (!StartNextScenario())
-                        {
-                            Finish(null);
-                            return;
-                        }
-
-                        continue;
-                    }
-
-                    var top = stack.Peek();
-                    if (!top.MoveNext())
-                    {
-                        stack.Pop();
-                        continue;
-                    }
-
-                    switch (top.Current)
-                    {
-                        case Wait next:
-                            wait = next;
-                            break;
-                        case IEnumerator routine:
-                            stack.Push(routine);
-                            break;
-                    }
-                }
-            }
-            catch (CaptureStopException stop)
-            {
-                Finish(stop.Message);
-            }
-            catch (CaptureSkipException skip)
-            {
-                FailScenario(skip.Message);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                FailScenario($"{exception.GetType().Name}: {exception.Message}");
-            }
-        }
-
-        private bool StartNextScenario()
-        {
-            if (!isStarted || nextScenario >= scenarios.Count)
-            {
-                return false;
+                return null;
             }
 
             current = scenarios[nextScenario++];
-            stack.Push(current.Body());
-            return true;
-        }
-
-        // Leaves every running step, innermost first, so their finally blocks
-        // run (the bootstrap enabled again after the timer shot).
-        private void Unwind()
-        {
-            wait = null;
-            while (stack.Count > 0)
-            {
-                (stack.Pop() as IDisposable)?.Dispose();
-            }
+            return current.Body();
         }
 
         // The rest of the scenario's images are skipped with the reason; the
         // next scenario starts from a new scene and save.
-        private void FailScenario(string reason)
+        /// <inheritdoc />
+        public void ScenarioFailed(string reason)
         {
-            Unwind();
             if (current == null)
             {
                 return;
@@ -242,7 +120,7 @@ namespace GateRush.Capture.Editor
 
             if (current.Name == StartupName)
             {
-                Finish("The game did not start: " + reason);
+                steps.Finish("The game did not start: " + reason);
                 return;
             }
 
@@ -257,40 +135,12 @@ namespace GateRush.Capture.Editor
             Debug.LogWarning($"{CaptureCommand.Title}: {current.Name}: {reason}.");
         }
 
-        private bool IsAccounted(string name)
-        {
-            foreach (var shot in saved)
-            {
-                if (shot.Name == name)
-                {
-                    return true;
-                }
-            }
-
-            foreach (var entry in skipped)
-            {
-                if (entry.Name == name)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         // Writes the index, leaves the summary for the Editor side and leaves
-        // Play Mode. Runs once.
-        private void Finish(string problem)
+        // Play Mode.
+        /// <inheritdoc />
+        public void RunEnded(string problem)
         {
-            if (isDone)
-            {
-                return;
-            }
-
-            isDone = true;
-            End();
-            Unwind();
-            Unmute();
+            game.Unmute();
             DevSaveOverride.Clear();
             if (list != null)
             {
@@ -329,6 +179,27 @@ namespace GateRush.Capture.Editor
             }
         }
 
+        private bool IsAccounted(string name)
+        {
+            foreach (var shot in saved)
+            {
+                if (shot.Name == name)
+                {
+                    return true;
+                }
+            }
+
+            foreach (var entry in skipped)
+            {
+                if (entry.Name == name)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         // The saved images in the list's order, so the index reads the same
         // from run to run; null, or the reason it could not be written.
         private string WriteIndex()
@@ -360,10 +231,7 @@ namespace GateRush.Capture.Editor
 
         private IEnumerator Startup()
         {
-            yield return Until("the Level scene's LevelBootstrap", () => FindBootstrap() != null);
-            yield return Frames(1);
-            RequireSaveTaken();
-            parts = new CaptureParts(FindBootstrap());
+            yield return game.Connect();
 
             if (!CaptureGameData.TryRead(parts.Bootstrap, out data, out rules, out var error))
             {
@@ -386,156 +254,33 @@ namespace GateRush.Capture.Editor
             list = CaptureShotList.Build(data, choices);
             seeds = new CaptureSeedBook(choices, data, rules);
             skipped.AddRange(list.Skipped);
-            ui = parts.FrontEnd<UiConfig>(CaptureParts.FrontEndPaths.Config);
-            runtime = parts.Find<RuntimeConfig>(CaptureParts.RuntimeConfigField);
-            Mute();
+            game.ReadConfigs();
+            game.Mute();
             BuildScenarios();
-            isStarted = true;
-        }
-
-        // Sound stays silent without touching the save's sound setting.
-        private void Mute()
-        {
-            volumeBefore = AudioListener.volume;
-            AudioListener.volume = 0f;
-            isMuted = true;
-        }
-
-        private void Unmute()
-        {
-            if (isMuted)
-            {
-                AudioListener.volume = volumeBefore;
-                isMuted = false;
-            }
         }
 
         private void Add(string name, Func<IEnumerator> body, params string[] shots) => scenarios.Add(new Scenario(name, shots, body));
 
         // ---- shared steps ----------------------------------------------------
 
-        private static LevelBootstrap FindBootstrap() => Object.FindAnyObjectByType<LevelBootstrap>();
-
-        private static bool IsFading()
-        {
-            var fade = Object.FindAnyObjectByType<ScreenFade>();
-            return fade != null && fade.IsBusy;
-        }
-
-        private IFrontEnd FrontEndView =>
-            parts.Find<MonoBehaviour>(CaptureParts.FrontEndField) as IFrontEnd
-            ?? throw new CaptureSkipException("the bootstrap's front end is not an IFrontEnd");
-
-        private ILevelUi LevelUiView =>
-            parts.Find<MonoBehaviour>(CaptureParts.LevelUiField) as ILevelUi
-            ?? throw new CaptureSkipException("the bootstrap's level interface is not an ILevelUi");
-
-        // A bootstrap that did not take the save may have loaded the player's
-        // own: the run stops before anything is pressed, so nothing is saved.
-        private static void RequireSaveTaken()
-        {
-            if (DevSaveOverride.IsPending)
-            {
-                DevSaveOverride.Clear();
-                throw new CaptureStopException(
-                    "The Level scene's bootstrap did not take the capture save, so the run stopped before anything could be saved.");
-            }
-        }
-
         /// <summary>The Level scene loaded again on <paramref name="seed"/>, Home showing.</summary>
-        private IEnumerator LoadSeed(CaptureSeed seed)
-        {
-            var previous = parts != null ? parts.Bootstrap : null;
-            DevSaveOverride.Set(seeds.Encode(seed, DateTime.UtcNow));
-            EditorSceneManager.LoadSceneInPlayMode(CaptureCommand.LevelScenePath, new LoadSceneParameters(LoadSceneMode.Single));
-            yield return Until($"the Level scene to load on {seed.Name}", () =>
-            {
-                var found = FindBootstrap();
-                return found != null && found != previous;
-            });
-            yield return Frames(1);
-            RequireSaveTaken();
-            parts = new CaptureParts(FindBootstrap());
-            yield return Until("Home", () => FrontEndView.IsOpen && !IsFading());
-            yield return Motion(ui.TabFadeSeconds);
-        }
+        private IEnumerator LoadSeed(CaptureSeed seed) => game.LoadSave(seeds.Encode(seed, DateTime.UtcNow), seed.Name);
 
-        private static void Press(Button button)
-        {
-            if (!button.gameObject.activeInHierarchy)
-            {
-                throw new CaptureSkipException($"the button '{button.name}' is not on screen");
-            }
+        private static void Press(Button button) => GameDriver.Press(button);
 
-            button.onClick.Invoke();
-        }
+        private static bool IsOpen(Component overlay) => GameDriver.IsOpen(overlay);
 
-        private static bool IsOpen(Component overlay)
-        {
-            var motion = overlay.GetComponent<OverlayMotion>();
-            return motion != null ? motion.IsOpen : overlay.gameObject.activeInHierarchy;
-        }
+        private IEnumerator Open(Button button, Component overlay, string what) => game.Open(button, overlay, what);
 
-        /// <summary>Presses <paramref name="button"/> and waits for <paramref name="overlay"/> to pop open.</summary>
-        private IEnumerator Open(Button button, Component overlay, string what)
-        {
-            Press(button);
-            yield return Until(what, () => IsOpen(overlay));
-            yield return Motion(ui.OverlayPopSeconds);
-        }
+        private IEnumerator Opened(Component overlay, string what) => game.Opened(overlay, what);
 
-        /// <summary>Waits for <paramref name="overlay"/>, opened by a call, to pop open.</summary>
-        private IEnumerator Opened(Component overlay, string what)
-        {
-            yield return Until(what, () => IsOpen(overlay));
-            yield return Motion(ui.OverlayPopSeconds);
-        }
+        private IEnumerator Close(Button button, Component overlay, string what) => game.Close(button, overlay, what);
 
-        /// <summary>Presses <paramref name="button"/> and waits for <paramref name="overlay"/> to close.</summary>
-        private IEnumerator Close(Button button, Component overlay, string what)
-        {
-            Press(button);
-            yield return Until(what + " to close", () => !overlay.gameObject.activeSelf);
-            yield return Frames(choices.SettleFrames);
-        }
+        private IEnumerator SelectTab(string tabPath, string pagePath, string what) => game.SelectTab(tabPath, pagePath, what);
 
-        /// <summary>Presses a tab and waits for its page to be the only one shown.</summary>
-        private IEnumerator SelectTab(string tabPath, string pagePath, string what)
-        {
-            var page = parts.FrontEnd<Component>(pagePath);
-            var home = parts.FrontEnd<Component>(CaptureParts.FrontEndPaths.Home);
-            Press(parts.FrontEnd<Button>(tabPath));
-            yield return Until(what, () => page.gameObject.activeSelf && !home.gameObject.activeSelf);
-            yield return Motion(ui.TabPopSeconds);
-        }
+        private IEnumerator PlayCampaign() => game.PlayCampaign();
 
-        /// <summary>Home's Play: waits for the campaign level to be entered under the fade.</summary>
-        private IEnumerator PlayCampaign()
-        {
-            Press(parts.FrontEnd<Button>(CaptureParts.FrontEndPaths.PlayButton));
-            yield return Until("the campaign level to start", () => LevelUiView.IsOpen && !IsFading());
-        }
-
-        /// <summary>Settings, then Levels, then the button of <paramref name="level"/>: free play.</summary>
-        private IEnumerator EnterFreePlay(int level)
-        {
-            yield return Open(
-                parts.FrontEnd<Button>(CaptureParts.FrontEndPaths.SettingsButton),
-                parts.FrontEnd<Component>(CaptureParts.FrontEndPaths.Settings),
-                "Settings");
-            yield return Open(
-                parts.FrontEnd<Button>(CaptureParts.FrontEndPaths.LevelsButton),
-                parts.FrontEnd<Component>(CaptureParts.FrontEndPaths.Levels),
-                "Levels");
-            var buttons = parts.FrontEnd<RectTransform>(CaptureParts.FrontEndPaths.LevelsGrid).GetComponentsInChildren<LevelButton>();
-            if (level < 1 || level > buttons.Length)
-            {
-                throw new CaptureSkipException($"the Levels overlay shows {buttons.Length} levels, not level {level}");
-            }
-
-            Press(Part<Button>(buttons[level - 1], CaptureParts.LevelButtonButton));
-            yield return Until($"level {level} to start in free play", () => LevelUiView.IsOpen && !IsFading());
-        }
+        private IEnumerator EnterFreePlay(int level) => game.EnterFreePlay(level);
 
         /// <summary>
         /// Shoots each introduction card as <paramref name="cardShots"/> names
@@ -544,64 +289,25 @@ namespace GateRush.Capture.Editor
         /// </summary>
         private IEnumerator Cards(IReadOnlyList<string> cardShots)
         {
-            var card = parts.Find<IntroductionCard>(CaptureParts.IntroductionCardField);
-            var limit = CaptureGameData.Mechanics.Count + CaptureGameData.JokerKinds.Count;
-            var index = 0;
-            while (card.IsOpen)
+            if (cardShots == null)
             {
-                if (index >= limit)
-                {
-                    throw new CaptureSkipException("the introduction card did not close");
-                }
+                return game.Cards(null, null);
+            }
 
-                yield return Motion(runtime.IntroPopSeconds);
-                if (cardShots != null)
+            return game.Cards(
+                index => index < cardShots.Count
+                    ? Shot(cardShots[index])
+                    : throw new CaptureSkipException($"the level showed more than the {cardShots.Count} cards its data introduces"),
+                count =>
                 {
-                    if (index >= cardShots.Count)
+                    if (count < cardShots.Count)
                     {
-                        throw new CaptureSkipException($"the level showed more than the {cardShots.Count} cards its data introduces");
+                        throw new CaptureSkipException($"the level showed {count} cards, not the {cardShots.Count} its data introduces");
                     }
-
-                    yield return Shot(cardShots[index]);
-                }
-
-                Press(CardCloseButton(card));
-                if (!card.IsClosing)
-                {
-                    throw new CaptureSkipException("pressing the introduction card's own button did not start its close");
-                }
-
-                index++;
-
-                // Moved on: the next card has opened, or the last has closed.
-                yield return Until("the introduction card to move on after its close", () => !card.IsClosing);
-                yield return Frames(choices.SettleFrames);
-            }
-
-            if (cardShots != null && index < cardShots.Count)
-            {
-                throw new CaptureSkipException($"the level showed {index} cards, not the {cardShots.Count} its data introduces");
-            }
-
-            yield return Frames(choices.SettleFrames);
+                });
         }
 
-        private static Button CardCloseButton(IntroductionCard card) =>
-            CaptureParts.TryFindCardButton(card.transform, out var button, out var error)
-                ? button
-                : throw new CaptureSkipException(error);
-
-        /// <summary>The level of campaign level <paramref name="level"/>, parsed as the game parses it.</summary>
-        private LevelContext Context(int level)
-        {
-            var text = data.LevelText(level);
-            if (text == null || !LevelRoster.TryParse(text, data.LevelNames[level - 1], out var ctx, out _))
-            {
-                throw new CaptureSkipException($"level {level} cannot be read");
-            }
-
-            return ctx;
-        }
+        private LevelContext Context(int level) => GameDriver.Context(data, level);
 
         /// <summary>Takes the image <paramref name="name"/>: the Game view saved, then checked to be a complete PNG of the set size.</summary>
         private IEnumerator Shot(string name)
@@ -632,39 +338,15 @@ namespace GateRush.Capture.Editor
             CaptureCommand.LeaveProgress(saved.Count);
         }
 
-        /// <summary>A motion: its duration, then the settle frames.</summary>
-        private IEnumerator Motion(float seconds)
-        {
-            yield return Seconds(seconds);
-            yield return Frames(choices.SettleFrames);
-        }
+        private IEnumerator Motion(float seconds) => game.Motion(seconds);
 
-        private static T Part<T>(Object owner, string path) where T : Object
-        {
-            if (!CaptureParts.TryWalk(owner, path, out var found, out var error))
-            {
-                throw new CaptureSkipException(error);
-            }
+        private static T Part<T>(Object owner, string path) where T : Object => GameDriver.Part<T>(owner, path);
 
-            return CaptureParts.As<T>(found) ?? throw new CaptureSkipException($"'{path}' is not a {typeof(T).Name}");
-        }
+        private StepWait Until(string what, Func<bool> isDone) => steps.Until(what, isDone);
 
-        /// <summary>Waits for a state, for at most the timeout of time with the Editor in front.</summary>
-        private Wait Until(string what, Func<bool> isDone) => new Wait(what, isDone, activeSeconds + choices.TimeoutSeconds);
+        private StepWait Seconds(double seconds) => steps.Seconds(seconds);
 
-        /// <summary>Waits seconds of time with the Editor in front.</summary>
-        private Wait Seconds(double seconds)
-        {
-            var end = activeSeconds + Math.Max(0.0, seconds);
-            return new Wait("time", () => activeSeconds >= end, double.MaxValue);
-        }
-
-        /// <summary>Waits rendered frames.</summary>
-        private static Wait Frames(int count)
-        {
-            var end = Time.frameCount + Math.Max(0, count);
-            return new Wait("frames", () => Time.frameCount >= end, double.MaxValue);
-        }
+        private static StepWait Frames(int count) => StepRunner.Frames(count);
 
         private sealed class Scenario
         {
@@ -682,34 +364,6 @@ namespace GateRush.Capture.Editor
             public IReadOnlyList<string> Shots { get; }
 
             public IEnumerator Body() => body();
-        }
-
-        /// <summary>A condition the run waits for, with the active time it gives up at.</summary>
-        private sealed class Wait
-        {
-            private readonly Func<bool> isDone;
-
-            public Wait(string what, Func<bool> isDone, double deadline)
-            {
-                What = what;
-                this.isDone = isDone;
-                Deadline = deadline;
-            }
-
-            public string What { get; }
-
-            public double Deadline { get; }
-
-            public bool IsDone() => isDone();
-        }
-    }
-
-    /// <summary>A reason the whole run stops at once: the index is written and Play Mode ends.</summary>
-    internal sealed class CaptureStopException : Exception
-    {
-        /// <summary>A stop with its reason.</summary>
-        public CaptureStopException(string message) : base(message)
-        {
         }
     }
 }
