@@ -109,7 +109,8 @@ implementations supplied at startup:
 
 `ISaveStore` (Module 23), `IHaptics` (Module 25), `ITimeProvider`
 (Module 30), `IPurchaseService` (Module 36) and `ILeaderboardService`
-(Module 39) are built; their implementations, `PlayerPrefsSaveStore`,
+(Module 39) are built; their implementations, `PlayerPrefsSaveStore` (in the
+web build behind a `localStorage` store, D86),
 `WebHaptics`, `SystemTimeProvider`, `SimulatedPurchaseService` and
 `SimulatedLeaderboardService`, live in `Runtime`. The simulated store
 charges nothing and says so on every purchase, and the simulated
@@ -298,7 +299,7 @@ runtime. Therefore:
 
 | Constraint | Absorbed by |
 |---|---|
-| No file system | `ISaveStore` → `PlayerPrefs` implementation on WebGL |
+| No file system | `ISaveStore` → `localStorage` through a `.jslib`, with `PlayerPrefs` behind it (D86) |
 | No async file reads | Levels ship in `Resources`, loaded synchronously |
 | No threads | Solver never runs at runtime — it is editor-only |
 | Haptics | `IHaptics` → `WebHaptics`, the browser's Vibration API through a `.jslib`; does nothing in the Editor and where the API is missing (every iOS browser). Switched by its own setting, independent of the sound (Module 38) |

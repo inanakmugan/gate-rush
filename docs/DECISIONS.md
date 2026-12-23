@@ -1527,6 +1527,9 @@ gzip files and for files ending in `.br`.
 compressed files, so the build would need Decompression Fallback. Hosting
 it ourselves: more work for no gain at this stage.
 
+**Later (D86).** The save moves to `localStorage`, so it does carry over from
+one upload to the next.
+
 ---
 
 ## D52 — Sound comes before the meta game
@@ -2664,5 +2667,33 @@ not be spent watching it, nor should a level be lost during it.
 have to refund or finish it. Letting the countdown run: half a second lost for
 each joker, and a level could end between the tap and the hit. Letting blocks
 move during the flight: the target could leave its cell before the hit.
+
+---
+
+## D86 — The web save lives in localStorage
+
+**Decision.** In the web build the save is kept in the browser's
+`localStorage` under the save's own key, with `PlayerPrefs` behind it when
+`localStorage` cannot be used (Module 52). Elsewhere it stays in
+`PlayerPrefs`.
+
+**Why.** Unity keeps `PlayerPrefs` under a path made from the page's address,
+and itch.io gives every upload a new one, so each update reset every player's
+progress. D51 accepted that for a prototype; it is wrong for a released game
+that is still being updated. `localStorage` belongs to the site, not to the
+upload, and Module 23 had put the save behind `ISaveStore` for this change.
+
+**Consequences.**
+- The first upload with this change still starts from an empty save. The ones
+  after it do not.
+- The key stands beside other games' keys on the same site, so every key keeps
+  the `GateRush.` prefix.
+- Clearing the browser's site data still erases the save, and a browser may do
+  so by itself after a long time unused.
+
+**Rejected.** Writing to a fixed folder in Unity's browser file system: it
+works too, but needs file writes and a flush that ends later, against the
+rule of no file system in the web build. A server: there is none, and nothing
+else needs one.
 
 ---

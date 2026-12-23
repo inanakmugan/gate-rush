@@ -470,20 +470,20 @@ Done:
 - Module 51 (D85): the Rocket flies from its button to its block and explodes,
   and the Broom sweeps once across the board while the countdown stands still.
 
+In progress:
+- Module 52 (D86): the countdown and a drag when the player leaves for a
+  moment (B2, B5), a web save that survives an upload, the small faults B4,
+  B10 and B11, and two commands that measure performance and build size.
+
 Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and a
 static performance analysis:
-- The countdown keeps running through pause, focus loss and long frames
-  (B2): clamp the delta from `RuntimeConfig` and stop on focus loss, with
-  `CountdownTests` for a large delta.
-- Performance: the board rebuilt on every move, the uncompressed atlas,
-  objects created per grab, canvas rebuilds, stripping and HDR settings.
-- Level Editor: closing it discards unsaved edits without asking (B4, set
-  `hasUnsavedChanges`); false shutter-coverage warning for elevators and
-  generators under a shutter (B8); the threshold warning's bound too loose
-  (B9); editor tooling that can half-write or overwrite assets (B12).
-- Input and presentation: a missed release leaves a block drawn where the
-  rules do not have it (B5); a winning move can show a time bonus (B10);
-  Escape while editing the profile name closes the whole Profile (B11).
+- Performance, after Module 52 has measured it, for desktop and phone browsers
+  alike: the board rebuilt on every move, the uncompressed atlas, objects
+  created per grab, canvas rebuilds, the resolution on dense screens,
+  stripping and HDR settings.
+- Level Editor: false shutter-coverage warning for elevators and generators
+  under a shutter (B8); the threshold warning's bound too loose (B9); editor
+  tooling that can half-write or overwrite assets (B12).
 - Level loading: a missing nullable field becomes a real id (B6, initialise
   the DTO sentinels to -1); a missing top-level array loads as empty (B7).
 - Core: the corner push direction (D43) is checked only in Runtime (B13); a
