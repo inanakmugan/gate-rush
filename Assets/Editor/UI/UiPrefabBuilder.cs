@@ -312,7 +312,7 @@ namespace GateRush.UI.Editor
         // build creates it in Assets/Art/Fonts, and Unity makes its .meta. The
         // values stay within the interface atlas's padding (see
         // WriteOutlinedTextMaterial).
-        private const string OutlinedTextMaterialPath = "Assets/Art/Fonts/TitanOne-Regular SDF - Outline Underlay.mat";
+        private const string OutlinedTextMaterialPath = "Assets/Art/Fonts/Baloo2-ExtraBold SDF - Outline Underlay.mat";
         private const string OutlineColorProperty = "_OutlineColor";
         private const string OutlineWidthProperty = "_OutlineWidth";
         private const string FaceDilateProperty = "_FaceDilate";
@@ -754,7 +754,7 @@ namespace GateRush.UI.Editor
         /// </summary>
         /// <remarks>
         /// A character the asset holds, one TextMeshPro draws without a glyph,
-        /// one Titan One has — which the font settled at the end of the build
+        /// one Baloo 2 has — which the font settled at the end of the build
         /// adds, from the saved prefabs' texts (<see cref="InterfaceFont.Build"/>)
         /// — and one only the fallback has, which the fallback draws, all
         /// pass. One neither font has stops the build, naming the character,
@@ -1453,8 +1453,8 @@ namespace GateRush.UI.Editor
         /// of <see cref="InterfaceFont.Padding"/>, which TMP reads as a range
         /// of 1 — outline and face dilate with the bold weight come to 0.49,
         /// and the underlay's offset, dilate and softness to 0.9. At the
-        /// font's scale that padding reaches as far on screen as Fredoka's
-        /// did, so the values draw as they did.
+        /// font's scale that padding reaches about 6 percent farther on screen
+        /// than Fredoka's did, so the values draw nearly as they did.
         /// </remarks>
         private static Material WriteOutlinedTextMaterial(TMP_FontAsset font)
         {

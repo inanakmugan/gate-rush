@@ -11,81 +11,90 @@ using UnityEngine.TextCore;
 namespace GateRush.UI.Editor
 {
     /// <summary>
-    /// The interface's font (Module 50): Titan One Regular as a static
+    /// The interface's font (Module 50): Baloo 2 ExtraBold as a static
     /// TextMeshPro font asset with its kerning, made by <i>Build UI Art</i>
     /// through <see cref="StaticFontAsset"/>. Every interface text uses it;
     /// the logo keeps Fredoka (<see cref="LogoFont"/>) and the board's labels
-    /// keep Lilita One. Nunito, its fallback, draws what Titan One lacks.
+    /// keep Lilita One. Nunito, its fallback, draws the characters outside
+    /// the asset, such as those of a player's name.
     /// </summary>
     /// <remarks>
-    /// <para><b>One scale.</b> Titan One runs wide, so the asset's face
-    /// carries <see cref="Scale"/>, and every font size in the builder and the
-    /// configs keeps its meaning. TextMeshPro applies a face's scale wherever
-    /// it lays text out: the mesh, the preferred values, the line height and
-    /// auto size.</para>
+    /// <para><b>One scale.</b> Baloo 2's capitals are low for their size, so
+    /// the asset's face carries <see cref="Scale"/>, and every font size in
+    /// the builder and the configs keeps its meaning. TextMeshPro applies a
+    /// face's scale wherever it lays text out: the mesh, the preferred values,
+    /// the line height and auto size.</para>
     /// <para><b>The line box.</b> TextMeshPro centres a line by the face's
     /// ascent and descent, not by the capitals, and advances lines by its line
-    /// height. Both are written into the face from the Fredoka face the
-    /// interface used before (<see cref="FaceFor"/>): the line box in font-size
-    /// units is Fredoka's, so line pitch and every preferred height stay as
-    /// they were, and it is placed so the capitals stand off its centre by the
-    /// same share of their height as Fredoka's did.</para>
-    /// <para><b>The characters.</b> The ranges of the asset it replaces, and
-    /// every character of every string in the configs and of every text in
-    /// the UI prefabs, collected each run, so a new text is picked up without
-    /// a list to edit. A character Titan One lacks is left to the fallback;
-    /// one neither font has stops the build by name.</para>
+    /// height. Baloo 2's own box is a third taller than Fredoka's, so both
+    /// are written into the face from the Fredoka face the interface was laid
+    /// out in (<see cref="FaceFor"/>): the line box in font-size units is
+    /// Fredoka's, so line pitch and every preferred height are too, and it is
+    /// placed so the capitals stand off its centre by the same share of their
+    /// height as Fredoka's do. Every glyph of the asset, the accents on
+    /// capitals and the descenders included, stays inside that box, so a mask
+    /// round a line clips none.</para>
+    /// <para><b>The characters.</b> The ranges of <see cref="CharacterRanges"/>,
+    /// the Turkish letters among them, and every character of every string in
+    /// the configs and of every text in the UI prefabs, collected each run, so
+    /// a new text is picked up without a list to edit. A character Baloo 2
+    /// lacks is left to the fallback; one neither font has stops the build by
+    /// name.</para>
     /// <para><b>The fallback's size.</b> Nunito's face gets the scale that
-    /// stands its capitals as tall as Titan One's (<see cref="FallbackScaleFor"/>),
+    /// stands its capitals as tall as Baloo 2's (<see cref="FallbackScaleFor"/>),
     /// compared before it is written. Nothing else uses that asset.</para>
     /// </remarks>
     public static class InterfaceFont
     {
         /// <summary>Where the font asset is written.</summary>
-        public const string AssetPath = "Assets/Art/Fonts/TitanOne-Regular SDF.asset";
+        public const string AssetPath = "Assets/Art/Fonts/Baloo2-ExtraBold SDF.asset";
 
         /// <summary>The font it is made from.</summary>
-        public const string SourceFontPath = "Assets/ThirdParty/Fonts/TitanOne/TitanOne-Regular.ttf";
+        public const string SourceFontPath = "Assets/ThirdParty/Fonts/Baloo2/Baloo2-ExtraBold.ttf";
 
         /// <summary>The font's licence, beside it.</summary>
-        public const string LicencePath = "Assets/ThirdParty/Fonts/TitanOne/OFL.txt";
+        public const string LicencePath = "Assets/ThirdParty/Fonts/Baloo2/OFL.txt";
 
-        /// <summary>The fallback font asset, for the characters Titan One lacks.</summary>
+        /// <summary>The fallback font asset, for the characters the interface font's asset does not hold.</summary>
         public const string FallbackAssetPath = "Assets/ThirdParty/Fonts/Nunito/Nunito-ExtraBold SDF.asset";
 
         /// <summary>The fallback's own font file, asked which characters it has without adding any to its asset.</summary>
         public const string FallbackFontPath = "Assets/ThirdParty/Fonts/Nunito/Nunito-ExtraBold.ttf";
 
-        /// <summary>The font the interface used before, whose line box the face keeps: Fredoka Bold, which stays for the logo.</summary>
+        /// <summary>The font the interface was laid out in, whose line box the face keeps: Fredoka Bold, which stays for the logo.</summary>
         public const string ReferenceFontPath = LogoFont.SourceFontPath;
 
-        /// <summary>The shader of the interface's text, the full distance-field shader the interface's text used before.</summary>
+        /// <summary>The shader of the interface's text: the full distance-field shader, which the outlined material's underlay needs.</summary>
         public const string ShaderPath = "Assets/TextMesh Pro/Shaders/TMP_SDF.shader";
 
         /// <summary>
-        /// The face's scale: Titan One runs about 19 percent wider than Fredoka
-        /// at one size, so it is drawn at this share of every font size.
+        /// The face's scale: Baloo 2's capitals are low for their size, so it
+        /// is drawn a little larger than every font size says. Lines then run
+        /// about 5 percent wider than Fredoka's, and the interface's texts fit
+        /// their boxes.
         /// </summary>
-        public const float Scale = 0.88f;
+        public const float Scale = 1.04f;
 
         /// <summary>
-        /// The size the glyphs are sampled at, in points: at <see cref="Scale"/>,
-        /// about as many atlas pixels to a drawn em as Fredoka's 94, and the
-        /// characters fill about 81 percent of the one page.
+        /// The size the glyphs are sampled at, in points. At <see cref="Scale"/>
+        /// 98 would give a drawn em as many atlas pixels as Fredoka's 94, but
+        /// its characters do not all fit the one page with their padding; 92
+        /// gives about 6 percent fewer, fills about 80 percent of the page and
+        /// leaves room for a few more characters.
         /// </summary>
-        public const int SamplingPointSize = 82;
+        public const int SamplingPointSize = 92;
 
         /// <summary>
-        /// The atlas pixels round each glyph: on screen as far as Fredoka's 7 at
-        /// 94 points within one percent, so the outlined material's values draw
-        /// as they did.
+        /// The atlas pixels round each glyph: on screen about 6 percent farther
+        /// than Fredoka's 7 at 94 points, so the outlined material's values draw
+        /// nearly as they did.
         /// </summary>
         public const int Padding = 7;
 
         /// <summary>The atlas's side, in pixels: one page holds every character.</summary>
         public const int AtlasSize = 1024;
 
-        /// <summary>The ranges of the asset Titan One replaces, as its creation settings named them.</summary>
+        /// <summary>The characters the asset always holds: ASCII, Latin-1 and the Turkish letters outside it, as hexadecimal ranges.</summary>
         public const string CharacterRanges = "20-7E,A0-FF,11E-11F,130-131,15E-15F";
 
         /// <summary>The folder whose config assets' strings are collected.</summary>
@@ -205,7 +214,7 @@ namespace GateRush.UI.Editor
         }
 
         /// <summary>
-        /// Titan One's face for the interface, from its own face
+        /// Baloo 2's face for the interface, from its own face
         /// <paramref name="own"/> and the reference face
         /// <paramref name="reference"/>, each at its own point size: the
         /// scale <paramref name="scale"/>; the reference's line height and
@@ -346,7 +355,7 @@ namespace GateRush.UI.Editor
         }
 
         /// <summary>
-        /// Which characters Titan One's and Nunito's font files have, asked of
+        /// Which characters Baloo 2's and Nunito's font files have, asked of
         /// faces made in memory, so neither asset gains a glyph by the asking.
         /// Disposed, it destroys them.
         /// </summary>
@@ -375,10 +384,10 @@ namespace GateRush.UI.Editor
                 InterfaceFace = MeasureFace(SourceFontPath);
             }
 
-            /// <summary>Titan One's own face at <see cref="SamplingPointSize"/>, before the interface's changes.</summary>
+            /// <summary>Baloo 2's own face at <see cref="SamplingPointSize"/>, before the interface's changes.</summary>
             public FaceInfo InterfaceFace { get; }
 
-            /// <summary>True when Titan One's font file has <paramref name="character"/>.</summary>
+            /// <summary>True when Baloo 2's font file has <paramref name="character"/>.</summary>
             public bool InterfaceHas(char character) => interfaceProbe.HasCharacter(character, false, true);
 
             /// <summary>True when Nunito's font file has <paramref name="character"/>.</summary>

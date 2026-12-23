@@ -205,7 +205,7 @@ namespace GateRush.UI.Editor
 
         /// <summary>
         /// The test store line's full size: at 27 the line fits its box in
-        /// Titan One (about 474 of 475), so it shrinks only for a longer note.
+        /// Baloo 2 (about 466 of 475) and at 28 it does not, so it shrinks only for a longer note.
         /// Get Gold's note keeps its own size.
         /// </summary>
         public const float StoreNoteFontSize = 27f;
