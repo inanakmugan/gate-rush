@@ -132,6 +132,25 @@ namespace GateRush.UI
             }
         }
 
+        /// <summary>
+        /// The button's centre on the screen, in pixels, as it is drawn now;
+        /// false when it is not shown. The level's canvas is a screen space
+        /// overlay, whose world positions are screen pixels, so no camera
+        /// takes part.
+        /// </summary>
+        public bool TryGetCenter(out Vector2 screenPoint)
+        {
+            if (button == null || !button.isActiveAndEnabled)
+            {
+                screenPoint = default;
+                return false;
+            }
+
+            var rect = (RectTransform)button.transform;
+            screenPoint = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+            return true;
+        }
+
         /// <summary>Adds each unassigned part to <paramref name="missing"/>.</summary>
         public void AddMissing(List<string> missing)
         {

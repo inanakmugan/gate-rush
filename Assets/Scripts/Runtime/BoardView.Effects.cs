@@ -115,13 +115,56 @@ namespace GateRush.Runtime
         /// </param>
         public void Present(BoardState state, MoveChanges changes, int moveNumber, Action onDone)
         {
+            Present(state, changes, moveNumber, null, onDone);
+        }
+
+        /// <summary>
+        /// Shows the result of a move or, with <paramref name="approach"/>, of
+        /// a Rocket or a Broom (Module 51): its approach plays first, on the
+        /// old drawing, and the clears play as it hits them, in place of the
+        /// leave stage; the arrive stage follows the last hit and the last
+        /// peel. <see cref="IsBusy"/> holds until that stage is over, and
+        /// <see cref="IsHoldingTime"/> until the last hit. A Broom still
+        /// leaving from the joker before is taken away at once.
+        /// </summary>
+        /// <inheritdoc cref="Present(BoardState, MoveChanges, int, Action)"/>
+        /// <param name="approach">The joker's approach; null for a move.</param>
+        public void Present(BoardState state, MoveChanges changes, int moveNumber, JokerApproach approach, Action onDone)
+        {
+            if (state == null)
+            {
+                throw new ArgumentNullException(nameof(state));
+            }
+
+            if (changes == null)
+            {
+                throw new ArgumentNullException(nameof(changes));
+            }
+
             isPresenting = true;
             hasStagesStarted = false;
-            presentedState = state ?? throw new ArgumentNullException(nameof(state));
-            presentedChanges = changes ?? throw new ArgumentNullException(nameof(changes));
+            presentedState = state;
+            presentedChanges = changes;
             presentedMoveNumber = moveNumber;
             presentationDone = onDone;
             leftState = drawnState;
+
+            if (approach != null)
+            {
+                EndApproach();
+                presentingApproach = new RunningApproach(approach);
+            }
+            else
+            {
+                // A Broom may go on leaving over a move; a shake may not.
+                presentingApproach = null;
+                if (runningApproach != null)
+                {
+                    runningApproach.IsShakeStopped = true;
+                }
+
+                RestBoard();
+            }
 
             // A block that is destroyed is still lifted when its exit starts.
             // Settle began its drop in this same frame, so undoing it shows
@@ -141,13 +184,14 @@ namespace GateRush.Runtime
 
             if (settleTween == null)
             {
-                PlayLeave();
+                StartStages();
             }
         }
 
         private void ResetPresentation()
         {
             isPresenting = false;
+            presentingApproach = null;
             hasStagesStarted = false;
             presentedState = null;
             leftState = null;
@@ -230,15 +274,8 @@ namespace GateRush.Runtime
         /// (<see cref="PeelBump"/>) and sets off its gate's glow and cubes
         /// (<see cref="PlayPeelDebris"/>), which do not hold the stage either.
         /// Then the arrive stage, at once when there is no peel or bump to
-        /// wait for.
-        /// <para><b>A joker's clears (Module 34)</b> are in place
-        /// (<see cref="ClearedBlock.IsInPlace"/>) and all start together: a
-        /// destroyed block breaks apart where it stands
-        /// (<see cref="BreakApart"/>); a surviving one peels with no bump,
-        /// glow or cubes, since no gate is involved — unless it was drawn
-        /// frozen, whose colours the player may not see (M3, D13): its ice
-        /// only bursts, and it stays drawn in ice until the arrive stage
-        /// redraws it, thawed or not.</para>
+        /// wait for. A joker with an approach has no leave stage: its clears
+        /// play one by one as they are hit (<see cref="PlayHit"/>).
         /// </summary>
         private void PlayLeave()
         {
@@ -246,63 +283,10 @@ namespace GateRush.Runtime
             Sequence leave = null;
 
             var clears = presentedChanges.Clears;
-            var (cubeShares, sparkleShares) = BreakShares(clears);
+            var (cubeShares, sparkleShares) = BreakShares(clears, breakCubeBurst);
             for (var i = 0; i < clears.Count; i++)
             {
-                var clear = clears[i];
-                if (!drawnBlocks.TryGetValue(clear.BlockIndex, out var block))
-                {
-                    continue;
-                }
-
-                if (clear.IsDestroyed)
-                {
-                    if (clear.IsInPlace)
-                    {
-                        BreakApart(block, clear, cubeShares[i], sparkleShares[i]);
-                    }
-                    else
-                    {
-                        PassThroughGate(block, clear);
-                    }
-
-                    continue;
-                }
-
-                if (clear.IsInPlace && block.IsIce)
-                {
-                    // Only a joker clears a frozen block, and only in place; a
-                    // peel would show the colour it exposes (M3).
-                    ShatterBlock(clear.BlockIndex, leftState.Origins[clear.BlockIndex], BurstKind.Break);
-                    continue;
-                }
-
-                // A gate clear's glow, cubes and bump play for every surviving
-                // block, also one drawn without an inner shape, whose peel is
-                // null. A clear in place has no gate, so it only peels.
-                if (!clear.IsInPlace)
-                {
-                    PlayPeelDebris(block, clear);
-                }
-
-                var peel = PeelEffect(block, clear.ExposedColor.Value);
-                if (peel != null)
-                {
-                    leave = leave ?? DOTween.Sequence().SetId(this);
-                    leave.Insert(0f, peel);
-                }
-
-                if (clear.IsInPlace)
-                {
-                    continue;
-                }
-
-                var bump = PeelBump(block, clear.GateEdge);
-                if (bump != null)
-                {
-                    leave = leave ?? DOTween.Sequence().SetId(this);
-                    leave.Insert(0f, bump);
-                }
+                PlayClear(clears[i], cubeShares[i], sparkleShares[i], breakCubeBurst, ref leave);
             }
 
             // Raised once the stage's own tweens are set up, and whatever the
@@ -317,6 +301,80 @@ namespace GateRush.Runtime
             }
 
             leave.OnComplete(PlayArrive);
+        }
+
+        /// <summary>
+        /// Plays one clear on the old drawing: the one path for a move's leave
+        /// stage and a joker's hits (Module 51). What the arrive stage has to
+        /// wait for, a peel or a bump, is added to
+        /// <paramref name="waited"/>, made on first need and carrying this
+        /// view as its id; debris is not.
+        /// <para><b>A joker's clears (Module 34)</b> are in place
+        /// (<see cref="ClearedBlock.IsInPlace"/>): a destroyed block breaks
+        /// apart where it stands (<see cref="BreakApart"/>); a surviving one
+        /// peels with no bump, glow or cubes, since no gate is involved —
+        /// unless it was drawn frozen, whose colours the player may not see
+        /// (M3, D13): its ice only bursts, and it stays drawn in ice until the
+        /// arrive stage redraws it, thawed or not.</para>
+        /// </summary>
+        /// <param name="cubeCount">The block's share of the joker's cubes (<see cref="BreakShares"/>).</param>
+        /// <param name="sparkleCount">Its share of the joker's sparkles.</param>
+        /// <param name="cubeLayout">How the cubes of a block breaking in place fly.</param>
+        private void PlayClear(ClearedBlock clear, int cubeCount, int sparkleCount, BurstSettings cubeLayout, ref Sequence waited)
+        {
+            if (!drawnBlocks.TryGetValue(clear.BlockIndex, out var block))
+            {
+                return;
+            }
+
+            if (clear.IsDestroyed)
+            {
+                if (clear.IsInPlace)
+                {
+                    BreakApart(block, clear, cubeCount, sparkleCount, cubeLayout);
+                }
+                else
+                {
+                    PassThroughGate(block, clear);
+                }
+
+                return;
+            }
+
+            if (clear.IsInPlace && block.IsIce)
+            {
+                // Only a joker clears a frozen block, and only in place; a
+                // peel would show the colour it exposes (M3).
+                ShatterBlock(clear.BlockIndex, leftState.Origins[clear.BlockIndex], BurstKind.Break);
+                return;
+            }
+
+            // A gate clear's glow, cubes and bump play for every surviving
+            // block, also one drawn without an inner shape, whose peel is
+            // null. A clear in place has no gate, so it only peels.
+            if (!clear.IsInPlace)
+            {
+                PlayPeelDebris(block, clear);
+            }
+
+            var peel = PeelEffect(block, clear.ExposedColor.Value);
+            if (peel != null)
+            {
+                waited = waited ?? DOTween.Sequence().SetId(this);
+                waited.Insert(0f, peel);
+            }
+
+            if (clear.IsInPlace)
+            {
+                return;
+            }
+
+            var bump = PeelBump(block, clear.GateEdge);
+            if (bump != null)
+            {
+                waited = waited ?? DOTween.Sequence().SetId(this);
+                waited.Insert(0f, bump);
+            }
         }
 
         /// <summary>
@@ -436,7 +494,7 @@ namespace GateRush.Runtime
 
             elevatorRoots.Remove(elevatorIndex);
             elevatorDoors.Remove(elevatorIndex);
-            root.SetParent(debris, true);
+            MoveToDebris(root);
 
             var elevator = ctx.Elevators[elevatorIndex];
             var centre = RegionViewCells(elevator.Min, elevator.Max).center * layout.CellSize;
@@ -459,6 +517,17 @@ namespace GateRush.Runtime
                         Destroy(root.gameObject);
                     }
                 });
+        }
+
+        /// <summary>
+        /// Hands a drawn root from <c>Board</c> to <c>Effects/Debris</c>,
+        /// keeping its local position: both groups rest at this view's
+        /// origin, so it stays where it is drawn, and a Rocket's shake, which
+        /// moves <c>Board</c> alone, is not carried along (Module 51).
+        /// </summary>
+        private void MoveToDebris(Transform root)
+        {
+            root.SetParent(debris, false);
         }
 
         /// <summary>The arrive stage is over: its temporary pieces go, hidden doors come back.</summary>
@@ -598,14 +667,14 @@ namespace GateRush.Runtime
         /// panel waits for it (<see cref="EndPresentation"/>) while input does
         /// not.
         /// </summary>
-        private void BreakApart(DrawnBlock block, ClearedBlock clear, int cubeCount, int sparkleCount)
+        private void BreakApart(DrawnBlock block, ClearedBlock clear, int cubeCount, int sparkleCount, BurstSettings cubeLayout)
         {
             var root = block.Root;
 
             block.LiftTween?.Kill();
             block.LiftTween = null;
             drawnBlocks.Remove(clear.BlockIndex);
-            root.SetParent(debris, true);
+            MoveToDebris(root);
 
             var origin = leftState.Origins[clear.BlockIndex];
             var flash = 0f;
@@ -615,7 +684,7 @@ namespace GateRush.Runtime
             }
             else
             {
-                BurstCubes(clear, origin, cubeCount, sparkleCount);
+                BurstCubes(clear, origin, cubeCount, sparkleCount, cubeLayout);
                 flash = config.BreakFlashSeconds;
             }
 
@@ -648,20 +717,19 @@ namespace GateRush.Runtime
         /// <summary>
         /// The cubes and sparkles of a block breaking in place: cubes in the
         /// colour <paramref name="clear"/> removed, flying out from the
-        /// footprint's centre with the break's layout, and sparkles over it,
-        /// each at most its share of the joker's caps, seeded from the kind,
-        /// the block and the move.
+        /// footprint's centre with <paramref name="cubeLayout"/>, the joker's,
+        /// and sparkles over it, each at most its share of the joker's caps,
+        /// seeded from the kind, the block and the move.
         /// </summary>
-        private void BurstCubes(ClearedBlock clear, Coord origin, int cubeCount, int sparkleCount)
+        private void BurstCubes(ClearedBlock clear, Coord origin, int cubeCount, int sparkleCount, BurstSettings cubeLayout)
         {
             var cells = ctx.SpecAt(clear.BlockIndex).Cells;
-            MarkLayout.Bounds(cells, out var minX, out var maxX, out var minY, out var maxY);
-            var centre = new Vector2((minX + maxX + 1) * 0.5f, (minY + maxY + 1) * 0.5f);
+            var centre = FootprintCenterCells(cells);
             var areas = CellAreas(cells);
             Vector2 ToLocal(Vector2 cellsInBlock) => GridToLocal(new Vector2(origin.X, origin.Y) + cellsInBlock);
 
             var cubes = BurstLayout.Pieces(
-                areas, null, centre, BurstLayout.Seed(BurstKind.Break, clear.BlockIndex, presentedMoveNumber), breakCubeBurst, cubeCount);
+                areas, null, centre, BurstLayout.Seed(BurstKind.Break, clear.BlockIndex, presentedMoveNumber), cubeLayout, cubeCount);
             PlayBurst(
                 cubes, ToLocal, layout.CellSize, DebrisKind.Cube, config.BlockFill(clear.RemovedColor),
                 config.CubeSeconds, config.CubeEase, config.CubeEndScale, 0f);
@@ -680,13 +748,14 @@ namespace GateRush.Runtime
         /// <summary>
         /// Each clear's share of a joker's caps (Module 47): for every block
         /// destroyed in place and drawn unfrozen, the cubes its footprint
-        /// wants under the break's own cap and the sparkles it wants, one a
-        /// cell up to <see cref="RuntimeConfig.BreakSparkleCount"/>; then the
-        /// move's caps split over them all (<see cref="BurstLayout.ShareCap"/>),
-        /// so a Broom's breaks all start together within one budget. Zero for
-        /// every other clear.
+        /// wants under <paramref name="cubeLayout"/>'s own cap and the
+        /// sparkles it wants, one a cell up to
+        /// <see cref="RuntimeConfig.BreakSparkleCount"/>; then the move's caps
+        /// split over them all (<see cref="BurstLayout.ShareCap"/>), so a
+        /// Broom's breaks stay within one budget even when they all fly at
+        /// once. Zero for every other clear.
         /// </summary>
-        private (int[] cubes, int[] sparkles) BreakShares(IReadOnlyList<ClearedBlock> clears)
+        private (int[] cubes, int[] sparkles) BreakShares(IReadOnlyList<ClearedBlock> clears, BurstSettings cubeLayout)
         {
             var cubes = new int[clears.Count];
             var sparkles = new int[clears.Count];
@@ -700,7 +769,7 @@ namespace GateRush.Runtime
                 }
 
                 var cells = ctx.SpecAt(clear.BlockIndex).Cells.Count;
-                cubes[i] = Math.Min(breakCubeBurst.CountPerArea * cells, breakCubeBurst.Cap);
+                cubes[i] = Math.Min(cubeLayout.CountPerArea * cells, cubeLayout.Cap);
                 sparkles[i] = Math.Min(cells, config.BreakSparkleCount);
             }
 
@@ -728,7 +797,7 @@ namespace GateRush.Runtime
             block.LiftTween?.Kill();
             block.LiftTween = null;
             drawnBlocks.Remove(clear.BlockIndex);
-            root.SetParent(debris, true);
+            MoveToDebris(root);
             var mask = ClipAtGate(block, edge, out var maskCenter);
 
             var depth = GateExit.DepthCells(block.Cells, edge);
@@ -1428,10 +1497,8 @@ namespace GateRush.Runtime
         private void ShatterBlock(int blockIndex, Coord origin, BurstKind kind)
         {
             var cells = ctx.SpecAt(blockIndex).Cells;
-            MarkLayout.Bounds(cells, out var minX, out var maxX, out var minY, out var maxY);
-            var centre = new Vector2((minX + maxX + 1) * 0.5f, (minY + maxY + 1) * 0.5f);
             var pieces = BurstLayout.Pieces(
-                CellAreas(cells), null, centre,
+                CellAreas(cells), null, FootprintCenterCells(cells),
                 BurstLayout.Seed(kind, blockIndex, presentedMoveNumber), shardBurst);
 
             PlayShards(pieces, cellsInBlock => GridToLocal(new Vector2(origin.X, origin.Y) + cellsInBlock));

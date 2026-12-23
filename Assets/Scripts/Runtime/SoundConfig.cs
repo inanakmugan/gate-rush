@@ -17,7 +17,9 @@ namespace GateRush.Runtime
     /// silently. A cue with no clip is never an error at play time.</para>
     /// <para>The clips come from Kenney's CC0 packs under
     /// <c>Assets/Audio/Sfx</c>, imported Force To Mono, Decompress On Load,
-    /// Preload Audio Data on.</para>
+    /// Preload Audio Data on; the Rocket's two and the Broom's were made for
+    /// the game (Module 51), and <i>Gate Rush → Dev → Add Missing Sound
+    /// Cues</i> adds them, without changing a cue that has its clip.</para>
     /// </remarks>
     [CreateAssetMenu(fileName = "SoundConfig", menuName = "Gate Rush/Sound Config")]
     public sealed class SoundConfig : ScriptableObject
@@ -46,7 +48,10 @@ namespace GateRush.Runtime
             new CueSound(SoundCue.TimerTick, 0.7f, 1f, 1f),
             new CueSound(SoundCue.Win, 1f, 1f, 1f),
             new CueSound(SoundCue.Loss, 1f, 1f, 1f),
-            new CueSound(SoundCue.UiTap, 0.7f, 1f, 1f)
+            new CueSound(SoundCue.UiTap, 0.7f, 1f, 1f),
+            new CueSound(SoundCue.RocketLaunch, 0.25f, 1f, 1f),
+            new CueSound(SoundCue.RocketImpact, 0.3f, 1f, 1f),
+            new CueSound(SoundCue.BroomSweep, 0.45f, 1f, 1f)
         };
 
         [Header("Levels and overlap")]

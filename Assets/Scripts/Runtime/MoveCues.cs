@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GateRush.Meta;
 
 namespace GateRush.Runtime
 {
@@ -86,6 +87,44 @@ namespace GateRush.Runtime
             AddIf(cues, changes.Spawns.Count > 0, SoundCue.Spawn);
             AddIf(cues, changes.CountPops.Count > 0, SoundCue.CountPop);
             return cues;
+        }
+
+        /// <summary>
+        /// The cue of a joker's approach starting (Module 51):
+        /// <see cref="SoundCue.RocketLaunch"/> or
+        /// <see cref="SoundCue.BroomSweep"/>. A Rocket's
+        /// <see cref="SoundCue.RocketImpact"/> follows when it arrives,
+        /// whatever its block does.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> has no approach.</exception>
+        public static SoundCue Approach(JokerKind kind)
+        {
+            switch (kind)
+            {
+                case JokerKind.Rocket:
+                    return SoundCue.RocketLaunch;
+                case JokerKind.Broom:
+                    return SoundCue.BroomSweep;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(kind), kind, "This joker has no approach.");
+            }
+        }
+
+        /// <summary>
+        /// The cue of one block a joker hits (Module 51): as a leave stage's,
+        /// <see cref="SoundCue.Exit"/> for a destroyed block and
+        /// <see cref="SoundCue.Peel"/> for a surviving one; except that a
+        /// Rocket's destroyed block has none, its impact having sounded in
+        /// place of the exit.
+        /// </summary>
+        public static SoundCue? Hit(JokerKind kind, ClearedBlock clear)
+        {
+            if (!clear.IsDestroyed)
+            {
+                return SoundCue.Peel;
+            }
+
+            return kind == JokerKind.Rocket ? (SoundCue?)null : SoundCue.Exit;
         }
 
         private static void AddIf(List<SoundCue> cues, bool isShown, SoundCue cue)

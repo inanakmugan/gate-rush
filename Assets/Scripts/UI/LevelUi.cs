@@ -283,6 +283,10 @@ namespace GateRush.UI
         }
 
         /// <inheritdoc />
+        public bool TryGetJokerButtonCenter(JokerKind kind, out Vector2 screenPoint) =>
+            jokerBar.TryGetButtonCenter(kind, out screenPoint);
+
+        /// <inheritdoc />
         public void ShowTime(float remainingSeconds)
         {
             hud.ShowTime(remainingSeconds, config);
