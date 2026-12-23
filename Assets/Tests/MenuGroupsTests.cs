@@ -21,7 +21,7 @@ namespace GateRush.Tests
     {
         private const string ProjectAssemblyPrefix = "GateRush";
 
-        // The spec's list, Module 50, Editor commands, Module 51's one and Module 52's three.
+        // The spec's list, Module 50, Editor commands, Module 51's one, Module 52's three and Module 53's one.
         private static readonly string[] SpecPaths =
         {
             "Gate Rush/Level Editor",
@@ -45,6 +45,7 @@ namespace GateRush.Tests
             "Gate Rush/Dev/Measure Performance",
             "Gate Rush/Dev/Build Web And Save Sizes",
             "Gate Rush/Dev/Use Web Page Template",
+            "Gate Rush/Dev/Apply Web Build Settings",
         };
 
         [Test]

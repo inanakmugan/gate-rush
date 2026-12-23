@@ -89,6 +89,7 @@ namespace GateRush.Tests
                     || !importer.alphaIsTransparency
                     || importer.mipmapEnabled
                     || importer.maxTextureSize != rule.MaxSize
+                    || importer.textureCompression != rule.Compression
                     || !Mathf.Approximately(importer.spritePixelsPerUnit, InterfaceArtImportRules.PixelsPerUnit)
                     || importer.spriteBorder != rule.Border)
                 {
@@ -101,7 +102,8 @@ namespace GateRush.Tests
                 paths.Count, Is.GreaterThanOrEqualTo(PaintingCount + AvatarCount),
                 "the folders hold the art");
             CollectionAssert.IsEmpty(
-                wrong, "files not imported by their rule; reimport Assets/Art/Sprites/UI, Assets/Art/Backgrounds and Assets/Art/Sprites/Avatars");
+                wrong, $"files not imported by their rule; run {WebBuildSettings.CommandName}, and if that does not help "
+                       + "reimport Assets/Art/Sprites/UI, Assets/Art/Backgrounds and Assets/Art/Sprites/Avatars");
         }
     }
 }

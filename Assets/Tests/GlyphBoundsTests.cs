@@ -31,7 +31,7 @@ namespace GateRush.Tests
 
         // The drawn shapes (alpha of 128 and up), in file pixels from the
         // bottom left, measured on the files: home.png is 100 x 100, a single
-        // sprite in the UI atlas; Restart.png is 128 x 128, outside it.
+        // sprite in the UI atlas; Restart.png is 128 x 128, in the board atlas.
         private const string HomePath = "Assets/ThirdParty/Kenney/GameIcons/home.png";
         private const int HomeFileSize = 100;
         private static readonly RectInt HomeShape = new RectInt(20, 18, 64, 63);
