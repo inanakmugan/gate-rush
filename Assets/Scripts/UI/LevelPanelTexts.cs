@@ -46,6 +46,27 @@ namespace GateRush.UI
         }
 
         /// <summary>
+        /// The confirmation's red button's label for <paramref name="kind"/>:
+        /// <see cref="UiConfig.LeaveLabel"/> to leave,
+        /// <see cref="UiConfig.RestartButtonLabel"/> to restart.
+        /// </summary>
+        /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a declared kind.</exception>
+        public static string ConfirmAction(ConfirmKind kind, UiConfig config)
+        {
+            Require(config);
+            switch (kind)
+            {
+                case ConfirmKind.Leave:
+                    return config.LeaveLabel;
+                case ConfirmKind.Restart:
+                    return config.RestartButtonLabel;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a confirmation kind.");
+            }
+        }
+
+        /// <summary>
         /// The confirmation's line: <see cref="UiConfig.LoseLifeLine"/> with no
         /// win streak at risk, a streak of 0 or less; otherwise the streak
         /// through <see cref="UiConfig.LoseLifeAndStreakFormat"/> (D74).

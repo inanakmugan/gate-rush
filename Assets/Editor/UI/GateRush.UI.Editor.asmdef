@@ -5,6 +5,7 @@
         "GateRush.UI",
         "GateRush.Runtime",
         "GateRush.Meta",
+        "GateRush.Editor",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ],

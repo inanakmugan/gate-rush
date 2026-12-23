@@ -53,7 +53,7 @@ namespace GateRush.Editor
         /// <summary>What a live drag is currently doing. Set on mouse down, cleared on mouse up or Escape; the draft itself is never touched until a legal mouse-up applies it (docs/Modules/09).</summary>
         private enum DragKind { None, BoardBlock, WaveBlock, RegionMove, RegionCreate, EdgeFeature }
 
-        [MenuItem("Window/Gate Rush/Level Editor")]
+        [MenuItem("Gate Rush/Level Editor")]
         public static void Open() => GetWindow<LevelEditorWindow>("Level Editor");
 
         /// <summary>

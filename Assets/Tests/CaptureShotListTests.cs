@@ -22,7 +22,7 @@ namespace GateRush.Tests
     public sealed class CaptureShotListTests
     {
         private const string MetaConfigPath = "Assets/Config/MetaConfig.asset";
-        private const string UiConfigPath = "Assets/Config/UiConfig.asset";
+        private const string ThemeConfigPath = "Assets/Config/ThemeConfig.asset";
 
         private static readonly Regex NamePattern = new Regex("^[0-9]{2}_[0-9]{2}_[a-z0-9_]+$");
 
@@ -34,7 +34,7 @@ namespace GateRush.Tests
         public void SetUp()
         {
             rules = AssetDatabase.LoadAssetAtPath<MetaConfig>(MetaConfigPath).ToRules();
-            CaptureGameData.TryReadPaintings(AssetDatabase.LoadAssetAtPath<UiConfig>(UiConfigPath), out var paintings, out var paintingError);
+            CaptureGameData.TryReadPaintings(AssetDatabase.LoadAssetAtPath<ThemeConfig>(ThemeConfigPath), out var paintings, out var paintingError);
             Assert.IsNotNull(paintings, paintingError);
             Assert.IsTrue(CaptureGameData.TryFromResources(rules, paintings, out realData, out var error), error);
             settings = ScriptableObject.CreateInstance<CaptureSettings>();

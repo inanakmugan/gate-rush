@@ -66,12 +66,14 @@ namespace GateRush.Capture.Editor
         public LevelBootstrap Bootstrap => bootstrap;
 
         /// <summary>
-        /// An active button of the introduction card on <paramref name="cardTransform"/>
-        /// — its close button or its backdrop, either of which closes a card —
-        /// found only under the child the card builds for itself
-        /// (<see cref="IntroductionCard.RootName"/>). The card's component sits
-        /// on the level's canvas, so a search of its whole transform would
-        /// find the HUD's, the joker bar's or a panel's buttons first.
+        /// The introduction card's Got it button on <paramref name="cardTransform"/>,
+        /// active and interactable: the button named
+        /// <see cref="IntroductionCard.ButtonName"/>, found only under the
+        /// child the card builds for itself (<see cref="IntroductionCard.RootName"/>).
+        /// The card's component sits on the level's canvas, so a search of its
+        /// whole transform would find the HUD's, the joker bar's or a panel's
+        /// buttons first; and the backdrop, which closes a card too, is not
+        /// the button a player is shown.
         /// </summary>
         public static bool TryFindCardButton(Transform cardTransform, out Button button, out string error)
         {
@@ -91,7 +93,8 @@ namespace GateRush.Capture.Editor
 
             foreach (var candidate in root.GetComponentsInChildren<Button>())
             {
-                if (candidate.gameObject.activeInHierarchy && candidate.IsInteractable())
+                if (candidate.name == IntroductionCard.ButtonName && candidate.gameObject.activeInHierarchy
+                    && candidate.IsInteractable())
                 {
                     button = candidate;
                     error = null;
@@ -99,7 +102,7 @@ namespace GateRush.Capture.Editor
                 }
             }
 
-            error = "the introduction card has no button on screen";
+            error = $"the introduction card has no '{IntroductionCard.ButtonName}' button on screen";
             return false;
         }
 
@@ -257,6 +260,9 @@ namespace GateRush.Capture.Editor
             /// <summary>The Settings overlay's Levels row.</summary>
             public const string LevelsButton = "settings/levelsButton";
 
+            /// <summary>The Settings overlay's haptics switch.</summary>
+            public const string HapticsButton = "settings/hapticsButton";
+
             /// <summary>The Settings overlay's close button.</summary>
             public const string SettingsClose = "settings/closeButton";
 
@@ -327,7 +333,7 @@ namespace GateRush.Capture.Editor
                 {
                     Config, SettingsButton, AvatarButton, LivesPlusButton, StoreTab, LeaderboardTab, Home, PlayButton, Store,
                     StoreScroll, StoreGoldPacks, Leaderboard, LeaderboardScroll, LeaderboardRows, Settings, PrivacyButton,
-                    LevelsButton, SettingsClose, Levels, LevelsGrid, LevelsClose, Lives, LivesClose, NotEnoughGold,
+                    LevelsButton, HapticsButton, SettingsClose, Levels, LevelsGrid, LevelsClose, Lives, LivesClose, NotEnoughGold,
                     NotEnoughGoldClose, Message, MessageOk, TestPurchase, TestPurchaseCancel, WinStreak, WinStreakClose,
                     StreakReward, Profile, NameField, ProfileClose, EndOfContent, StreakBarButton
                 };

@@ -1,5 +1,9 @@
 # Module 46 — Board art
 
+> **Changed by Module 50.** The frame, the floor and the
+> background are replaced by the themed tray and sky, without a vignette. The
+> blocks, the gates and the mechanics are as described here.
+
 **Assembly:** `GateRush.Editor` (the art generator), `GateRush.Runtime` (the board's views and `RuntimeConfig`), generated PNGs under `Assets/Art/Generated` (tests in `GateRush.Tests`)
 **Depends on:** Modules 15, 16, 18, 19, 20, 45
 **Phase:** 7.5

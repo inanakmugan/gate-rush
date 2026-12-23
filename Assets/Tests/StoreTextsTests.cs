@@ -11,9 +11,9 @@ namespace GateRush.Tests
     /// <summary>
     /// Covers Module 36's <see cref="StoreTexts"/>, formatting only: the gold
     /// amount with thousands separators; "You have N"; the shortfall line;
-    /// the price beside the coin; the lives card and the refill button, "Full"
-    /// when full; the test sheet's offer; the ribbons; a locked joker's
-    /// "Unlocks at Level 10" (Module 43); and every text from the config.
+    /// the price beside the coin; the joker's count badge; the test sheet's
+    /// offer; the ribbons, "Popular" and "Best value"; a locked joker's
+    /// "Level 10" (Modules 43 and 50); and every text from the config.
     /// </summary>
     /// <remarks>
     /// Most tests give the config texts of their own, unlike the defaults, so
@@ -64,11 +64,19 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void UnlocksAt_DefaultFormat_ReadsUnlocksAtLevel()
+        public void UnlocksAt_DefaultFormat_ReadsLevelN()
         {
             var text = StoreTexts.UnlocksAt(10, config);
 
-            Assert.AreEqual("Unlocks at Level 10", text);
+            Assert.AreEqual("Level 10", text);
+        }
+
+        [Test]
+        public void JokerCount_DefaultFormat_IsTheBareNumber()
+        {
+            var text = StoreTexts.JokerCount(3, config);
+
+            Assert.AreEqual("3", text);
         }
 
         [Test]
@@ -102,46 +110,6 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void LivesStatus_Full_IsTheFullLabel()
-        {
-            SetString("livesFullLabel", "Topped up");
-
-            var text = StoreTexts.LivesStatus(5, 5, true, config);
-
-            Assert.AreEqual("Topped up", text);
-        }
-
-        [Test]
-        public void LivesStatus_NotFull_IsTheFraction()
-        {
-            SetString("livesFractionFormat", "{0} of {1}");
-
-            var text = StoreTexts.LivesStatus(3, 5, false, config);
-
-            Assert.AreEqual("3 of 5", text);
-        }
-
-        [Test]
-        public void RefillPrice_Full_IsTheFullLabel()
-        {
-            SetString("livesFullLabel", "Topped up");
-
-            var text = StoreTexts.RefillPrice(300, true, config);
-
-            Assert.AreEqual("Topped up", text);
-        }
-
-        [Test]
-        public void RefillPrice_NotFull_IsThePrice()
-        {
-            SetString("goldPriceFormat", "x{0}");
-
-            var text = StoreTexts.RefillPrice(300, false, config);
-
-            Assert.AreEqual("x300", text);
-        }
-
-        [Test]
         public void OfferLine_Offer_HasTheGoldAndTheServicePriceText()
         {
             SetString("testPurchaseOfferFormat", "{0:N0} for {1}!");
@@ -152,12 +120,14 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Ribbon_DefaultConfig_PopularAndNone()
+        public void Ribbon_DefaultConfig_PopularBestValueAndNone()
         {
             var medium = StoreTexts.Ribbon("gold_medium", config);
+            var large = StoreTexts.Ribbon("gold_large", config);
             var small = StoreTexts.Ribbon("gold_small", config);
 
             Assert.AreEqual("Popular", medium);
+            Assert.AreEqual("Best value", large);
             Assert.IsNull(small);
         }
 
@@ -168,8 +138,7 @@ namespace GateRush.Tests
             Assert.Throws<ArgumentNullException>(() => StoreTexts.GoldPrice(1, null));
             Assert.Throws<ArgumentNullException>(() => StoreTexts.JokerCount(1, null));
             Assert.Throws<ArgumentNullException>(() => StoreTexts.Shortfall(1, null));
-            Assert.Throws<ArgumentNullException>(() => StoreTexts.LivesStatus(1, 2, false, null));
-            Assert.Throws<ArgumentNullException>(() => StoreTexts.RefillPrice(1, false, null));
+            Assert.Throws<ArgumentNullException>(() => StoreTexts.UnlocksAt(1, null));
             Assert.Throws<ArgumentNullException>(() => StoreTexts.OfferLine(default, null));
             Assert.Throws<ArgumentNullException>(() => StoreTexts.Ribbon("pack", null));
         }

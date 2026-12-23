@@ -112,9 +112,11 @@ namespace GateRush.Runtime
 
         /// <summary>
         /// Opens the HUD and the joker bar for a level, with no overlay, no
-        /// panel and no time bonus, showing <paramref name="state"/>.
+        /// panel and no time bonus, showing <paramref name="state"/> in
+        /// <paramref name="theme"/>, the level's (Module 50), popups included.
         /// </summary>
-        void Show(LevelUiState state);
+        /// <exception cref="ArgumentNullException"><paramref name="theme"/> is null.</exception>
+        void Show(LevelUiState state, Theme theme);
 
         /// <summary>Shows <paramref name="state"/> in place, whatever overlays are open.</summary>
         void Refresh(LevelUiState state);

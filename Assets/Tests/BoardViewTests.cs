@@ -16,9 +16,13 @@ namespace GateRush.Tests
     /// Pass 3: a move's redraw keeps the floor and the frame as the same
     /// objects and redraws the blocks, their marks and the gates, leaving
     /// Board's children in a fresh drawing's order; a restart and another
-    /// level draw the floor and the frame afresh. These draw a real board
-    /// with the project's Runtime Config, so they need Generate Art to have
-    /// run.
+    /// level draw the floor and the frame afresh. Module 50: the tray reaches
+    /// the margin past the grid with its pad and lip, in the theme's own
+    /// sprite; one slot per gate, larger by the outset, in the theme's deep;
+    /// floor tiles the cell less the gap; tray, slots and floor sort in
+    /// drawing order; no ring is drawn, and a wall takes the theme's body.
+    /// These draw a real board with the project's Runtime Config, so they
+    /// need Generate Art and Rebuild All UI to have run.
     /// </summary>
     public class BoardViewTests
     {
@@ -80,8 +84,14 @@ namespace GateRush.Tests
 
         // ----- Pass 3: the floor and the frame are drawn once per drawing -----
 
-        // The groups a redraw keeps, by name under Board.
-        private static readonly string[] FloorAndFrameNames = { "Floor underlay", "Floor", "Frame contour", "Frame", "Frame shine" };
+        // The groups a redraw keeps, by name under Board, in drawing order.
+        private static readonly string[] FloorAndFrameNames =
+        {
+            "Tray", "Gate slots", "Floor underlay", "Floor", "Frame contour", "Frame", "Frame shine"
+        };
+
+        // The floor's group, among them.
+        private const int FloorIndex = 3;
 
         private const int KeyBlock = 0;
         private const int LockedBlock = 1;
@@ -114,7 +124,7 @@ namespace GateRush.Tests
                 Assert.AreSame(before[i], after[i], $"{FloorAndFrameNames[i]} is the same object");
             }
 
-            Assert.AreEqual(ctx.Width * ctx.Height, after[1].childCount, "one floor tile per cell, none added");
+            Assert.AreEqual(ctx.Width * ctx.Height, after[FloorIndex].childCount, "one floor tile per cell, none added");
         }
 
         [Test]
@@ -198,11 +208,122 @@ namespace GateRush.Tests
             view.Redraw(BoardState.CreateInitial(other));
 
             var after = FloorAndFrame(view);
-            Assert.AreNotSame(before[1], after[1], "a new floor");
-            Assert.AreEqual(other.Width * other.Height, after[1].childCount, "the other level's cells");
+            Assert.AreNotSame(before[FloorIndex], after[FloorIndex], "a new floor");
+            Assert.AreEqual(other.Width * other.Height, after[FloorIndex].childCount, "the other level's cells");
             CollectionAssert.AreEqual(
                 FloorAndFrameNames, ChildNames(Board(view)).Take(FloorAndFrameNames.Length).ToList(),
                 "drawn once, first and in order, with no elevator in this level");
+        }
+
+        // ----- Module 50: the tray, the gate slots, the floor and the walls -----
+
+        [Test]
+        public void Draw_Tray_ReachesTheMarginPastTheGridOnEverySideWithItsPadAndLip()
+        {
+            var (view, ctx, _) = DrawnView();
+            var config = ProjectConfig();
+            var tray = Board(view).Find("Tray").GetComponent<SpriteRenderer>();
+            var cell = config.CellSize;
+            var unit = cell / TrayArt.ReferenceCellPixels;
+            var margin = config.TrayMarginCells * cell;
+
+            var drawn = tray.size * tray.transform.localScale.x;
+
+            Assert.AreEqual(ctx.Width * cell + 2f * margin + 2f * TrayArt.ShadowPadPixels * unit, drawn.x, Tolerance, "the grid, the margin and the pad, across");
+            Assert.AreEqual(
+                ctx.Height * cell + 2f * margin + TrayArt.LipPixels * unit + 2f * TrayArt.ShadowPadPixels * unit, drawn.y, Tolerance,
+                "the grid, the margin, the lip and the pad, up");
+            Assert.AreEqual(0f, tray.transform.localPosition.x, Tolerance, "centred across the grid");
+            Assert.AreEqual(-TrayArt.LipPixels * unit * 0.5f, tray.transform.localPosition.y, Tolerance, "lowered by half its lip");
+            Assert.AreEqual(SpriteDrawMode.Sliced, tray.drawMode);
+        }
+
+        [Test]
+        public void Draw_Tray_IsTheThemesSpriteInItsOwnColours()
+        {
+            var (view, _, _) = DrawnView();
+            var theme = ProjectConfig().ThemeConfig.ForLevel(null);
+
+            var tray = Board(view).Find("Tray").GetComponent<SpriteRenderer>();
+
+            Assert.AreSame(theme.Tray, tray.sprite);
+            Assert.AreEqual(Color.white, tray.color);
+        }
+
+        [Test]
+        public void Draw_GateSlots_OnePerGateLargerByTheOutsetOnEverySideInTheThemesDeep()
+        {
+            var (view, ctx, _) = DrawnView();
+            var config = ProjectConfig();
+            var theme = config.ThemeConfig.ForLevel(null);
+            var slots = Board(view).Find("Gate slots");
+            var cell = config.CellSize;
+            var outset = config.GateSlotOutsetCells;
+
+            var slot = slots.Find("Slot 1").GetComponent<SpriteRenderer>();
+            var drawn = slot.size * slot.transform.localScale.x;
+
+            Assert.AreEqual(ctx.Gates.Count, slots.childCount, "one slot per gate");
+            Assert.AreEqual((config.FrameThicknessCells + 2f * outset) * cell, drawn.x, Tolerance, "the left gate's depth and the outset either side");
+            Assert.AreEqual((ctx.Gates[0].Width + 2f * outset) * cell, drawn.y, Tolerance, "its width and the outset either side");
+            Assert.AreEqual(theme.Deep, slot.color);
+        }
+
+        [Test]
+        public void Draw_FloorTile_IsTheCellLessTheGapInTheThemesCellColour()
+        {
+            var (view, _, _) = DrawnView();
+            var config = ProjectConfig();
+            var theme = config.ThemeConfig.ForLevel(null);
+
+            var tile = Board(view).Find("Floor").GetChild(0).GetComponent<SpriteRenderer>();
+            var drawn = tile.size * tile.transform.localScale.x;
+
+            Assert.AreEqual((1f - config.CellTileGapCells) * config.CellSize, drawn.x, Tolerance);
+            Assert.AreEqual(drawn.x, drawn.y, Tolerance, "square");
+            Assert.AreEqual(theme.Cell, tile.color);
+        }
+
+        [Test]
+        public void Draw_TraySlotsAndFloor_SortUnderEachOtherInDrawingOrder()
+        {
+            var (view, _, _) = DrawnView();
+            var board = Board(view);
+
+            var tray = board.Find("Tray").GetComponent<SpriteRenderer>().sortingOrder;
+            var slot = board.Find("Gate slots").GetChild(0).GetComponent<SpriteRenderer>().sortingOrder;
+            var underlay = board.Find("Floor underlay").GetComponent<SpriteRenderer>().sortingOrder;
+            var tile = board.Find("Floor").GetChild(0).GetComponent<SpriteRenderer>().sortingOrder;
+
+            Assert.Less(tray, slot, "the slots over the tray");
+            Assert.Less(slot, underlay, "the floor over the slots");
+            Assert.Less(underlay, tile, "the tiles over the floor");
+        }
+
+        [Test]
+        public void Draw_NoWall_DrawsNoFramePiece()
+        {
+            var (view, _, _) = DrawnView();
+
+            var face = Board(view).Find("Frame");
+
+            Assert.AreEqual(0, face.childCount, "the ring is gone: only walls are drawn as frame");
+        }
+
+        [Test]
+        public void Draw_Wall_IsDrawnInTheThemesBodyColour()
+        {
+            var ctx = Fixture.Ctx(3, 3, blocks: new[] { Fixture.Block(1, new Coord(0, 0)) }, staticWalls: new[] { new Coord(1, 1) });
+            viewObject = new GameObject("Board view under test");
+            var view = viewObject.AddComponent<BoardView>();
+            Initialize(view, ctx);
+            var theme = ProjectConfig().ThemeConfig.ForLevel(null);
+
+            view.Rebuild(BoardState.CreateInitial(ctx));
+
+            var face = Board(view).Find("Frame");
+            Assert.Greater(face.childCount, 0, "the wall's pieces");
+            Assert.AreEqual(theme.Body, face.GetChild(0).GetComponent<SpriteRenderer>().color);
         }
 
         /// <summary>
@@ -234,15 +355,27 @@ namespace GateRush.Tests
             return (view, ctx, start);
         }
 
-        /// <summary>Binds <paramref name="view"/> to <paramref name="ctx"/> as the bootstrap does, with the project's Runtime Config.</summary>
+        /// <summary>
+        /// Binds <paramref name="view"/> to <paramref name="ctx"/> as the
+        /// bootstrap does, with the project's Runtime Config and the theme of
+        /// a level outside the order, the first.
+        /// </summary>
         private static void Initialize(BoardView view, LevelContext ctx)
+        {
+            var config = ProjectConfig();
+            var machine = config.CreateGeneratorMachine();
+            var layout = new BoardLayout(ctx.Width, ctx.Height, config.CellSize, config.FrameThicknessCells, machine.Reach(ctx));
+            view.Initialize(config, ctx, layout, new VisibilityLayer(ctx), machine, config.ThemeConfig.ForLevel(null));
+        }
+
+        /// <summary>The project's one Runtime Config, linked to its Theme Config by Rebuild All UI.</summary>
+        private static RuntimeConfig ProjectConfig()
         {
             var guids = AssetDatabase.FindAssets($"t:{nameof(RuntimeConfig)}");
             Assert.AreEqual(1, guids.Length, "the project has one Runtime Config");
             var config = AssetDatabase.LoadAssetAtPath<RuntimeConfig>(AssetDatabase.GUIDToAssetPath(guids[0]));
-            var machine = config.CreateGeneratorMachine();
-            var layout = new BoardLayout(ctx.Width, ctx.Height, config.CellSize, config.FrameThicknessCells, machine.Reach(ctx));
-            view.Initialize(config, ctx, layout, new VisibilityLayer(ctx), machine);
+            Assert.IsNotNull(config.ThemeConfig, "the Runtime Config has a Theme Config: run Gate Rush → UI → Rebuild All UI");
+            return config;
         }
 
         /// <summary>The key block pushed in place into its gate: cleared, its key consumed, the lock and the frozen gate open.</summary>

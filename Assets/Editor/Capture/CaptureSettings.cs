@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GateRush.Capture.Editor
 {
     /// <summary>
-    /// Every tunable of Gate Rush > Capture All Screens: the image size, the
+    /// Every tunable of Gate Rush > Dev > Capture All Screens: the image size, the
     /// waits, the output folder and the levels and saves the scenarios use.
     /// Kept at <see cref="AssetPath"/>, created with these defaults on first
     /// use, as the Level Editor's settings are. Everything else the run shows

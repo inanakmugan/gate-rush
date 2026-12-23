@@ -9,14 +9,13 @@ using UnityEngine.UI;
 namespace GateRush.UI
 {
     /// <summary>
-    /// The level's HUD in the top band (Module 40, laid out anew by the Module
-    /// 45 follow-up): Menu at the left and Restart at the right; centred, a
-    /// ribbon with "Level N" or "Free Play", the timer with the hourglass
-    /// under it, and under that the gold pill and, in the campaign, the lives
-    /// pill (D58) — with the lives pill hidden, the gold pill centres in its
-    /// row. Shows the <see cref="LevelUiState"/> and the
-    /// time it is given and raises an event for each button; it holds no
-    /// rules, and neither pill can be pressed.
+    /// The level's HUD in the top band (Module 40, laid out anew by Module
+    /// 50): Menu at the left and Restart at the right, square theme buttons;
+    /// centred, "Level N" or "Free Play" as plain text, the timer pill with
+    /// the hourglass under it, and under that the gold pill. Lives are not
+    /// shown in a level. Shows the <see cref="LevelUiState"/> and the time it
+    /// is given and raises an event for each button; it holds no rules, and
+    /// neither pill can be pressed.
     /// </summary>
     /// <remarks>
     /// <para><b>Timer.</b> The text and its colour change only when the
@@ -33,7 +32,7 @@ namespace GateRush.UI
         [Tooltip("The Button Round with the home icon: asks to leave the level.")]
         [SerializeField] private Button menuButton;
 
-        [Tooltip("The Button Round with the return icon: asks to restart the level.")]
+        [Tooltip("The Button Round with the round-arrow icon: asks to restart the level.")]
         [SerializeField] private Button restartButton;
 
         [Tooltip("The timer pill: hidden for a level without a countdown, pulsed when time is added.")]
@@ -50,15 +49,6 @@ namespace GateRush.UI
         [SerializeField] private TMP_Text levelLabel;
 
         [SerializeField] private TMP_Text goldLabel;
-
-        [Tooltip("The lives pill: hidden in free play (D58).")]
-        [SerializeField] private GameObject livesPill;
-
-        [Tooltip("The number inside the heart.")]
-        [SerializeField] private TMP_Text livesCountLabel;
-
-        [Tooltip("'Full', or the time to the next life.")]
-        [SerializeField] private TMP_Text livesStatusLabel;
 
         private Vector2 bonusRestPosition;
         private bool hasBonusRest;
@@ -87,14 +77,11 @@ namespace GateRush.UI
         /// <summary>Raised when Restart is pressed.</summary>
         public event Action RestartRequested;
 
-        /// <summary>Shows the level label, the gold and, in the campaign, the lives of <paramref name="state"/>.</summary>
+        /// <summary>Shows the level label and the gold of <paramref name="state"/>.</summary>
         public void Show(LevelUiState state, UiConfig config)
         {
             levelLabel.text = LevelHudTexts.LevelLabel(state.IsFreePlay, state.LevelNumber, config);
             Gold.Show(state.Gold, config);
-            livesPill.SetActive(!state.IsFreePlay);
-            livesCountLabel.text = HomeTexts.LivesCount(state.Lives, config);
-            livesStatusLabel.text = LevelHudTexts.LivesStatus(state.NextLifeSeconds, config);
         }
 
         /// <summary>Shows the timer with <paramref name="remainingSeconds"/>, rounded up. Cheap to call every frame.</summary>
@@ -190,9 +177,6 @@ namespace GateRush.UI
             UiParts.AddIfMissing(missing, timeBonusLabel, nameof(LevelHud), nameof(timeBonusLabel));
             UiParts.AddIfMissing(missing, levelLabel, nameof(LevelHud), nameof(levelLabel));
             UiParts.AddIfMissing(missing, goldLabel, nameof(LevelHud), nameof(goldLabel));
-            UiParts.AddIfMissing(missing, livesPill, nameof(LevelHud), nameof(livesPill));
-            UiParts.AddIfMissing(missing, livesCountLabel, nameof(LevelHud), nameof(livesCountLabel));
-            UiParts.AddIfMissing(missing, livesStatusLabel, nameof(LevelHud), nameof(livesStatusLabel));
         }
 
         private void OnEnable()

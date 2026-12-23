@@ -10,13 +10,12 @@ namespace GateRush.Tests
 {
     /// <summary>
     /// Covers Module 45's <see cref="InterfaceArtImportRules"/>: which paths
-    /// have a rule and what it is, that every slice border names a sprite in
-    /// the project and leaves it a centre, and — once the three folders have
+    /// have a rule and what it is, and — once the three folders have
     /// been reimported — that every file there carries its settings, as
     /// <see cref="InterfaceArtImporter"/> applies them.
     /// </summary>
     /// <remarks>
-    /// The last two tests read the project's real art, so they also fail
+    /// The last test reads the project's real art, so it also fails
     /// when a file is missing or was imported before the importer existed
     /// and not reimported since.
     /// </remarks>
@@ -25,16 +24,6 @@ namespace GateRush.Tests
         private const string PngPattern = "*.png";
         private const int PaintingCount = 3;
         private const int AvatarCount = 30;
-
-        [Test]
-        public void TryGetRule_SlicedSprite_IsTheSpriteSizeWithItsBorder()
-        {
-            var hasRule = InterfaceArtImportRules.TryGetRule("Assets/Art/Sprites/UI/panel.png", out var rule);
-
-            Assert.IsTrue(hasRule);
-            Assert.AreEqual(InterfaceArtImportRules.SpriteMaxSize, rule.MaxSize);
-            Assert.AreEqual(new Vector4(54f, 51f, 54f, 58f), rule.Border, "left, bottom, right, top");
-        }
 
         [Test]
         public void TryGetRule_IconSprite_IsTheSpriteSizeWithNoBorder()
@@ -78,32 +67,6 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void SliceBorders_EachNamesASpriteAndLeavesItACentre()
-        {
-            var wrong = new List<string>();
-
-            foreach (var border in InterfaceArtImportRules.SliceBorders)
-            {
-                var path = $"{InterfaceArtImportRules.SpriteFolder}/{border.FileName}.png";
-                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-                if (importer == null)
-                {
-                    wrong.Add($"{path} is not an imported texture");
-                    continue;
-                }
-
-                importer.GetSourceTextureWidthAndHeight(out var width, out var height);
-                if (border.Left + border.Right >= width || border.Bottom + border.Top >= height)
-                {
-                    wrong.Add($"{border.FileName}: its borders leave no centre in {width} by {height}");
-                }
-            }
-
-            Assert.That(InterfaceArtImportRules.SliceBorders.Count, Is.GreaterThan(0), "the table has entries");
-            CollectionAssert.IsEmpty(wrong);
-        }
-
-        [Test]
         public void ImportedArt_EveryFileInTheFolders_CarriesItsRule()
         {
             var paths = Directory.GetFiles(InterfaceArtImportRules.SpriteFolder, PngPattern)
@@ -133,9 +96,9 @@ namespace GateRush.Tests
                 }
             }
 
-            // At least the sliced sprites, the three paintings and the thirty avatars.
+            // At least the three paintings and the thirty avatars.
             Assert.That(
-                paths.Count, Is.GreaterThanOrEqualTo(InterfaceArtImportRules.SliceBorders.Count + PaintingCount + AvatarCount),
+                paths.Count, Is.GreaterThanOrEqualTo(PaintingCount + AvatarCount),
                 "the folders hold the art");
             CollectionAssert.IsEmpty(
                 wrong, "files not imported by their rule; reimport Assets/Art/Sprites/UI, Assets/Art/Backgrounds and Assets/Art/Sprites/Avatars");

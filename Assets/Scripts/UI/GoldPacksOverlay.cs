@@ -42,12 +42,16 @@ namespace GateRush.UI
         // Made on first use, so its buy handler is this instance's.
         private GoldPackCards Cards => cards ?? (cards = new GoldPackCards(OnGoldPackPressed));
 
-        /// <summary>Shows the title, the note and a card for each of <paramref name="offers"/>.</summary>
-        public void Show(IReadOnlyList<GoldOffer> offers, UiConfig config)
+        /// <summary>
+        /// Shows the title, the note and a card for each of
+        /// <paramref name="offers"/>; cards created now wear
+        /// <paramref name="theme"/>, the level's.
+        /// </summary>
+        public void Show(IReadOnlyList<GoldOffer> offers, UiConfig config, Theme theme)
         {
             titleLabel.text = config.GoldPacksTitle;
             noteLabel.text = config.TestStoreNote;
-            Cards.Show(offers ?? Array.Empty<GoldOffer>(), goldPackCardPrefab, packs, config);
+            Cards.Show(offers ?? Array.Empty<GoldOffer>(), goldPackCardPrefab, packs, config, theme);
         }
 
         /// <summary>The card of <paramref name="productId"/> while the overlay shows it: where its coins fly from (Module 47).</summary>

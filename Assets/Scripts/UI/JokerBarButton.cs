@@ -9,10 +9,12 @@ using UnityEngine.UI;
 namespace GateRush.UI
 {
     /// <summary>
-    /// One joker's button on the level's joker bar (Modules 40, 43 and 46): its
-    /// icon, a pill under it with the count, the price beside the coin, or the
-    /// level a locked joker opens at; greyed while it cannot be pressed, its icon
-    /// dimmed under a lock while locked; drawn raised with a ring around it
+    /// One joker's button on the level's joker bar (Modules 40, 43, 46 and
+    /// 50): a round theme button with its icon; while owned, a round badge at
+    /// its top right with the count; otherwise an ink pill over its foot with
+    /// the coin and the price, or the level a locked joker opens at; greyed
+    /// while it cannot be pressed, its icon faded with a small padlock at its
+    /// top right while locked; drawn raised with a round ring around it
     /// while its joker is selected (D67); and pulsing with a glow behind it
     /// while marked (D76). Shows the <see cref="JokerButton"/>
     /// <see cref="JokerButtons"/> decided and raises <see cref="Pressed"/>;
@@ -55,20 +57,23 @@ namespace GateRush.UI
         [Tooltip("The glow behind the button, shown and pulsing while the joker is marked (D76).")]
         [SerializeField] private Image glow;
 
-        [Tooltip("The coin hanging off the pill's left end beside a price; hidden for a count and an unlock level.")]
+        [Tooltip("The round badge at the button's top right with the count (Module 50); shown while the joker is owned.")]
+        [SerializeField] private GameObject countBadge;
+
+        [Tooltip("The count on the badge.")]
+        [SerializeField] private TMP_Text countLabel;
+
+        [Tooltip("The caption over the button's foot, an ink pill: the coin and the price, or the level a locked joker opens at; hidden for a count. Its Pill Group centres what it shows.")]
+        [SerializeField] private GameObject caption;
+
+        [Tooltip("The coin beside a price in the caption; hidden for an unlock level.")]
         [SerializeField] private GameObject coin;
 
-        [Tooltip("The pill's text: the count, the price or the unlock level.")]
-        [SerializeField] private TMP_Text badgeLabel;
+        [Tooltip("The caption's text: the price or the unlock level.")]
+        [SerializeField] private TMP_Text captionLabel;
 
         [Tooltip("How far the button rises while selected, in canvas units; written by the UI builder.")]
         [SerializeField] private float selectedRaise;
-
-        [Tooltip("How far the pill's text keeps from both of its ends, centring it, in canvas units; written by the UI builder.")]
-        [SerializeField] private float labelInset;
-
-        [Tooltip("Where the pill's text starts beside the coin when it shows a price, in from the pill's left end, in canvas units; written by the UI builder.")]
-        [SerializeField] private float priceLabelLeft;
 
         // The mark last shown and the config it was shown with: the pulse
         // reads them while it runs, and OnEnable restarts it from them.
@@ -80,8 +85,9 @@ namespace GateRush.UI
         public event Action Pressed;
 
         /// <summary>
-        /// Shows <paramref name="state"/>: the pill's text — centred, or beside
-        /// the coin for a price — the price in
+        /// Shows <paramref name="state"/>: the count on the badge, or the
+        /// caption — the coin and the price, or the unlock level, centred on
+        /// the pill by its <see cref="PillGroup"/> — the price in
         /// <see cref="UiConfig.ShortPriceColor"/> while the balance is short of
         /// it, the button greyed while it cannot be pressed, the icon dimmed
         /// under the lock while locked, raised with its ring while
@@ -89,12 +95,21 @@ namespace GateRush.UI
         /// </summary>
         public void Show(JokerButton state, bool isSelected, UiConfig config)
         {
-            var isPrice = state.Badge == JokerBadge.Price;
-            badgeLabel.text = LevelHudTexts.JokerBadge(state, config);
-            badgeLabel.color = state.IsShortOfGold ? config.ShortPriceColor : config.JokerBadgeTextColor;
-            coin.SetActive(isPrice);
-            var text = badgeLabel.rectTransform;
-            text.offsetMin = new Vector2(isPrice ? priceLabelLeft : labelInset, text.offsetMin.y);
+            var text = LevelHudTexts.JokerBadge(state, config);
+            var isCount = state.Badge == JokerBadge.Count;
+            countBadge.SetActive(isCount);
+            caption.SetActive(!isCount);
+            if (isCount)
+            {
+                countLabel.text = text;
+            }
+            else
+            {
+                captionLabel.text = text;
+                captionLabel.color = state.IsShortOfGold ? config.ShortPriceColor : config.JokerBadgeTextColor;
+                coin.SetActive(state.Badge == JokerBadge.Price);
+            }
+
             button.interactable = state.IsInteractable;
 
             var iconColor = state.IsInteractable ? config.IconColor : config.DisabledJokerIconColor;
@@ -127,8 +142,11 @@ namespace GateRush.UI
             UiParts.AddIfMissing(missing, icon, nameof(JokerBarButton), nameof(icon));
             UiParts.AddIfMissing(missing, lockIcon, nameof(JokerBarButton), nameof(lockIcon));
             UiParts.AddIfMissing(missing, glow, nameof(JokerBarButton), nameof(glow));
+            UiParts.AddIfMissing(missing, countBadge, nameof(JokerBarButton), nameof(countBadge));
+            UiParts.AddIfMissing(missing, countLabel, nameof(JokerBarButton), nameof(countLabel));
+            UiParts.AddIfMissing(missing, caption, nameof(JokerBarButton), nameof(caption));
             UiParts.AddIfMissing(missing, coin, nameof(JokerBarButton), nameof(coin));
-            UiParts.AddIfMissing(missing, badgeLabel, nameof(JokerBarButton), nameof(badgeLabel));
+            UiParts.AddIfMissing(missing, captionLabel, nameof(JokerBarButton), nameof(captionLabel));
         }
 
         private void OnEnable()

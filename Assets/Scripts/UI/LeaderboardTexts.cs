@@ -26,6 +26,18 @@ namespace GateRush.UI
             return string.Format(CultureInfo.InvariantCulture, config.LeaderboardRankFormat, rank);
         }
 
+        /// <summary>
+        /// The player's name on the Ranks page (Module 50):
+        /// <see cref="UiConfig.YouLabel"/> while <paramref name="isDefault"/>,
+        /// the name not yet chosen; otherwise <paramref name="name"/>.
+        /// </summary>
+        /// <exception cref="ArgumentNullException"><paramref name="config"/> is null.</exception>
+        public static string PlayerName(string name, bool isDefault, UiConfig config)
+        {
+            Require(config);
+            return isDefault ? config.YouLabel : name ?? string.Empty;
+        }
+
         private static void Require(UiConfig config)
         {
             if (config == null)

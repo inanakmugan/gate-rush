@@ -17,7 +17,7 @@ using Object = UnityEngine.Object;
 namespace GateRush.Capture.Editor
 {
     /// <summary>
-    /// The Play Mode half of Gate Rush > Capture All Screens. Created by
+    /// The Play Mode half of Gate Rush > Dev > Capture All Screens. Created by
     /// <see cref="CaptureCommand"/> once Play Mode has started on the Level
     /// scene with the first capture save; advances one step per
     /// <see cref="EditorApplication.update"/>. Each scenario loads the Level
@@ -540,7 +540,7 @@ namespace GateRush.Capture.Editor
         /// <summary>
         /// Shoots each introduction card as <paramref name="cardShots"/> names
         /// them, or only closes them when it is null, each with the card's
-        /// own close button, until none is open.
+        /// Got it button, until none is open.
         /// </summary>
         private IEnumerator Cards(IReadOnlyList<string> cardShots)
         {

@@ -58,6 +58,19 @@ namespace GateRush.Tests
             Assert.AreEqual(expected, line);
         }
 
+        // Module 50: the confirmation's red button says what it does.
+        [TestCase(ConfirmKind.Leave, "Go home")]
+        [TestCase(ConfirmKind.Restart, "Go again")]
+        public void ConfirmAction_Kind_IsItsOwnLabel(ConfirmKind kind, string expected)
+        {
+            SetString("leaveLabel", "Go home");
+            SetString("restartButtonLabel", "Go again");
+
+            var label = LevelPanelTexts.ConfirmAction(kind, config);
+
+            Assert.AreEqual(expected, label);
+        }
+
         [Test]
         public void GoldEarned_Gold_UsesTheFormat()
         {

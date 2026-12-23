@@ -8,7 +8,7 @@ using GateRush.Runtime;
 namespace GateRush.Capture.Editor
 {
     /// <summary>
-    /// Every image of Gate Rush > Capture All Screens, in index order, built
+    /// Every image of Gate Rush > Dev > Capture All Screens, in index order, built
     /// from the game's data and the settings: the paintings from UiConfig's
     /// backgrounds, one card per mechanic from the first level that
     /// introduces it, one per joker from its unlock level, and the boards of
@@ -30,6 +30,12 @@ namespace GateRush.Capture.Editor
         /// <summary>Home with the campaign finished.</summary>
         public const string HomeFinished = "01_04_home_campaign_finished";
 
+        /// <summary>Home with the streak at the last reward's wins: every marker collected.</summary>
+        public const string HomeStreakAllCollected = "01_05_home_streak_all_collected";
+
+        /// <summary>Home with the streak past the last reward: the track full.</summary>
+        public const string HomeStreakPastLast = "01_06_home_streak_past_last";
+
         /// <summary>The Store at its top.</summary>
         public const string StoreTop = "02_01_store_top";
 
@@ -42,7 +48,7 @@ namespace GateRush.Capture.Editor
         /// <summary>The Leaderboard at its top.</summary>
         public const string LeaderboardTop = "03_01_leaderboard_top";
 
-        /// <summary>The Leaderboard at the player's row.</summary>
+        /// <summary>The Ranks list scrolled to its end, the player's fixed row under it.</summary>
         public const string LeaderboardPlayer = "03_02_leaderboard_player_row";
 
         /// <summary>Settings.</summary>
@@ -86,6 +92,15 @@ namespace GateRush.Capture.Editor
 
         /// <summary>End of Content.</summary>
         public const string EndOfContent = "04_14_end_of_content";
+
+        /// <summary>Settings with the sound on and the haptics switched off: both switch looks.</summary>
+        public const string SettingsSwitchOff = "04_15_settings_haptics_off";
+
+        /// <summary>
+        /// Levels mid-campaign: played levels, the current one and, past it,
+        /// levels the capture alone shows locked — the game never locks one.
+        /// </summary>
+        public const string LevelsMidCampaign = "04_16_levels_played_current_locked";
 
         /// <summary>The joker bar with every joker locked.</summary>
         public const string JokersLocked = "06_01_joker_bar_locked";
@@ -264,14 +279,20 @@ namespace GateRush.Capture.Editor
             }
 
             Add(HomeFinished, CaptureScene.FrontEnd, 0, "Home with the campaign finished");
+            Add(HomeStreakAllCollected, CaptureScene.FrontEnd, 0, "Home with every streak marker collected");
+            Add(HomeStreakPastLast, CaptureScene.FrontEnd, 0, "Home with the streak past the last marker");
             Add(StoreTop, CaptureScene.FrontEnd, 0, "The Store at its top");
             Add(StoreEnd, CaptureScene.FrontEnd, 0, "The Store scrolled to its end");
             Add(StoreUnlocked, CaptureScene.FrontEnd, 0, "The Store with every joker unlocked and the lives not full");
             Add(LeaderboardTop, CaptureScene.FrontEnd, 0, "The Leaderboard at its top");
-            Add(LeaderboardPlayer, CaptureScene.FrontEnd, 0, "The Leaderboard at the player's row");
+            Add(LeaderboardPlayer, CaptureScene.FrontEnd, 0, "The Ranks list scrolled to its end, the player's row fixed under it");
             Add(Settings, CaptureScene.FrontEnd, 0, "Settings");
             Add(Privacy, CaptureScene.FrontEnd, 0, "The privacy text over Settings");
             Add(Levels, CaptureScene.FrontEnd, 0, "Levels over Settings");
+            Add(SettingsSwitchOff, CaptureScene.FrontEnd, 0, "Settings with the sound on and the haptics off");
+            Add(
+                LevelsMidCampaign, CaptureScene.FrontEnd, choices.MidCampaignLevel,
+                "Levels mid-campaign: played, current and, shown by the capture alone, locked");
             Add(LivesNotFull, CaptureScene.FrontEnd, 0, "Lives, not full");
             Add(LivesFull, CaptureScene.FrontEnd, 0, "Lives, full");
             Add(LivesNone, CaptureScene.FrontEnd, 0, "Lives, opened by Play with no life left");

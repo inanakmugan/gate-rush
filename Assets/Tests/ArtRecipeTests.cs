@@ -61,7 +61,6 @@ namespace GateRush.Tests
         [TestCase("gateArrowOutlinePixels", 0f, "Gate Arrow Outline Pixels")]
         [TestCase("gateArrowOutlinePixels", 6f, "Gate Arrow Outline Pixels")]
         [TestCase("axisArrowHeadLengthPixels", 96f, "Axis Arrow Head Length Pixels")]
-        [TestCase("vignetteInner", 1f, "Vignette Inner")]
         [TestCase("panelCornerRadiusPixels", 40f, "Panel Corner Radius Pixels")]
         [TestCase("padlockShackleRadius", 0.5f, "Padlock Shackle Radius")]
         [TestCase("keyGemDiameterPixels", 40f, "gem inside hole")]

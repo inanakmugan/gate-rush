@@ -11,7 +11,7 @@ using UnityEngine.TextCore.LowLevel;
 namespace GateRush.Editor
 {
     /// <summary>
-    /// <i>Gate Rush → Generate Art</i>: paints every sprite of Modules 15, 16, 17, 18, 19 and 46 from
+    /// <i>Gate Rush → Art → Generate Art</i>: paints every sprite of Modules 15, 16, 17, 18, 19 and 46 from
     /// the project's <see cref="ArtRecipe"/> and writes it as a PNG under
     /// <see cref="OutputFolder"/>, with its import settings (D46), then sets
     /// each into its <see cref="RuntimeConfig"/> field, with the four
@@ -59,7 +59,7 @@ namespace GateRush.Editor
         /// window, or from the only one in the project. Logs what it wrote, or
         /// why it wrote nothing.
         /// </summary>
-        [MenuItem("Gate Rush/Generate Art")]
+        [MenuItem("Gate Rush/Art/Generate Art")]
         public static void GenerateFromMenu()
         {
             if (!TryFindRecipe(out var recipe, out var error))

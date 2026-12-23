@@ -11,28 +11,23 @@ namespace GateRush.UI
     /// Every text, format string and colour the front end's screens and the
     /// level's interface set from code (Modules 35 to 41, D68, D69, D71 to
     /// D74): the texts that carry a number or change with the state, the
-    /// level panels' titles, lines and labels, the joker names, the theme's
-    /// colours, the colours that change at runtime, and the level HUD's and
-    /// panels' timing, and the front end's paintings by campaign level
-    /// (Module 45). Fixed English titles, layout and colours
+    /// level panels' titles, lines and labels, the joker names, the
+    /// interface's fixed colours, the colours that change at runtime, and the level HUD's and
+    /// panels' timing. The paintings and the theme colours of Module 50 live
+    /// in <see cref="ThemeConfig"/>. Fixed English titles, layout and colours
     /// that never change live on the prefabs.
     /// </summary>
     /// <remarks>
     /// Formats are read with the invariant culture (<see cref="HomeTexts"/>).
     /// <see cref="Problems"/> reports a blank text, a format with a
     /// placeholder beyond the numbers it is given, a fully transparent
-    /// colour, an unusable timing and an unusable list of paintings, each by
-    /// its field's name; the front end
+    /// colour and an unusable timing, each by its field's name; the front end
     /// and the level's interface refuse to open with one
     /// (<see cref="FrontEnd.MissingSetup"/>, <see cref="LevelUi.MissingSetup"/>).
     /// </remarks>
     [CreateAssetMenu(fileName = "UiConfig", menuName = "Gate Rush/UI Config")]
     public sealed partial class UiConfig : ScriptableObject
     {
-        // The campaign's first level, counted from 1: where the first
-        // painting must start. Fixed by the numbering, not tuned.
-        private const int FirstCampaignLevel = 1;
-
         [Header("Texts (formats use the invariant culture)")]
         [Tooltip("Home's play button while the campaign has a level; {0} is its number.")]
         [SerializeField] private string playLevelFormat = "Level {0}";
@@ -71,8 +66,8 @@ namespace GateRush.UI
         [Tooltip("A price in gold on a buy button, beside the coin; {0} is the price.")]
         [SerializeField] private string goldPriceFormat = "{0}";
 
-        [Tooltip("Under a joker's name on the Store; {0} is how many the player holds.")]
-        [SerializeField] private string jokerCountFormat = "You have {0}";
+        [Tooltip("The badge on a joker's Store card; {0} is how many the player holds.")]
+        [SerializeField] private string jokerCountFormat = "{0}";
 
         [Tooltip("The Not Enough Gold prompt's line; {0} is the gold missing.")]
         [SerializeField] private string shortfallFormat = "You need {0} more gold.";
@@ -108,24 +103,12 @@ namespace GateRush.UI
         [SerializeField] private RibbonEntry[] ribbons =
         {
             new RibbonEntry("gold_medium", "Popular"),
-            new RibbonEntry("gold_large", "Best Value"),
+            new RibbonEntry("gold_large", "Best value"),
         };
 
         [Header("Win streak texts (formats use the invariant culture)")]
         [Tooltip("The streak beside the fire on Home's streak bar; {0} is the streak.")]
         [SerializeField] private string streakCountFormat = "{0}";
-
-        [Tooltip("The streak bar's line at a streak of 0; {0} is the first reward's wins and {1} the reward.")]
-        [SerializeField] private string firstRewardFormat = "Win {0} in a row: {1}";
-
-        [Tooltip("The streak bar's line with more than one win to the next reward; {0} is the wins left and {1} the reward.")]
-        [SerializeField] private string moreWinsFormat = "{0} more wins: {1}";
-
-        [Tooltip("The streak bar's line with one win to the next reward; {0} is the reward.")]
-        [SerializeField] private string oneMoreWinFormat = "1 more win: {0}";
-
-        [Tooltip("The streak bar's line past the last reward.")]
-        [SerializeField] private string allRewardsCollectedLabel = "Every reward collected";
 
         [Tooltip("The Win Streak overlay's current streak; {0} is the streak.")]
         [SerializeField] private string currentStreakFormat = "Streak: {0}";
@@ -139,8 +122,8 @@ namespace GateRush.UI
         [Tooltip("A reward with its count, on a ladder row and wherever a count above 1 is named; {0} is the joker's name and {1} the count.")]
         [SerializeField] private string ladderRewardFormat = "{0} x{1}";
 
-        [Tooltip("A marker's count on the streak bar, shown only above 1; {0} is the count.")]
-        [SerializeField] private string markerCountFormat = "x{0}";
+        [Tooltip("The wins under a marker on the streak bar; {0} is the reward's wins.")]
+        [SerializeField] private string markerWinsFormat = "{0}";
 
         [Tooltip("A ladder row's state when the reward was reached in the current streak.")]
         [SerializeField] private string collectedLabel = "Collected";
@@ -193,13 +176,22 @@ namespace GateRush.UI
             "Gate Rush collects no personal data. Your progress (levels, gold, lives, your name and avatar, and your settings) is saved only in this browser, on this device, and is never sent anywhere. There are no ads, no analytics and no accounts. Purchases are simulated: no payment is ever taken. The leaderboard is local, and its other players are labelled demo players. Clearing this site's data resets your progress.";
 
         [Header("End of content texts (Module 49)")]
-        [Tooltip("The End of Content overlay's title, shown once the campaign is finished.")]
-        [SerializeField] private string endOfContentTitle = "You finished every level!";
+        [Tooltip("The End of Content overlay's title, shown once the campaign is finished. Apply Theme Defaults writes it.")]
+        [SerializeField] private string endOfContentTitle = "All levels complete!";
 
         [Tooltip("The label of the End of Content overlay's Restart button, which plays level 1 in free play.")]
         [SerializeField] private string endOfContentRestartLabel = "Restart";
 
+        [Tooltip("The line in the End of Content overlay's panel, under the trophy: what its Restart does.")]
+        [SerializeField] private string endOfContentLine = "Play the campaign again from the start.";
+
         [Header("Leaderboard texts (formats use the invariant culture)")]
+        [Tooltip("The Ranks tab's name and the page's title.")]
+        [SerializeField] private string ranksTitle = "Ranks";
+
+        [Tooltip("The player's name on the Ranks page while it is still the default name.")]
+        [SerializeField] private string youLabel = "You";
+
         [Tooltip("The line under the Leaderboard's title, never hidden while the table is simulated (D73).")]
         [SerializeField] private string leaderboardSimulatedNote = "Demo players: online leaderboard not connected.";
 
@@ -250,6 +242,9 @@ namespace GateRush.UI
         [Tooltip("The label of the result panel's Next button.")]
         [SerializeField] private string nextButtonLabel = "Next";
 
+        [Tooltip("The label of the result panel's wide Home, shown alone after the campaign's last level. Apply Theme Defaults writes it.")]
+        [SerializeField] private string resultHomeLabel = "Home";
+
         [Tooltip("The label of the result panel's Restart buttons, after a free-play win and after a loss.")]
         [SerializeField] private string restartButtonLabel = "Restart";
 
@@ -261,6 +256,9 @@ namespace GateRush.UI
 
         [Tooltip("Beside the heart under the hourglass on the result panel after a campaign loss: the life it cost (D57).")]
         [SerializeField] private string lifeLostLabel = "-1";
+
+        [Tooltip("Under the heart and its '-1' on the result panel after a campaign loss: what was lost.")]
+        [SerializeField] private string lifeLostLine = "You lost a life";
 
         [Tooltip("The confirmation's title before Menu leaves a campaign level being played.")]
         [SerializeField] private string leaveLevelTitle = "Leave level?";
@@ -274,8 +272,8 @@ namespace GateRush.UI
         [Tooltip("The confirmation's line with a win streak at risk; {0} is the streak.")]
         [SerializeField] private string loseLifeAndStreakFormat = "You will lose a life and your win streak of {0}.";
 
-        [Tooltip("The label of the confirmation's red button: loses a life, then leaves or restarts.")]
-        [SerializeField] private string loseLifeLabel = "Lose a life";
+        [Tooltip("The label of the leave confirmation's red button: loses a life, then leaves. The restart confirmation's says Restart Button Label.")]
+        [SerializeField] private string leaveLabel = "Leave";
 
         [Tooltip("The label of the confirmation's green button: closes it and resumes the countdown, as Back does.")]
         [SerializeField] private string keepPlayingLabel = "Keep playing";
@@ -311,11 +309,11 @@ namespace GateRush.UI
         [Tooltip("A locked joker button's badge in the campaign, in place of the count or price; {0} is the level it unlocks at.")]
         [SerializeField] private string jokerLockedBadgeFormat = "Lv {0}";
 
-        [Tooltip("A locked joker's Store card, in place of the count and the price; {0} is the level it unlocks at.")]
-        [SerializeField] private string unlocksAtFormat = "Unlocks at Level {0}";
+        [Tooltip("A locked joker's Store card's pill, in place of the count and the price; {0} is the level it unlocks at.")]
+        [SerializeField] private string unlocksAtFormat = "Level {0}";
 
-        [Tooltip("A Streak Reward line for a joker still locked; {0} is the count, {1} the joker's name and {2} the level it unlocks at.")]
-        [SerializeField] private string lockedPrizeFormat = "+{0} {1}, opens at Level {2}";
+        [Tooltip("The line under a Streak Reward prize's name for a joker still locked, smaller and lighter (Module 50); {0} is the level it unlocks at.")]
+        [SerializeField] private string prizeUnlockFormat = "Opens at Level {0}";
 
         [Tooltip("The opacity a locked joker's icon is drawn at, on its button and on its Store card: above 0, at most 1.")]
         [SerializeField] private float lockedIconAlpha = 0.7f;
@@ -346,26 +344,15 @@ namespace GateRush.UI
         [Tooltip("The white icons on buttons and on the selected tab.")]
         [SerializeField] private Color iconColor = Color.white;
 
-        [Tooltip("A tab's icon while another tab is selected.")]
-        [SerializeField] private Color idleTabIconColor = new Color(1f, 1f, 1f, 0.55f);
-
-        [Tooltip("The highlight behind the next reward's marker on the streak bar.")]
-        [SerializeField] private Color streakColor = new Color(1f, 0.55f, 0.12f);
+        [Tooltip("A tab's icon and name while another tab is selected: white at 80 percent (Module 50). Apply Theme Defaults writes this default into the asset.")]
+        [SerializeField] private Color idleTabIconColor = new Color(1f, 1f, 1f, 0.8f);
 
         [Tooltip("The ring around the selected Rocket or Broom in a level (D67).")]
         [SerializeField] private Color jokerSelectedColor = new Color(1f, 0.76f, 0.2f);
 
-        [Tooltip("The dim behind every overlay's panel. The project blends in linear light, so 0.85 dims as 0.6 would in gamma.")]
-        [SerializeField] private Color scrimColor = new Color(0f, 0f, 0f, 0.85f);
-
-        [Header("Front end backgrounds (Module 45)")]
-        [Tooltip("The paintings behind the front end, each with the campaign level it starts at: the first at 1, the starts rising. The last one reached shows, and the last of all once the campaign is over.")]
-        [SerializeField] private BackgroundEntry[] backgrounds =
-        {
-            new BackgroundEntry(1),
-            new BackgroundEntry(11),
-            new BackgroundEntry(21),
-        };
+        [Tooltip("The alpha of the dim behind every popup, whose colour is the theme's ink. The project blends in linear light, so 0.80 dims about as the design's 62 percent does in screen colours.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float scrimAlpha = 0.8f;
 
         [Header("Colours that change")]
         [Tooltip("A button's label while it can be pressed.")]
@@ -377,8 +364,8 @@ namespace GateRush.UI
         [Tooltip("A joker button's icon while it cannot be pressed: the full-colour icon tinted towards grey.")]
         [SerializeField] private Color disabledJokerIconColor = new Color(0.43f, 0.44f, 0.56f);
 
-        [Tooltip("The player's own row on the Leaderboard.")]
-        [SerializeField] private Color leaderboardHighlightColor = new Color(1f, 0.914f, 0.659f);
+        [Tooltip("The player's own row on the Ranks page, fixed under the list.")]
+        [SerializeField] private Color leaderboardHighlightColor = new Color(1f, 0.788f, 0.290f);
 
         [Tooltip("Every other row on the Leaderboard.")]
         [SerializeField] private Color leaderboardRowColor = Color.white;
@@ -470,18 +457,6 @@ namespace GateRush.UI
         /// <summary>The streak beside the fire; {0} is the streak.</summary>
         public string StreakCountFormat => streakCountFormat;
 
-        /// <summary>The bar's line at a streak of 0; {0} the first reward's wins, {1} the reward.</summary>
-        public string FirstRewardFormat => firstRewardFormat;
-
-        /// <summary>The bar's line with more than one win left; {0} the wins left, {1} the reward.</summary>
-        public string MoreWinsFormat => moreWinsFormat;
-
-        /// <summary>The bar's line with one win left; {0} the reward.</summary>
-        public string OneMoreWinFormat => oneMoreWinFormat;
-
-        /// <summary>The bar's line past the last reward.</summary>
-        public string AllRewardsCollectedLabel => allRewardsCollectedLabel;
-
         /// <summary>The Win Streak overlay's current streak; {0} is the streak.</summary>
         public string CurrentStreakFormat => currentStreakFormat;
 
@@ -494,8 +469,8 @@ namespace GateRush.UI
         /// <summary>A reward with its count; {0} the joker's name, {1} the count.</summary>
         public string LadderRewardFormat => ladderRewardFormat;
 
-        /// <summary>A marker's count above 1; {0} is the count.</summary>
-        public string MarkerCountFormat => markerCountFormat;
+        /// <summary>The wins under a marker on the streak bar; {0} is the wins.</summary>
+        public string MarkerWinsFormat => markerWinsFormat;
 
         /// <summary>A ladder row's state for a reward reached in the current streak.</summary>
         public string CollectedLabel => collectedLabel;
@@ -554,6 +529,15 @@ namespace GateRush.UI
         /// <summary>The label of the End of Content overlay's Restart button (Module 49).</summary>
         public string EndOfContentRestartLabel => endOfContentRestartLabel;
 
+        /// <summary>The line in the End of Content overlay's panel.</summary>
+        public string EndOfContentLine => endOfContentLine;
+
+        /// <summary>The Ranks tab's name and the page's title.</summary>
+        public string RanksTitle => ranksTitle;
+
+        /// <summary>The player's name on the Ranks page while it is still the default name.</summary>
+        public string YouLabel => youLabel;
+
         /// <summary>The Leaderboard's line saying the table is simulated.</summary>
         public string LeaderboardSimulatedNote => leaderboardSimulatedNote;
 
@@ -602,6 +586,9 @@ namespace GateRush.UI
         /// <summary>The result panel's Next label.</summary>
         public string NextButtonLabel => nextButtonLabel;
 
+        /// <summary>The result panel's wide Home label.</summary>
+        public string ResultHomeLabel => resultHomeLabel;
+
         /// <summary>The result panel's Restart label.</summary>
         public string RestartButtonLabel => restartButtonLabel;
 
@@ -613,6 +600,9 @@ namespace GateRush.UI
 
         /// <summary>Beside the heart on the result panel after a campaign loss.</summary>
         public string LifeLostLabel => lifeLostLabel;
+
+        /// <summary>Under the heart on the result panel after a campaign loss: "You lost a life".</summary>
+        public string LifeLostLine => lifeLostLine;
 
         /// <summary>The confirmation's title before leaving.</summary>
         public string LeaveLevelTitle => leaveLevelTitle;
@@ -626,8 +616,8 @@ namespace GateRush.UI
         /// <summary>The confirmation's line with a streak at risk; {0} is the streak.</summary>
         public string LoseLifeAndStreakFormat => loseLifeAndStreakFormat;
 
-        /// <summary>The confirmation's "Lose a life" label.</summary>
-        public string LoseLifeLabel => loseLifeLabel;
+        /// <summary>The leave confirmation's red button's label.</summary>
+        public string LeaveLabel => leaveLabel;
 
         /// <summary>The confirmation's "Keep playing" label.</summary>
         public string KeepPlayingLabel => keepPlayingLabel;
@@ -665,8 +655,8 @@ namespace GateRush.UI
         /// <summary>A locked joker's Store card line; {0} is the unlock level.</summary>
         public string UnlocksAtFormat => unlocksAtFormat;
 
-        /// <summary>A Streak Reward line for a locked joker; {0} the count, {1} the name, {2} the unlock level.</summary>
-        public string LockedPrizeFormat => lockedPrizeFormat;
+        /// <summary>The line under a locked joker's Streak Reward prize; {0} the unlock level.</summary>
+        public string PrizeUnlockFormat => prizeUnlockFormat;
 
         /// <summary>The opacity a locked joker's icon is drawn at, above 0 and at most 1.</summary>
         public float LockedIconAlpha => lockedIconAlpha;
@@ -710,14 +700,11 @@ namespace GateRush.UI
         /// <summary>The white icons on buttons and on the selected tab.</summary>
         public Color IconColor => iconColor;
 
-        /// <summary>A tab's icon while another tab is selected.</summary>
+        /// <summary>A tab's icon and name while another tab is selected.</summary>
         public Color IdleTabIconColor => idleTabIconColor;
 
-        /// <summary>The highlight behind the next reward's marker on the streak bar.</summary>
-        public Color StreakColor => streakColor;
-
-        /// <summary>The dim behind every overlay's panel.</summary>
-        public Color ScrimColor => scrimColor;
+        /// <summary>The alpha of the dim behind every popup, over the theme's ink.</summary>
+        public float ScrimAlpha => scrimAlpha;
 
         /// <summary>A button's label while it can be pressed.</summary>
         public Color ButtonLabelColor => buttonLabelColor;
@@ -734,37 +721,11 @@ namespace GateRush.UI
         /// <summary>Every other row on the Leaderboard.</summary>
         public Color LeaderboardRowColor => leaderboardRowColor;
 
-        /// <summary>
-        /// The painting behind the front end at <paramref name="campaignLevelNumber"/>
-        /// (Module 45): the last one whose start level the player has reached,
-        /// the first below every start, and the last of all when the number is
-        /// null — the campaign is over, or there is no level order. Null only
-        /// when the list is empty, which <see cref="Problems"/> reports.
-        /// </summary>
-        public Sprite BackgroundFor(int? campaignLevelNumber)
-        {
-            var entries = backgrounds ?? Array.Empty<BackgroundEntry>();
-            Sprite chosen = null;
-            var hasChosen = false;
-            for (var i = 0; i < entries.Length; i++)
-            {
-                if (entries[i] == null)
-                {
-                    continue;
-                }
-
-                if (!hasChosen || !campaignLevelNumber.HasValue || entries[i].StartLevel <= campaignLevelNumber.Value)
-                {
-                    chosen = entries[i].Painting;
-                    hasChosen = true;
-                }
-            }
-
-            return chosen;
-        }
-
         /// <summary>The colour <paramref name="role"/> stands for.</summary>
-        /// <exception cref="ArgumentOutOfRangeException"><paramref name="role"/> is not a declared role.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="role"/> is not a UI Config role: undeclared, or a
+        /// theme role (<see cref="UiTint.IsThemeRole"/>), which a theme gives.
+        /// </exception>
         public Color ColorOf(UiColorRole role)
         {
             switch (role)
@@ -775,12 +736,8 @@ namespace GateRush.UI
                     return iconColor;
                 case UiColorRole.IdleTabIcon:
                     return idleTabIconColor;
-                case UiColorRole.Streak:
-                    return streakColor;
                 case UiColorRole.JokerSelected:
                     return jokerSelectedColor;
-                case UiColorRole.Scrim:
-                    return scrimColor;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(role), role, "Not a colour role.");
             }
@@ -859,15 +816,11 @@ namespace GateRush.UI
             AddRibbonProblems(problems);
 
             AddIfUnusableFormat(problems, streakCountFormat, 1, "Streak Count Format", "{0} for the streak");
-            AddIfUnusableFormat(problems, firstRewardFormat, 2, "First Reward Format", "{0} for the wins and {1} for the reward");
-            AddIfUnusableFormat(problems, moreWinsFormat, 2, "More Wins Format", "{0} for the wins left and {1} for the reward");
-            AddIfUnusableFormat(problems, oneMoreWinFormat, 1, "One More Win Format", "{0} for the reward");
-            AddIfBlank(problems, allRewardsCollectedLabel, "All Rewards Collected Label");
             AddIfUnusableFormat(problems, currentStreakFormat, 1, "Current Streak Format", "{0} for the streak");
             AddIfUnusableFormat(problems, bestStreakFormat, 1, "Best Streak Format", "{0} for the best");
             AddIfUnusableFormat(problems, ladderWinsFormat, 1, "Ladder Wins Format", "{0} for the wins");
             AddIfUnusableFormat(problems, ladderRewardFormat, 2, "Ladder Reward Format", "{0} for the joker's name and {1} for the count");
-            AddIfUnusableFormat(problems, markerCountFormat, 1, "Marker Count Format", "{0} for the count");
+            AddIfUnusableFormat(problems, markerWinsFormat, 1, "Marker Wins Format", "{0} for the wins");
             AddIfBlank(problems, collectedLabel, "Collected Label");
             AddIfBlank(problems, nextLabel, "Next Label");
             AddIfBlank(problems, streakRuleText, "Streak Rule Text");
@@ -886,6 +839,9 @@ namespace GateRush.UI
             AddIfBlank(problems, privacyText, "Privacy Text");
             AddIfBlank(problems, endOfContentTitle, "End Of Content Title");
             AddIfBlank(problems, endOfContentRestartLabel, "End Of Content Restart Label");
+            AddIfBlank(problems, endOfContentLine, "End Of Content Line");
+            AddIfBlank(problems, ranksTitle, "Ranks Title");
+            AddIfBlank(problems, youLabel, "You Label");
             AddIfBlank(problems, leaderboardSimulatedNote, "Leaderboard Simulated Note");
             AddIfBlank(problems, leaderboardLoadingText, "Leaderboard Loading Text");
             AddIfBlank(problems, leaderboardFailedText, "Leaderboard Failed Text");
@@ -903,22 +859,22 @@ namespace GateRush.UI
             AddIfBlank(problems, levelCompleteTitle, "Level Complete Title");
             AddIfBlank(problems, timesUpTitle, "Times Up Title");
             AddIfBlank(problems, nextButtonLabel, "Next Button Label");
+            AddIfBlank(problems, resultHomeLabel, "Result Home Label");
             AddIfBlank(problems, restartButtonLabel, "Restart Button Label");
             AddIfUnusableFormat(problems, goldEarnedFormat, 1, "Gold Earned Format", "{0} for the gold");
             AddIfBlank(problems, closingMessage, "Closing Message");
             AddIfBlank(problems, lifeLostLabel, "Life Lost Label");
+            AddIfBlank(problems, lifeLostLine, "Life Lost Line");
             AddIfBlank(problems, leaveLevelTitle, "Leave Level Title");
             AddIfBlank(problems, restartLevelTitle, "Restart Level Title");
             AddIfBlank(problems, loseLifeLine, "Lose Life Line");
             AddIfUnusableFormat(problems, loseLifeAndStreakFormat, 1, "Lose Life And Streak Format", "{0} for the streak");
-            AddIfBlank(problems, loseLifeLabel, "Lose Life Label");
+            AddIfBlank(problems, leaveLabel, "Leave Label");
             AddIfBlank(problems, keepPlayingLabel, "Keep Playing Label");
             AddOverlayPopProblems(problems);
             AddIfUnusableFormat(problems, jokerLockedBadgeFormat, 1, "Joker Locked Badge Format", "{0} for the unlock level");
             AddIfUnusableFormat(problems, unlocksAtFormat, 1, "Unlocks At Format", "{0} for the unlock level");
-            AddIfUnusableFormat(
-                problems, lockedPrizeFormat, 3, "Locked Prize Format",
-                "{0} for the count, {1} for the joker's name and {2} for the unlock level");
+            AddIfUnusableFormat(problems, prizeUnlockFormat, 1, "Prize Unlock Format", "{0} for the unlock level");
             AddJokerUnlockLookProblems(problems);
             AddIfBlank(problems, clockName, "Clock Name");
             AddIfBlank(problems, rocketName, "Rocket Name");
@@ -927,58 +883,25 @@ namespace GateRush.UI
             AddIfTransparent(problems, backgroundColor, "Background Color");
             AddIfTransparent(problems, iconColor, "Icon Color");
             AddIfTransparent(problems, idleTabIconColor, "Idle Tab Icon Color");
-            AddIfTransparent(problems, streakColor, "Streak Color");
             AddIfTransparent(problems, buttonLabelColor, "Button Label Color");
             AddIfTransparent(problems, disabledButtonLabelColor, "Disabled Button Label Color");
             AddIfTransparent(problems, disabledJokerIconColor, "Disabled Joker Icon Color");
             AddIfTransparent(problems, leaderboardHighlightColor, "Leaderboard Highlight Color");
             AddIfTransparent(problems, leaderboardRowColor, "Leaderboard Row Color");
             AddIfTransparent(problems, jokerSelectedColor, "Joker Selected Color");
-            AddIfTransparent(problems, scrimColor, "Scrim Color");
+            if (!(scrimAlpha > 0f && scrimAlpha <= 1f))
+            {
+                problems.Add($"Scrim Alpha is {scrimAlpha}; it must be above 0 and at most 1, or the popups have no dim behind them.");
+            }
             AddIfTransparent(problems, timerColor, "Timer Color");
             AddIfTransparent(problems, timerWarningColor, "Timer Warning Color");
             AddIfTransparent(problems, timeBonusColor, "Time Bonus Color");
             AddIfTransparent(problems, jokerBadgeTextColor, "Joker Badge Text Color");
             AddIfTransparent(problems, shortPriceColor, "Short Price Color");
-            AddBackgroundProblems(problems);
             AddGoldFlightProblems(problems);
             AddMotionProblems(problems);
 
             return problems;
-        }
-
-        /// <summary>
-        /// The front end's paintings (Module 45): at least one, each with a
-        /// painting, the first starting at level 1 so every level has one,
-        /// and each later start above the one before.
-        /// </summary>
-        private void AddBackgroundProblems(List<string> problems)
-        {
-            var entries = backgrounds ?? Array.Empty<BackgroundEntry>();
-            if (entries.Length == 0)
-            {
-                problems.Add($"{name}: Backgrounds is empty; the front end needs at least one painting.");
-                return;
-            }
-
-            for (var i = 0; i < entries.Length; i++)
-            {
-                var entry = entries[i];
-                if (entry == null || entry.Painting == null)
-                {
-                    problems.Add($"{name}: Backgrounds element {i}: Painting is not assigned.");
-                }
-
-                var start = entry?.StartLevel ?? 0;
-                if (i == 0 && start != FirstCampaignLevel)
-                {
-                    problems.Add($"{name}: Backgrounds element 0: Start Level must be {FirstCampaignLevel}, so every level has a painting.");
-                }
-                else if (i > 0 && start <= (entries[i - 1]?.StartLevel ?? 0))
-                {
-                    problems.Add($"{name}: Backgrounds element {i}: Start Level must be above element {i - 1}'s.");
-                }
-            }
         }
 
         /// <summary>
@@ -1127,23 +1050,6 @@ namespace GateRush.UI
             public string ProductId => productId;
 
             public string Text => text;
-        }
-
-        /// <summary>One painting behind the front end and the campaign level it starts at, as the Inspector edits it.</summary>
-        [Serializable]
-        private sealed class BackgroundEntry
-        {
-            [SerializeField] private int startLevel;
-            [SerializeField] private Sprite painting;
-
-            public BackgroundEntry(int startLevel)
-            {
-                this.startLevel = startLevel;
-            }
-
-            public int StartLevel => startLevel;
-
-            public Sprite Painting => painting;
         }
     }
 }

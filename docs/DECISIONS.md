@@ -2619,6 +2619,19 @@ where the player must look.
 - D77's painted button, panel, pill, bar and ribbon sprites are replaced.
 - Lives are no longer shown inside a level; the menu shows them.
 - The surfaces need no image generator, so a colour changes in the config.
+- A stretched nine-slice squeezes its gradient into one band, so cards and
+  buttons are baked once for each height they are used at. That costs about
+  one more atlas page and needs no new material or shader.
+- The project blends in linear light, so an alpha read off a design in screen
+  colours looks weaker in the game. The scrim, the muted text and the tinted
+  rows store the alpha that gives the intended result as drawn.
+- The interface's font is Baloo 2 ExtraBold. Its font asset carries one scale
+  (1.04) and the line box the layout was built on: every size, line pitch and
+  popup height keeps its meaning instead of being tuned again. Nunito, the
+  fallback, is scaled to match.
+- The top bar, the tab bar and the Home page are now written by the builder;
+  only the shared buttons stay hand-made (D78). The editor commands named in
+  earlier entries sit in the menu's UI, Art and Dev groups.
 
 **Rejected.** A darkened town behind the board: too busy behind the pieces.
 One fixed colour for every level: the paintings already change, and the level

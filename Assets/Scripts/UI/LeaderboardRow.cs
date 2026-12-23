@@ -7,12 +7,13 @@ using UnityEngine.UI;
 namespace GateRush.UI
 {
     /// <summary>
-    /// One row of the Leaderboard (Module 39): the rank with a gold, silver or
-    /// bronze medal on the first three — each its own sprite since Module 45 —
-    /// the avatar, the name, and the score
-    /// beside the coin. The player's row is drawn in the highlight colour.
-    /// Created by <see cref="LeaderboardScreen"/> from a prefab, one per entry;
-    /// it raises nothing.
+    /// One row of the Ranks page (Modules 39 and 50): the rank with a gold,
+    /// silver or bronze medal on the first three — each its own sprite since
+    /// Module 45 — the avatar, the name, and the score beside the coin. The
+    /// player's row wears the highlight's gold gradient, drawn in its own
+    /// colours; every other row the light panel in the row colour. Created by
+    /// <see cref="LeaderboardScreen"/> from a prefab, one per entry of the
+    /// list, and nested once as the player's fixed row; it raises nothing.
     /// </summary>
     public sealed class LeaderboardRow : MonoBehaviour
     {
@@ -21,8 +22,14 @@ namespace GateRush.UI
         private const int SilverRank = 2;
         private const int BronzeRank = 3;
 
-        [Tooltip("The row's panel: the highlight colour on the player's row, the row colour on every other.")]
+        [Tooltip("The row's panel: the highlight sprite in its own colours on the player's row, the row sprite in the row colour on every other.")]
         [SerializeField] private Image background;
+
+        [Tooltip("The panel of every row but the player's, tinted the row colour; written by the UI builder.")]
+        [SerializeField] private Sprite rowSprite;
+
+        [Tooltip("The player's row's panel, the highlight's gradient drawn in its own colours (Module 50); written by the UI builder.")]
+        [SerializeField] private Sprite highlightSprite;
 
         [SerializeField] private TMP_Text rankLabel;
 
@@ -44,10 +51,16 @@ namespace GateRush.UI
         [Tooltip("The lifetime gold, as '1,250'.")]
         [SerializeField] private TMP_Text scoreLabel;
 
-        /// <summary>Shows <paramref name="entry"/> with <paramref name="avatarSprite"/>, in the colours of <paramref name="config"/>.</summary>
-        public void Show(LeaderboardEntry entry, Sprite avatarSprite, UiConfig config)
+        /// <summary>
+        /// Shows <paramref name="entry"/> under <paramref name="shownName"/>,
+        /// with <paramref name="avatarSprite"/>, in the colours of
+        /// <paramref name="config"/>. The name is the caller's, so the player
+        /// can be shown as "You" (<see cref="LeaderboardTexts.PlayerName"/>).
+        /// </summary>
+        public void Show(LeaderboardEntry entry, string shownName, Sprite avatarSprite, UiConfig config)
         {
-            background.color = entry.IsPlayer ? config.LeaderboardHighlightColor : config.LeaderboardRowColor;
+            background.sprite = entry.IsPlayer ? highlightSprite : rowSprite;
+            background.color = entry.IsPlayer ? Color.white : config.LeaderboardRowColor;
             rankLabel.text = LeaderboardTexts.Rank(entry.Rank, config);
             var medalSprite = MedalOf(entry.Rank);
             medal.gameObject.SetActive(medalSprite != null);
@@ -57,7 +70,7 @@ namespace GateRush.UI
             }
 
             avatar.sprite = avatarSprite;
-            nameLabel.text = entry.Name;
+            nameLabel.text = shownName ?? string.Empty;
             scoreLabel.text = LeaderboardTexts.Score(entry.Score, config);
         }
 
@@ -65,6 +78,8 @@ namespace GateRush.UI
         public void AddMissing(List<string> missing)
         {
             UiParts.AddIfMissing(missing, background, nameof(LeaderboardRow), nameof(background));
+            UiParts.AddIfMissing(missing, rowSprite, nameof(LeaderboardRow), nameof(rowSprite));
+            UiParts.AddIfMissing(missing, highlightSprite, nameof(LeaderboardRow), nameof(highlightSprite));
             UiParts.AddIfMissing(missing, rankLabel, nameof(LeaderboardRow), nameof(rankLabel));
             UiParts.AddIfMissing(missing, medal, nameof(LeaderboardRow), nameof(medal));
             UiParts.AddIfMissing(missing, goldMedal, nameof(LeaderboardRow), nameof(goldMedal));

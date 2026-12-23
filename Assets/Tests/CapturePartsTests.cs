@@ -94,10 +94,10 @@ namespace GateRush.Tests
         }
 
         // The card's component sits on the level's canvas, beside the HUD:
-        // a button of the HUD placed before the card must never be the one
-        // pressed to close a card.
+        // a button of the HUD placed before the card, or the card's backdrop
+        // before its Got it, must never be the one pressed to close a card.
         [Test]
-        public void TryFindCardButton_CanvasWithAnotherButtonFirst_FindsTheCardsOwnButton()
+        public void TryFindCardButton_CanvasWithOtherButtonsFirst_FindsTheCardsGotItButton()
         {
             var canvas = new GameObject("Canvas");
             try
@@ -109,7 +109,10 @@ namespace GateRush.Tests
                 cardRoot.transform.SetParent(canvas.transform, false);
                 var backdrop = new GameObject("Backdrop");
                 backdrop.transform.SetParent(cardRoot.transform, false);
-                var cardButton = backdrop.AddComponent<Button>();
+                backdrop.AddComponent<Button>();
+                var gotIt = new GameObject(IntroductionCard.ButtonName);
+                gotIt.transform.SetParent(cardRoot.transform, false);
+                var cardButton = gotIt.AddComponent<Button>();
 
                 var isFound = CaptureParts.TryFindCardButton(canvas.transform, out var button, out var error);
 

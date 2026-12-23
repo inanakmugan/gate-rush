@@ -17,17 +17,16 @@ namespace GateRush.Tests
     /// </summary>
     /// <remarks>
     /// <para>These read the project's real prefabs, so they fail until the
-    /// owner runs <i>Gate Rush → Apply Hand-Made Prefab Settings</i> and then
-    /// <i>Gate Rush → Build UI Prefabs</i>. The buttons created at runtime from
+    /// owner runs <i>Gate Rush → UI → Apply Hand-Made Prefab Settings</i> and then
+    /// <i>Gate Rush → UI → Build UI Prefabs</i>. The buttons created at runtime from
     /// these prefabs (the level grid, the store cards, the avatar grid)
     /// inherit their press, so they are covered here.</para>
     /// <para><b>Excluded:</b> the introduction card's two buttons, its
-    /// full-screen backdrop and its close button, which
+    /// full-screen backdrop and its Got it button, which
     /// <c>IntroductionCard</c> builds in code in <c>GateRush.Runtime</c> (D46)
     /// and which no prefab holds; <c>Runtime</c> cannot reach
-    /// <see cref="PressFeedback"/> or the UI Config, and the owner left the
-    /// card's close without a press in this pass. No other button is built
-    /// at runtime.</para>
+    /// <see cref="PressFeedback"/> or the UI Config, so the card's button
+    /// has no press. No other button is built at runtime.</para>
     /// </remarks>
     public class PressFeedbackCoverageTests
     {

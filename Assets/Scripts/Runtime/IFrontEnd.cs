@@ -112,8 +112,14 @@ namespace GateRush.Runtime
         /// <exception cref="ArgumentNullException"><paramref name="isHeld"/> is null.</exception>
         void HoldInput(Func<bool> isHeld);
 
-        /// <summary>Opens the front end on the Home tab with no overlay, showing <paramref name="state"/>.</summary>
-        void Show(FrontEndState state);
+        /// <summary>
+        /// Opens the front end on the Home tab with no overlay, showing
+        /// <paramref name="state"/> in <paramref name="theme"/> (Module 50):
+        /// its painting, and the colours and surfaces of everything under it,
+        /// popups included.
+        /// </summary>
+        /// <exception cref="ArgumentNullException"><paramref name="theme"/> is null.</exception>
+        void Show(FrontEndState state, Theme theme);
 
         /// <summary>Shows <paramref name="state"/> in place, on whatever tab and overlays are showing.</summary>
         void Refresh(FrontEndState state);

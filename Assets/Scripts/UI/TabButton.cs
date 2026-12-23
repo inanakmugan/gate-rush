@@ -7,9 +7,10 @@ using UnityEngine.UI;
 namespace GateRush.UI
 {
     /// <summary>
-    /// One tab of the tab bar (Module 35): drawn raised with its name while
-    /// selected, and as its icon alone otherwise — the reference game's tab
-    /// bar. Which tab it is, is the <see cref="TabBar"/> field it sits in.
+    /// One tab of the tab bar (Modules 35 and 50): its icon over its name
+    /// either way, raised on a tile while selected and flat on the band
+    /// otherwise. Which tab it is, is the <see cref="TabBar"/> field it sits
+    /// in.
     /// </summary>
     public sealed class TabButton : MonoBehaviour
     {
@@ -18,10 +19,10 @@ namespace GateRush.UI
 
         [SerializeField] private Button button;
 
-        [Tooltip("Shown while this tab is selected: the raised plate with the icon and the tab's name.")]
+        [Tooltip("Shown while this tab is selected: the raised tile with the icon and the tab's name.")]
         [SerializeField] private GameObject selectedLook;
 
-        [Tooltip("Shown while another tab is selected: the icon alone.")]
+        [Tooltip("Shown while another tab is selected: the icon and the tab's name on the band.")]
         [SerializeField] private GameObject idleLook;
 
         /// <summary>Raised when the tab is pressed, selected or not.</summary>

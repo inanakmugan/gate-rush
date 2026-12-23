@@ -161,6 +161,14 @@ namespace GateRush.Capture.Editor
         public CaptureSeed StreakReward =>
             rules.StreakRewards.Count > 0 ? NewPlayer.WithStreak(rules.StreakRewards[0].Wins) : NewPlayer;
 
+        /// <summary>A new player with the streak of the last streak reward, every marker collected; a new player's when there is none.</summary>
+        public CaptureSeed StreakAllCollected =>
+            rules.StreakRewards.Count > 0 ? NewPlayer.WithStreak(LastRewardWins()) : NewPlayer;
+
+        /// <summary>A new player with one win more than the last streak reward needs; a new player's when there is none.</summary>
+        public CaptureSeed StreakPastLast =>
+            rules.StreakRewards.Count > 0 ? NewPlayer.WithStreak(LastRewardWins() + 1) : NewPlayer;
+
         /// <summary>At campaign level <paramref name="level"/>: its Play starts it.</summary>
         public CaptureSeed CampaignAt(int level) => CaptureSeed.At($"campaign level {level}", Math.Max(0, level - 1));
 
@@ -170,7 +178,7 @@ namespace GateRush.Capture.Editor
             var all = new List<CaptureSeed>
             {
                 NewPlayer, MidCampaign, PanelsNoStreak, PanelsStreak, Finished, LivesNotFull, NoLives, JokersHeld,
-                JokersPriced, NoGold, StreakReward
+                JokersPriced, NoGold, StreakReward, StreakAllCollected, StreakPastLast
             };
             for (var level = 1; level <= data.LevelCount; level++)
             {
@@ -186,6 +194,18 @@ namespace GateRush.Capture.Editor
 
         /// <summary>The save text of <paramref name="seed"/> at <paramref name="nowUtc"/>, as the game writes it.</summary>
         public string Encode(CaptureSeed seed, DateTime nowUtc) => codec.Encode(ToSaveData(seed, nowUtc));
+
+        // The wins of the reward that needs the most: the last marker's.
+        private int LastRewardWins()
+        {
+            var most = 0;
+            foreach (var reward in rules.StreakRewards)
+            {
+                most = Math.Max(most, reward.Wins);
+            }
+
+            return most;
+        }
 
         private int DearestJokerPrice()
         {

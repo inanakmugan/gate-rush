@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Button Close
       objectReference: {fileID: 0}
+    - target: {fileID: 1317652803667302026, guid: 79674c3169a6bf7489e1a9f94e17711e, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1783789491922736783, guid: 79674c3169a6bf7489e1a9f94e17711e, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -38,11 +42,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1783789491922736783, guid: 79674c3169a6bf7489e1a9f94e17711e, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 120
+      value: 92
       objectReference: {fileID: 0}
     - target: {fileID: 1783789491922736783, guid: 79674c3169a6bf7489e1a9f94e17711e, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 120
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 1783789491922736783, guid: 79674c3169a6bf7489e1a9f94e17711e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -96,10 +100,26 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 71fdee8eebf39b24a9361689ab6288e4, type: 3}
+    - target: {fileID: 8413868695959129906, guid: 79674c3169a6bf7489e1a9f94e17711e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.84816575
+      objectReference: {fileID: 0}
+    - target: {fileID: 8413868695959129906, guid: 79674c3169a6bf7489e1a9f94e17711e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0.90034723
+      objectReference: {fileID: 0}
+    - target: {fileID: 8413868695959129906, guid: 79674c3169a6bf7489e1a9f94e17711e, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.15183423
+      objectReference: {fileID: 0}
+    - target: {fileID: 8413868695959129906, guid: 79674c3169a6bf7489e1a9f94e17711e, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0.18854167
+      objectReference: {fileID: 0}
     - target: {fileID: 8596457130987173182, guid: 79674c3169a6bf7489e1a9f94e17711e, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 189b3d6c5121f0f40801401388d40a42, type: 3}
+      objectReference: {fileID: 21300000, guid: 4408e9c2623192441a9ae3b759431cb1, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

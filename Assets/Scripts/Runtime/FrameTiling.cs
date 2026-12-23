@@ -6,20 +6,18 @@ using UnityEngine;
 namespace GateRush.Runtime
 {
     /// <summary>
-    /// The board frame as quarter tiles (Module 15): a ring of cells just
-    /// outside the grid plus every static wall cell, tiled with the same rule
-    /// as a block, so walls join the frame where they touch it and a notch in
-    /// the board's outline turns into a concave corner.
+    /// The board's walls as quarter tiles (Module 15; Module 50 dropped the
+    /// ring): every static wall cell, tiled with the same rule as a block, so
+    /// touching walls join. The ring of cells just outside the grid is still
+    /// where edge features sit: each gate is drawn on its own ring cells
+    /// (<see cref="GateCells"/>), and the glows, the exit clip and the cube
+    /// stream measure the ring's segments (<see cref="EdgeSpanRect"/>).
     /// </summary>
     /// <remarks>
-    /// <para><b>The ring.</b> Frame cells lie on columns <c>−1</c> and
-    /// <c>Width</c> and rows <c>−1</c> and <c>Height</c>, corners included. The
-    /// ring cells under a gate's span are left out: a gate replaces the frame
-    /// segment it sits on and is drawn as its own piece
-    /// (<see cref="GateCells"/>). Gate positions never change, so a closed
-    /// gate leaves the same hole. Generators do not: the frame runs on under
-    /// them.</para>
-    /// <para><b>Thickness.</b> The ring is drawn thinner than a cell.
+    /// <para><b>The ring.</b> Ring cells lie on columns <c>−1</c> and
+    /// <c>Width</c> and rows <c>−1</c> and <c>Height</c>, corners included.
+    /// Gate positions never change, so a gate's ring cells are fixed.</para>
+    /// <para><b>Thickness.</b> The ring is measured thinner than a cell.
     /// <see cref="QuarterRect"/> squeezes column <c>−1</c> onto <c>[−t, 0]</c>
     /// and column <c>Width</c> onto <c>[Width, Width + t]</c>, and the same for
     /// rows, while every cell inside the grid keeps its full size. Two quarters
@@ -29,8 +27,10 @@ namespace GateRush.Runtime
     public static class FrameTiling
     {
         /// <summary>
-        /// The frame's quarters: the ring cells not under a gate, row by row
-        /// from the bottom, then every static wall cell in level order.
+        /// The walls' quarters (Module 50): every static wall cell in level
+        /// order, tiled together, so touching walls join into one raised
+        /// piece. The ring is no longer drawn: the tray behind the grid
+        /// replaces it.
         /// </summary>
         /// <exception cref="ArgumentNullException"><paramref name="ctx"/> is null.</exception>
         public static IReadOnlyList<QuarterTile> Compute(LevelContext ctx)
@@ -40,26 +40,7 @@ namespace GateRush.Runtime
                 throw new ArgumentNullException(nameof(ctx));
             }
 
-            var underGates = new HashSet<Coord>();
-            for (var g = 0; g < ctx.Gates.Count; g++)
-            {
-                underGates.UnionWith(GateCells(ctx, g));
-            }
-
-            var cells = new List<Coord>();
-            for (var y = -1; y <= ctx.Height; y++)
-            {
-                for (var x = -1; x <= ctx.Width; x++)
-                {
-                    var cell = new Coord(x, y);
-                    if (IsRing(ctx, cell) && !underGates.Contains(cell))
-                    {
-                        cells.Add(cell);
-                    }
-                }
-            }
-
-            cells.AddRange(ctx.StaticWalls);
+            var cells = new List<Coord>(ctx.StaticWalls);
             var members = new HashSet<Coord>(cells);
             return QuarterTiling.For(cells, members.Contains);
         }
@@ -120,9 +101,6 @@ namespace GateRush.Runtime
                     return new Rect(width, offset, thicknessCells, span);
             }
         }
-
-        private static bool IsRing(LevelContext ctx, Coord cell) =>
-            cell.X == -1 || cell.X == ctx.Width || cell.Y == -1 || cell.Y == ctx.Height;
 
         /// <summary>The ring cell just outside <paramref name="edge"/> at position <paramref name="along"/> along it.</summary>
         private static Coord RingCell(int width, int height, BoardEdge edge, int along)

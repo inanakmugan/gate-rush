@@ -26,7 +26,7 @@ namespace GateRush.Runtime
     /// </summary>
     /// <remarks>
     /// <para>The art sprites are generated in greyscale from the
-    /// <c>ArtRecipe</c> asset (<i>Gate Rush → Generate Art</i>) and tinted here:
+    /// <c>ArtRecipe</c> asset (<i>Gate Rush → Art → Generate Art</i>) and tinted here:
     /// one set serves every colour (D46). What must not take a block's colour —
     /// the outline and the shine (D79), the stud gloss, the arrows, the frost,
     /// the key's gold — has its own sprite and its own colour below.</para>
@@ -38,8 +38,47 @@ namespace GateRush.Runtime
     public sealed class RuntimeConfig : ScriptableObject
     {
         private const int DefaultBackgroundOrder = -20;
-        private const int DefaultVignetteOrder = -19;
+        private const int DefaultTrayOrder = -3;
+        private const int DefaultGateSlotOrder = -2;
         private const int DefaultFloorUnderlayOrder = -1;
+
+        // Module 50's board measures, in units of the 1080-wide reference
+        // canvas, where a six-wide board's cell is 144 units: the defaults of
+        // the cell-based fields below.
+        private const float ReferenceCellPixels = TrayArt.ReferenceCellPixels;
+        private const float TrayMarginPixels = 84f;
+        private const float GateSlotOutsetPixels = 6f;
+        private const float GateSlotCornerPixels = 16f;
+        private const float FloorCornerPixels = 24f;
+        private const float CellTileGapPixels = 6f;
+        private const float CellTileCornerPixels = 16f;
+
+        /// <summary>
+        /// How far the floor reaches past the grid, in cells (Module 50): a
+        /// thin line of about 5 units at the six-wide board's 144-unit cell,
+        /// which with the tiles' half gap shows as an even line round them.
+        /// <i>Apply Theme Defaults</i> writes it into the project's Runtime
+        /// Config.
+        /// </summary>
+        public const float DefaultFloorUnderlayCells = 0.035f;
+
+        /// <summary>
+        /// The gold tag's texts on the introduction cards (Module 50): a
+        /// mechanic's, How to Play's and a joker's. <i>Apply Theme
+        /// Defaults</i> writes them into the project's Runtime Config, with
+        /// the white title (<see cref="DefaultIntroTitleColor"/>).
+        /// </summary>
+        public const string DefaultIntroTag = "New!";
+
+        /// <inheritdoc cref="DefaultIntroTag"/>
+        public const string DefaultHowToPlayTag = "Welcome";
+
+        /// <inheritdoc cref="DefaultIntroTag"/>
+        public const string DefaultNewJokerTag = "New joker";
+
+        /// <summary>The introduction card's title colour, white in the body's band as every popup's.</summary>
+        public static readonly Color DefaultIntroTitleColor = Color.white;
+
         private const int DefaultFloorOrder = 0;
         private const int DefaultElevatorRimOrder = 1;
         private const int DefaultElevatorHazardOrder = 2;
@@ -50,13 +89,11 @@ namespace GateRush.Runtime
         private const int DefaultMachineFittingsOrder = 7;
         private const int DefaultMiniatureOrder = 8;
         private const int DefaultFrameContourOrder = 9;
-        private const int DefaultFrameLipOrder = 10;
         private const int DefaultFrameOrder = 11;
         private const int DefaultFrameShineOrder = 12;
         private const int DefaultGateArrowOutlineOrder = 13;
         private const int DefaultGateMarkOrder = 14;
         private const int DefaultBlockContourOrder = 15;
-        private const int DefaultBlockLipOrder = 16;
         private const int DefaultBlockOrder = 17;
         private const int DefaultBlockShineOrder = 18;
         private const int DefaultStudOrder = 19;
@@ -81,12 +118,13 @@ namespace GateRush.Runtime
         // no layered window: its ice and frost take the window's two lowest
         // slots. A closed gate has no arrow: its ice takes the arrow
         // outline's. The next block's studs on a machine's screen take the
-        // frame's shadow and lip slots, which never lie over a screen.
+        // frame's shadow slot and the free slot above it, neither of which
+        // lies over a screen.
         private const int DefaultIceOrder = DefaultLayerEdgeOrder;
         private const int DefaultIceStreakOrder = DefaultLayerOrder;
         private const int DefaultGateIceOrder = DefaultGateArrowOutlineOrder;
         private const int DefaultMiniatureStudOrder = DefaultFrameContourOrder;
-        private const int DefaultMiniatureGlossOrder = DefaultFrameLipOrder;
+        private const int DefaultMiniatureGlossOrder = DefaultFrameContourOrder + 1;
 
         // Compared only inside a lifted block's sorting group, where it has to
         // sort below the block's contour and nothing else. Sharing a value
@@ -144,7 +182,10 @@ namespace GateRush.Runtime
         [Tooltip("Sprite-Unlit-Default. Under the 2D Renderer a lit sprite renders black with no Light 2D.")]
         [SerializeField] private Material spriteMaterial;
 
-        [Header("Lit body materials (Module 46; Gate Rush → Generate Art makes and assigns these)")]
+        [Tooltip("The interface's themes (Module 50): the board's tray, floor, slots and walls, and the level's sky. Linked by Gate Rush → UI → Apply Theme Defaults.")]
+        [SerializeField] private ThemeConfig themeConfig;
+
+        [Header("Lit body materials (Module 46; Gate Rush → Art → Generate Art makes and assigns these)")]
         [Tooltip("Gate Rush/Board Sprite multiplying the colour back by the art recipe's Shade Headroom: the lit faces and the studs.")]
         [SerializeField] private Material litMaterial;
 
@@ -160,16 +201,16 @@ namespace GateRush.Runtime
         [Tooltip("TextMeshPro font asset for the board's labels: its counts, and the counts and marks in the introduction cards' illustrations. Lilita One (D46), created from Assets/ThirdParty/Fonts/LilitaOne. The cards' own texts use Intro Font.")]
         [SerializeField] private TMP_FontAsset labelFont;
 
-        [Tooltip("The label font's material with a soft drop shadow (its underlay): the white digits on badges, padlocks and time-bonus marks (Module 46, pass 2). Gate Rush → Generate Art makes it from Label Font and the Label Shadow values, and assigns it.")]
+        [Tooltip("The label font's material with a soft drop shadow (its underlay): the white digits on badges, padlocks and time-bonus marks (Module 46, pass 2). Gate Rush → Art → Generate Art makes it from Label Font and the Label Shadow values, and assigns it.")]
         [SerializeField] private Material labelShadowMaterial;
 
-        [Tooltip("Lilita One again, with room in its atlas for a wide outline, holding only the time-bonus mark's characters: a second font asset, so the shared one and Label Shadow Material stay as they are. Gate Rush → Generate Art makes it and assigns it.")]
+        [Tooltip("Lilita One again, with room in its atlas for a wide outline, holding only the time-bonus mark's characters: a second font asset, so the shared one and Label Shadow Material stay as they are. Gate Rush → Art → Generate Art makes it and assigns it.")]
         [SerializeField] private TMP_FontAsset labelOutlineFont;
 
-        [Tooltip("Label Outline Font's material with the dark outline and the soft drop shadow: a time-bonus mark's seconds. Gate Rush → Generate Art makes it and assigns it.")]
+        [Tooltip("Label Outline Font's material with the dark outline and the soft drop shadow: a time-bonus mark's seconds. Gate Rush → Art → Generate Art makes it and assigns it.")]
         [SerializeField] private Material labelOutlineMaterial;
 
-        [Header("Generated art (Assets/Art/Generated; Gate Rush → Generate Art assigns these)")]
+        [Header("Generated art (Assets/Art/Generated; Gate Rush → Art → Generate Art assigns these)")]
         [SerializeField] private Sprite quarterOuterSprite;
         [SerializeField] private Sprite quarterEdgeSprite;
         [SerializeField] private Sprite quarterFillSprite;
@@ -216,12 +257,9 @@ namespace GateRush.Runtime
         [SerializeField] private Sprite studGlossSprite;
         [SerializeField] private Sprite singleStudSprite;
         [SerializeField] private Sprite singleStudGlossSprite;
-        [SerializeField] private Sprite floorSprite;
         [SerializeField] private Sprite gateArrowSprite;
         [SerializeField] private Sprite gateArrowOutlineSprite;
         [SerializeField] private Sprite axisArrowSprite;
-        [SerializeField] private Sprite backgroundRampSprite;
-        [SerializeField] private Sprite vignetteSprite;
         [SerializeField] private Sprite roundedRectSprite;
         [SerializeField] private Sprite chainSprite;
         [SerializeField] private Sprite padlockSprite;
@@ -237,7 +275,7 @@ namespace GateRush.Runtime
         [SerializeField] private Sprite gateGlowSprite;
         [SerializeField] private Sprite sparkleSprite;
 
-        [Header("Generated mechanics (Module 46, pass 2; Gate Rush → Generate Art assigns these)")]
+        [Header("Generated mechanics (Module 46, pass 2; Gate Rush → Art → Generate Art assigns these)")]
         [SerializeField] private Sprite iceOuterTopLeftSprite;
         [SerializeField] private Sprite iceOuterTopRightSprite;
         [SerializeField] private Sprite iceOuterBottomLeftSprite;
@@ -277,7 +315,7 @@ namespace GateRush.Runtime
         [SerializeField] private Sprite elevatorDoorSprite;
         [SerializeField] private Sprite elevatorHandleSprite;
 
-        [Header("Generated measures (Module 46, pass 2; in cells, Gate Rush → Generate Art writes these from the Art Recipe)")]
+        [Header("Generated measures (Module 46, pass 2; in cells, Gate Rush → Art → Generate Art writes these from the Art Recipe)")]
         [Tooltip("Height of the badge every count sits on: the painted badge's.")]
         [SerializeField] private float badgeHeightCells = 54f / 128f;
 
@@ -333,17 +371,35 @@ namespace GateRush.Runtime
         [Tooltip("Empty space kept on each side of the framed board, and of any generator machine, when fitting the camera, in cells.")]
         [SerializeField] private float sideMarginCells = 0.3f;
 
-        [Tooltip("Part of the screen's height kept free above the board for the HUD, from 0 to 1. Top and bottom together must stay below 1. 0.16 holds the 306-unit HUD of the Module 45 follow-up — ribbon, timer, pills — at the 1920-unit reference height.")]
+        [Tooltip("Part of the screen's height kept free above the board for the HUD, from 0 to 1. Top and bottom together must stay below 1. 0.16 holds Module 50's 306-unit HUD — buttons, level label, timer and gold pills — at the 1920-unit reference height.")]
         [SerializeField] private float topBandScreenFraction = 0.16f;
 
-        [Tooltip("Part of the screen's height kept free below the board for the joker bar, from 0 to 1. Top and bottom together must stay below 1. 0.145 is the most the board-fit floor allows with the top band at 0.16; the 399-unit joker bar (Module 46) is scaled to it, its foot on the band's.")]
+        [Tooltip("Part of the screen's height kept free below the board for the joker bar, from 0 to 1. Top and bottom together must stay below 1. 0.145 is the most the board-fit floor allows with the top band at 0.16; it is 278 units at the 1920-unit reference height, so Module 50's 278-unit joker bar draws in it at full size, centred.")]
         [SerializeField] private float bottomBandScreenFraction = 0.145f;
 
         [Tooltip("Thickness of the frame around the grid, in cells: above 0, at most 1. Closed gates are drawn at this thickness too.")]
         [SerializeField] private float frameThicknessCells = 0.45f;
 
-        [Tooltip("How far the floor's backing reaches past the grid under the frame, in cells, so no background shows between floor and frame. At most the frame thickness.")]
-        [SerializeField] private float floorUnderlayCells = 0.2f;
+        [Tooltip("How far the floor reaches past the grid, in cells: a thin line round the tiles. At most the frame thickness, and less than the tray's margin. Gate Rush → UI → Apply Theme Defaults writes 0.035 here every time it runs.")]
+        [SerializeField] private float floorUnderlayCells = DefaultFloorUnderlayCells;
+
+        [Tooltip("The floor's rounded corner, in cells.")]
+        [SerializeField] private float floorCornerCells = FloorCornerPixels / ReferenceCellPixels;
+
+        [Tooltip("How far the tray reaches past the grid on every side, in cells (Module 50): 84 units at the six-wide board's 144-unit cell. Above the floor's reach.")]
+        [SerializeField] private float trayMarginCells = TrayMarginPixels / ReferenceCellPixels;
+
+        [Tooltip("How much larger than its gate a gate's deep slot is on every side, in cells (Module 50): 6 units at the six-wide board's 144-unit cell.")]
+        [SerializeField] private float gateSlotOutsetCells = GateSlotOutsetPixels / ReferenceCellPixels;
+
+        [Tooltip("A gate slot's rounded corner, in cells.")]
+        [SerializeField] private float gateSlotCornerCells = GateSlotCornerPixels / ReferenceCellPixels;
+
+        [Tooltip("The gap between two floor cells' tiles, in cells, where the floor shows: from 0, below 0.5.")]
+        [SerializeField] private float cellTileGapCells = CellTileGapPixels / ReferenceCellPixels;
+
+        [Tooltip("A floor cell tile's rounded corner, in cells.")]
+        [SerializeField] private float cellTileCornerCells = CellTileCornerPixels / ReferenceCellPixels;
 
         [Tooltip("A previewed cell's rim is the colour with RGB multiplied by this, from 0 (black) to 1 (no darkening).")]
         [SerializeField] private float lipDarken = 0.5f;
@@ -627,7 +683,7 @@ namespace GateRush.Runtime
 
         [SerializeField] private Ease shardEase = Ease.OutQuad;
 
-        [Tooltip("The shards' glassy ice, baked into the three shard sprites by Gate Rush > Generate Art (Module 47): run it again after a change. Opaque.")]
+        [Tooltip("The shards' glassy ice, baked into the three shard sprites by Gate Rush > Art > Generate Art (Module 47): run it again after a change. Opaque.")]
         [SerializeField] private Color shardColor = new Color(0.65882355f, 0.8862745f, 1f);
 
         [Tooltip("Draws each exit, peel and joker cube's white highlight as a second sprite, as a block's is drawn. Off by default: the cube is small, and the highlight doubles its renderers.")]
@@ -757,25 +813,12 @@ namespace GateRush.Runtime
         [Tooltip("Seconds the preview takes to fade out fully when the block is released.")]
         [SerializeField] private float generatorPreviewFadeOutSeconds = 0.12f;
 
-        [Header("Introduction cards (canvas units; the theme's panel, font and close button, Module 41)")]
-        [Tooltip("The font of the card's title, subtitle and sentence: Assets/ThirdParty/Fonts/Fredoka/Fredoka-Bold SDF.asset, whose fallback list holds Nunito for what Fredoka lacks. The illustrations' counts and marks keep Label Font.")]
+        [Header("Introduction cards (canvas units; the popup's shape in the level's theme, Module 50)")]
+        [Tooltip("The font of the card's title, tag, sentence and button: the interface font, Assets/Art/Fonts/Baloo2-ExtraBold SDF.asset, whose fallback list holds Nunito for the characters outside it. Gate Rush → UI → Build UI Art makes it and assigns it. The illustrations' counts and marks keep Label Font.")]
         [SerializeField] private TMP_FontAsset introFont;
 
-        [Tooltip("The card's panel, drawn 9-sliced behind its rows, so it needs a border: the theme's panel, Assets/Art/Sprites/UI/panel.png.")]
-        [SerializeField] private Sprite introPanelSprite;
-
-        [Tooltip("Space between the panel's edges and the card's rows.")]
-        [SerializeField] private float introPanelPaddingUnits = 40f;
-
-        [Tooltip("The face of the round close button, drawn in its own colours: Assets/Art/Sprites/UI/button_round_red.png, as Button Close's.")]
-        [SerializeField] private Sprite introCloseSprite;
-
-        [Tooltip("The cross on the close button, drawn in its own colours: Assets/ThirdParty/Kenney/GameIcons/cross.png, as Button Close's.")]
-        [SerializeField] private Sprite introCloseCrossSprite;
-
-        [Tooltip("The full-screen dim behind the card; it covers the board and the HUD and swallows presses on them. The UI Config's Scrim Color, as every overlay's: the project blends in linear light, so 0.85 dims as 0.6 would in gamma.")]
-        [FormerlySerializedAs("resultBackdropColor")]
-        [SerializeField] private Color introBackdropColor = new Color(0f, 0f, 0f, 0.85f);
+        [Tooltip("The dim behind the card, over the board and the HUD, which swallows presses on them: the level theme's ink at this alpha, as every popup's scrim (the UI Config's Scrim Alpha). The project blends in linear light, so 0.8 dims as about 0.62 would in gamma.")]
+        [SerializeField] private float introScrimAlpha = 0.8f;
 
         [Tooltip("Seconds the card's opening pop takes: it fades in and grows from Intro Pop Start Scale. Runs on unscaled time.")]
         [FormerlySerializedAs("resultPopSeconds")]
@@ -788,45 +831,37 @@ namespace GateRush.Runtime
         [FormerlySerializedAs("resultPopStartScale")]
         [SerializeField] private float introPopStartScale = 0.8f;
 
-        [Tooltip("One entry per mechanic: the card's title and its one or two lines of text.")]
+        [Tooltip("One entry per mechanic: the card's title and its one or two lines of text. Apply Theme Defaults writes the titles.")]
         [SerializeField] private MechanicIntroduction[] mechanicIntroductions =
         {
             new MechanicIntroduction(LevelMechanic.HowToPlay, "How to Play", "Drag each block out through a gate of its colour!"),
-            new MechanicIntroduction(LevelMechanic.IceBlock, "Ice Block!", "Clear blocks to melt the ice. The number shows how many."),
-            new MechanicIntroduction(LevelMechanic.IceDoor, "Ice Door!", "Clear blocks to crack open the Ice Door!"),
-            new MechanicIntroduction(LevelMechanic.LayeredBlock, "Layered Block!", "Each exit peels one layer. The colour beneath goes next."),
-            new MechanicIntroduction(LevelMechanic.OneWayBlock, "One-Way Block!", "This block only slides along its arrow."),
-            new MechanicIntroduction(LevelMechanic.LockAndKey, "Lock & Key!", "Clear the block with the key to open the lock of its colour."),
-            new MechanicIntroduction(LevelMechanic.Shutter, "Shutter!", "Clear blocks to lift the shutter and see what is beneath."),
-            new MechanicIntroduction(LevelMechanic.Generator, "Generator!", "The machine sends its next block when there is room. Its screen shows what comes next."),
-            new MechanicIntroduction(LevelMechanic.Elevator, "Elevator!", "Clear every block on the lift to bring up the next wave."),
-            new MechanicIntroduction(LevelMechanic.TimeBonus, "Time Bonus!", "Clear this block to win extra seconds.")
+            new MechanicIntroduction(LevelMechanic.IceBlock, "Ice Block", "Clear blocks to melt the ice. The number shows how many."),
+            new MechanicIntroduction(LevelMechanic.IceDoor, "Ice Door", "Clear blocks to crack open the Ice Door!"),
+            new MechanicIntroduction(LevelMechanic.LayeredBlock, "Layered Block", "Each exit peels one layer. The colour beneath goes next."),
+            new MechanicIntroduction(LevelMechanic.OneWayBlock, "One-Way Block", "This block only slides along its arrow."),
+            new MechanicIntroduction(LevelMechanic.LockAndKey, "Lock & Key", "Clear the block with the key to open the lock of its colour."),
+            new MechanicIntroduction(LevelMechanic.Shutter, "Shutter", "Clear blocks to lift the shutter and see what is beneath."),
+            new MechanicIntroduction(LevelMechanic.Generator, "Generator", "The machine sends its next block when there is room. Its screen shows what comes next."),
+            new MechanicIntroduction(LevelMechanic.Elevator, "Elevator", "Clear every block on the lift to bring up the next wave."),
+            new MechanicIntroduction(LevelMechanic.TimeBonus, "Time Bonus", "Clear this block to win extra seconds.")
         };
 
-        [Tooltip("The line under every card's title but How to Play's.")]
-        [SerializeField] private string introSubtitle = "New Item Unlocked!";
+        [Tooltip("The gold tag's text on every card but How to Play's. Apply Theme Defaults writes it.")]
+        [SerializeField] private string introSubtitle = DefaultIntroTag;
 
-        [Tooltip("The line under the How to Play card's title.")]
-        [SerializeField] private string howToPlaySubtitle = "Welcome!";
+        [Tooltip("The gold tag's text on the How to Play card. Apply Theme Defaults writes it.")]
+        [SerializeField] private string howToPlaySubtitle = DefaultHowToPlayTag;
 
-        [SerializeField] private float introTitleFontSize = 120f;
+        [Tooltip("Colour of the title in the body's band: white, as every popup's. Apply Theme Defaults writes it.")]
+        [SerializeField] private Color introTitleColor = DefaultIntroTitleColor;
 
-        [Tooltip("Height of the title's row.")]
-        [SerializeField] private float introTitleHeightUnits = 160f;
+        [Tooltip("The gold tag at the top of the light panel: its width and its height, lip included.")]
+        [SerializeField] private Vector2 introTagSizeUnits = new Vector2(340f, 62f);
 
-        [Tooltip("Colour of the title: the theme's purple, #3B2466, as the overlays' titles.")]
-        [SerializeField] private Color introTitleColor = new Color(0.231f, 0.141f, 0.400f);
+        [SerializeField] private float introTagFontSize = 36f;
 
-        [SerializeField] private float introSubtitleFontSize = 56f;
-
-        [Tooltip("Height of the subtitle's row.")]
-        [SerializeField] private float introSubtitleHeightUnits = 80f;
-
-        [Tooltip("Colour of the subtitle: the theme's purple, #3B2466, readable on the grey panel.")]
-        [SerializeField] private Color introSubtitleColor = new Color(0.231f, 0.141f, 0.400f);
-
-        [Tooltip("The area the illustration is centred in, and scaled down to when it is larger.")]
-        [SerializeField] private Vector2 introIllustrationSizeUnits = new Vector2(960f, 720f);
+        [Tooltip("The box under the tag that a mechanic's drawing or a joker's icon is centred in. A drawing larger than the box is scaled down uniformly until it fits; a smaller one keeps its size.")]
+        [SerializeField] private Vector2 introPictureSizeUnits = new Vector2(720f, 320f);
 
         [Tooltip("Canvas units one board cell is drawn at in an illustration. Every other size in it is the board's own, in cells.")]
         [SerializeField] private float introCellUnits = 255f;
@@ -846,26 +881,20 @@ namespace GateRush.Runtime
         [Tooltip("The seconds on the Time Bonus card's mark: at least 1.")]
         [SerializeField] private int introBonusSeconds = 5;
 
-        [SerializeField] private Vector2 introTextBoxSizeUnits = new Vector2(900f, 260f);
+        [Tooltip("The sentence's size in the theme's ink under the picture: the largest, which a long sentence shrinks from, and the smallest it may reach.")]
+        [SerializeField] private float introSentenceFontSize = 44f;
 
-        [Tooltip("The text box behind the card's sentence, drawn 9-sliced at its own scale in its own colours, so it needs a border: the theme's dark pill, Assets/Art/Sprites/UI/pill.png.")]
-        [SerializeField] private Sprite introTextBoxSprite;
+        [Tooltip("The smallest size a long sentence shrinks to. At most Intro Sentence Font Size.")]
+        [SerializeField] private float introSentenceMinFontSize = 36f;
 
-        [Tooltip("Space between the text box's edges and its text.")]
-        [SerializeField] private float introTextPaddingUnits = 40f;
+        [Tooltip("The lines the sentence's box holds at Intro Sentence Font Size: the panel grows to hold them.")]
+        [SerializeField] private int introSentenceLines = 3;
 
-        [SerializeField] private float introTextFontSize = 52f;
-        [Tooltip("The sentence's colour: white, on the dark pill.")]
-        [SerializeField] private Color introTextColor = Color.white;
+        [Tooltip("The main button under the panel, which closes the card.")]
+        [SerializeField] private string introButtonLabel = "Got it";
 
-        [Tooltip("Space between the card's rows: close button, title, subtitle, illustration, text box.")]
-        [SerializeField] private float introSpacingUnits = 36f;
-
-        [Tooltip("Diameter of the round close button at the card's top right, inside the panel's padding.")]
-        [SerializeField] private float introCloseSizeUnits = 110f;
-
-        [Tooltip("Size of the cross centred on the close button. At most the button's diameter.")]
-        [SerializeField] private float introCloseCrossSizeUnits = 66f;
+        [Tooltip("The button's label size: every popup button's. Apply Theme Defaults writes it.")]
+        [SerializeField] private float introButtonFontSize = 72f;
 
         [Tooltip("Seconds a closing card takes to fade out. Runs on unscaled time.")]
         [SerializeField] private float introCloseSeconds = 0.15f;
@@ -879,35 +908,45 @@ namespace GateRush.Runtime
         [Tooltip("The joker icons the New Joker card draws in place of an illustration: Assets/Config/JokerIcons.asset, the one the UI prefabs are built from.")]
         [SerializeField] private JokerIcons jokerIcons;
 
-        [Tooltip("One entry per joker: the card's title and its sentence. {0} in the sentence is the seconds a Clock adds, from the Meta Config (D65).")]
+        [Tooltip("One entry per joker: the card's title and its sentence. {0} in the sentence is the seconds a Clock adds, from the Meta Config (D65). Apply Theme Defaults writes the titles.")]
         [SerializeField] private JokerIntroduction[] jokerIntroductions =
         {
-            new JokerIntroduction(JokerKind.Clock, "Clock!", "Tap it to add {0} seconds to the clock."),
-            new JokerIntroduction(JokerKind.Rocket, "Rocket!", "Tap the Rocket, then a block, to clear its colour."),
-            new JokerIntroduction(JokerKind.Broom, "Broom!", "Tap the Broom, then a block, to clear that colour from every block.")
+            new JokerIntroduction(JokerKind.Clock, "Clock", "Tap it to add {0} seconds to the clock."),
+            new JokerIntroduction(JokerKind.Rocket, "Rocket", "Tap the Rocket, then a block, to clear its colour."),
+            new JokerIntroduction(JokerKind.Broom, "Broom", "Tap the Broom, then a block, to clear that colour from every block.")
         };
 
-        [Tooltip("The line under every New Joker card's title.")]
-        [SerializeField] private string newJokerSubtitle = "New Joker Unlocked!";
+        [Tooltip("The gold tag's text on every New Joker card. Apply Theme Defaults writes it.")]
+        [SerializeField] private string newJokerSubtitle = DefaultNewJokerTag;
 
-        [Tooltip("The joker icon's size, centred in the illustration area with the sparkles around it. At most the area's shorter side; at 360 in the 720-high area, 216 units stay clear above and below it, as around a mechanic's drawing.")]
-        [SerializeField] private float newJokerIconSizeUnits = 360f;
+        [Tooltip("The joker icon's size, centred in the picture box with the sparkles around it: the box's height, so it fills it. At most the box's shorter side. Apply Theme Defaults writes it.")]
+        [SerializeField] private float newJokerIconUnits = 320f;
 
         [Tooltip("The joker icon's colour: white, since the Joker Icons are drawn in their own colours (Module 45).")]
         [SerializeField] private Color newJokerIconColor = Color.white;
 
-        [Header("Sparkles (around a card's illustration)")]
-        [Tooltip("One entry per sparkle: where it sits, from the illustration area's centre, as a fraction of the area's size; its size in canvas units; and where in the twinkle it starts, from 0 to below 1.")]
+        [Header("Glow (behind every card's picture, in the theme's high colour)")]
+        [Tooltip("The white round glow, tinted with the theme's high colour: Assets/Art/Generated/RoundGlow.png, which the joker bar uses too. Apply Theme Defaults writes it.")]
+        [SerializeField] private Sprite introGlowSprite;
+
+        [Tooltip("The glow's size, centred in the picture box: wider than the box is high, as the design's soft ellipse. Apply Theme Defaults writes it.")]
+        [SerializeField] private Vector2 introGlowSizeUnits = new Vector2(640f, 400f);
+
+        [Tooltip("The glow's opacity at its middle, above 0 and at most 1. The canvas blends in linear light, so this reads stronger than the same alpha in the Inspector's swatch. Apply Theme Defaults writes it.")]
+        [SerializeField] private float introGlowAlpha = 0.45f;
+
+        [Header("Sparkles (around a card's picture, in the gold tag's colour)")]
+        [Tooltip("One entry per sparkle: where it sits, from the picture box's centre, as a fraction of the box's size; its size in canvas units; and where in the twinkle it starts, from 0 to below 1. Apply Theme Defaults writes them.")]
         [SerializeField] private SparklePlacement[] introSparkles =
         {
-            new SparklePlacement(new Vector2(-0.52f, 0.40f), 64f, 0f),
-            new SparklePlacement(new Vector2(0.50f, 0.46f), 44f, 0.35f),
-            new SparklePlacement(new Vector2(0.56f, -0.20f), 56f, 0.6f),
-            new SparklePlacement(new Vector2(-0.46f, -0.42f), 40f, 0.8f),
-            new SparklePlacement(new Vector2(0.05f, 0.58f), 36f, 0.2f)
+            new SparklePlacement(new Vector2(-0.50f, 0.38f), 84f, 0f),
+            new SparklePlacement(new Vector2(0.48f, 0.42f), 64f, 0.35f),
+            new SparklePlacement(new Vector2(0.54f, -0.22f), 76f, 0.6f),
+            new SparklePlacement(new Vector2(-0.44f, -0.40f), 60f, 0.8f),
+            new SparklePlacement(new Vector2(-0.58f, 0.04f), 48f, 0.2f),
+            new SparklePlacement(new Vector2(0.60f, 0.12f), 52f, 0.5f),
+            new SparklePlacement(new Vector2(0.42f, -0.46f), 44f, 0.7f)
         };
-
-        [SerializeField] private Color sparkleColor = new Color(1f, 1f, 0.85f);
 
         [Tooltip("Seconds one twinkle takes, from small and faint to full and back. Runs on unscaled time.")]
         [SerializeField] private float sparkleTwinkleSeconds = 1.2f;
@@ -932,29 +971,14 @@ namespace GateRush.Runtime
             new Color32(0x06, 0xA8, 0xF6, 0xFF)
         };
 
-        [Tooltip("Top of the background gradient: a dark indigo under the lighter frame, as the reference game (Module 46, pass 2). Opaque.")]
-        [SerializeField] private Color backgroundTop = new Color32(0x2A, 0x24, 0x60, 0xFF);
-
-        [Tooltip("Bottom of the background gradient, darker than its top; also the camera's clear colour. Opaque.")]
+        [Tooltip("The camera's clear colour and the screen fade's colour. Opaque.")]
         [SerializeField] private Color backgroundBottom = new Color32(0x16, 0x12, 0x36, 0xFF);
-
-        [Tooltip("Colour of the vignette at the screen's corners; its alpha is the vignette's strength.")]
-        [SerializeField] private Color vignetteColor = new Color(0f, 0f, 0f, 0.5f);
-
-        [Tooltip("The floor tiles' tint. The tile is greyscale, darker than its grid line, so the floor shows darker than this and the grid shows this. Opaque.")]
-        [SerializeField] private Color floorColor = new Color32(0x31, 0x18, 0x5F, 0xFF);
-
-        [Tooltip("The frame's face, white in its middle, so this is the colour shown there: a lighter bluish purple than the background, as the reference game, so the board's edge reads (Module 46, pass 2). Opaque.")]
-        [SerializeField] private Color frameColor = new Color32(0x48, 0x3C, 0xA8, 0xFF);
 
         [Tooltip("The dark outline round the gate arrow (D79). Blocks, gates and the frame are lit bodies without one (Module 46). Opaque.")]
         [SerializeField] private Color contourColor = new Color32(0x1C, 0x0B, 0x3A, 0xFF);
 
         [Tooltip("The tint of a block's and a gate's highlight pieces (Module 46): white, so the highlight stays white; its alpha scales it, as the art recipe paints it.")]
         [SerializeField] private Color blockLightColor = Color.white;
-
-        [Tooltip("The tint of the frame's highlight pieces: white, its alpha scaling the frame's highlight against the blocks'.")]
-        [SerializeField] private Color frameLightColor = new Color(1f, 1f, 1f, 0.7f);
 
         [Tooltip("The tint of each stud's rim light. Not tinted by the block's colour: white and opaque draws it as the art recipe paints it (Module 46); a lower alpha weakens it.")]
         [SerializeField] private Color glossColor = Color.white;
@@ -983,7 +1007,7 @@ namespace GateRush.Runtime
         [Tooltip("The Level Editor's shutter border. The board's rim is painted in Shutter Rim Color.")]
         [SerializeField] private Color shutterBorderColor = new Color(1.00f, 0.66f, 0.20f);
 
-        [Header("Mechanics (Module 46, pass 2; the painted ones need Gate Rush → Generate Art after a change)")]
+        [Header("Mechanics (Module 46, pass 2; the painted ones need Gate Rush → Art → Generate Art after a change)")]
         [Tooltip("Painted: the ice's thin tint over a frozen block or a closed gate.")]
         [SerializeField] private Color iceTintColor = new Color32(0xD8, 0xF3, 0xFF, 0xFF);
 
@@ -1069,7 +1093,7 @@ namespace GateRush.Runtime
         [Tooltip("Font size of the queued count on a machine's screen: the reference's 26 pixels of 128.")]
         [SerializeField] private float machineCountFontSize = 2.03125f;
 
-        [Tooltip("The colour of the digits' soft drop shadow; its alpha is its strength. Gate Rush → Generate Art writes it into Label Shadow Material.")]
+        [Tooltip("The colour of the digits' soft drop shadow; its alpha is its strength. Gate Rush → Art → Generate Art writes it into Label Shadow Material.")]
         [SerializeField] private Color labelShadowColor = new Color(0f, 0f, 0f, 0.5f);
 
         [Tooltip("How far the shadow falls, x right and y up, in the label shader's underlay units: down and to the right. Written into Label Shadow Material by Generate Art.")]
@@ -1080,7 +1104,13 @@ namespace GateRush.Runtime
 
         [Header("Sorting orders (back to front; context menu → Reset Sorting Orders)")]
         [SerializeField] private int backgroundOrder = DefaultBackgroundOrder;
-        [SerializeField] private int vignetteOrder = DefaultVignetteOrder;
+
+        [Tooltip("The board's tray (Module 50): above the background, under the gate slots.")]
+        [SerializeField] private int trayOrder = DefaultTrayOrder;
+
+        [Tooltip("The gates' deep slots in the tray: under the floor.")]
+        [SerializeField] private int gateSlotOrder = DefaultGateSlotOrder;
+
         [SerializeField] private int floorUnderlayOrder = DefaultFloorUnderlayOrder;
         [SerializeField] private int floorOrder = DefaultFloorOrder;
 
@@ -1105,14 +1135,11 @@ namespace GateRush.Runtime
         [Tooltip("The next block's studs on a machine's screen: Frame Contour Order by default, which never lies over a screen.")]
         [SerializeField] private int miniatureStudOrder = DefaultMiniatureStudOrder;
 
-        [Tooltip("Their gloss: Frame Lip Order by default, kept free otherwise.")]
+        [Tooltip("Their gloss: the free slot above Frame Contour Order by default.")]
         [SerializeField] private int miniatureGlossOrder = DefaultMiniatureGlossOrder;
 
-        [Tooltip("The frame's floor shadow, and a gate's (Module 46; this slot held their outline): below Frame Lip Order.")]
+        [Tooltip("The frame's floor shadow, and a gate's (Module 46; this slot held their outline): below Frame Order.")]
         [SerializeField] private int frameContourOrder = DefaultFrameContourOrder;
-
-        [Tooltip("Kept free between the frame's shadow and its body: the frame and gates no longer carry a lip (Module 46).")]
-        [SerializeField] private int frameLipOrder = DefaultFrameLipOrder;
 
         [Tooltip("The frame's lit body, and a gate's.")]
         [SerializeField] private int frameOrder = DefaultFrameOrder;
@@ -1129,11 +1156,8 @@ namespace GateRush.Runtime
         [Tooltip("A closed gate's ice, over its lit body: Gate Arrow Outline Order by default, since a closed gate has no arrow.")]
         [SerializeField] private int gateIceOrder = DefaultGateIceOrder;
 
-        [Tooltip("A block's floor shadow (Module 46; this slot held its outline): above Gate Mark Order, below Block Lip Order, so it falls on the floor and the frame and under every block.")]
+        [Tooltip("A block's floor shadow (Module 46; this slot held its outline): above Gate Mark Order, below Block Order, so it falls on the floor and the frame and under every block. A previewed cell stays below it.")]
         [SerializeField] private int blockContourOrder = DefaultBlockContourOrder;
-
-        [Tooltip("Kept free between a block's shadow and its body: blocks no longer carry a lip (Module 46). A previewed cell stays below it.")]
-        [SerializeField] private int blockLipOrder = DefaultBlockLipOrder;
 
         [Tooltip("A block's lit body.")]
         [SerializeField] private int blockOrder = DefaultBlockOrder;
@@ -1285,20 +1309,11 @@ namespace GateRush.Runtime
         /// <summary>The dark outline under an open gate's arrow: the arrow grown by the outline's width, drawn in <see cref="ContourColor"/>.</summary>
         public Sprite GateArrowOutlineSprite => gateArrowOutlineSprite;
 
-        /// <summary>One floor tile with its faint grid line, tinted <see cref="FloorColor"/>.</summary>
-        public Sprite FloorSprite => floorSprite;
-
         /// <summary>The arrow on an open gate, pointing up before it is turned outward.</summary>
         public Sprite GateArrowSprite => gateArrowSprite;
 
         /// <summary>The Level Editor's 9-sliced double-headed arrow of an axis-restricted block, horizontal before it is turned.</summary>
         public Sprite AxisArrowSprite => axisArrowSprite;
-
-        /// <summary>White with alpha rising to the top: the background gradient's top colour over the clear colour.</summary>
-        public Sprite BackgroundRampSprite => backgroundRampSprite;
-
-        /// <summary>Radial alpha, tinted <see cref="VignetteColor"/>.</summary>
-        public Sprite VignetteSprite => vignetteSprite;
 
         /// <summary>A 9-sliced bevelled rounded box whose slice border is its corner: a previewed cell's rim and fill.</summary>
         public Sprite RoundedRectSprite => roundedRectSprite;
@@ -1479,7 +1494,7 @@ namespace GateRush.Runtime
         /// <summary>A soft white gradient, strongest along its bottom edge: the glow inside a gate a block is passing.</summary>
         public Sprite GateGlowSprite => gateGlowSprite;
 
-        /// <summary>A white four-point star: the sparkles around an introduction card's illustration, tinted <see cref="SparkleColor"/>.</summary>
+        /// <summary>A white four-point star: the sparkles around an introduction card's picture, tinted the gold tag's colour (<see cref="ThemeConfig.GoldTop"/>).</summary>
         public Sprite SparkleSprite => sparkleSprite;
 
         /// <summary>World units per cell.</summary>
@@ -1499,6 +1514,27 @@ namespace GateRush.Runtime
 
         /// <summary>How far the floor's backing reaches under the frame, in cells.</summary>
         public float FloorUnderlayCells => floorUnderlayCells;
+
+        /// <summary>The interface's themes (Module 50); null until Apply Theme Defaults links it.</summary>
+        public ThemeConfig ThemeConfig => themeConfig;
+
+        /// <summary>The floor's rounded corner, in cells.</summary>
+        public float FloorCornerCells => floorCornerCells;
+
+        /// <summary>How far the tray reaches past the grid on every side, in cells.</summary>
+        public float TrayMarginCells => trayMarginCells;
+
+        /// <summary>How much larger than its gate a gate's slot is on every side, in cells.</summary>
+        public float GateSlotOutsetCells => gateSlotOutsetCells;
+
+        /// <summary>A gate slot's rounded corner, in cells.</summary>
+        public float GateSlotCornerCells => gateSlotCornerCells;
+
+        /// <summary>The gap between two floor cells' tiles, in cells.</summary>
+        public float CellTileGapCells => cellTileGapCells;
+
+        /// <summary>A floor cell tile's rounded corner, in cells.</summary>
+        public float CellTileCornerCells => cellTileCornerCells;
 
         /// <summary>How much each quarter tile is enlarged on every side, in cells.</summary>
         public float SeamOverlapCells => seamOverlapCells;
@@ -1810,25 +1846,14 @@ namespace GateRush.Runtime
         public Ease BreakFadeEase => breakFadeEase;
 
         /// <summary>
-        /// The font of an introduction card's title, subtitle and sentence:
-        /// the theme's (Module 41), whose fallback list covers what it lacks.
+        /// The font of an introduction card's title, tag, sentence and
+        /// button: the theme's (Module 41), whose fallback list covers what
+        /// it lacks.
         /// </summary>
         public TMP_FontAsset IntroFont => introFont;
 
-        /// <summary>The card's panel, drawn 9-sliced behind its rows.</summary>
-        public Sprite IntroPanelSprite => introPanelSprite;
-
-        /// <summary>Space between the card's panel edges and its rows, in canvas units.</summary>
-        public float IntroPanelPaddingUnits => introPanelPaddingUnits;
-
-        /// <summary>The face of the card's round close button, drawn in its own colours.</summary>
-        public Sprite IntroCloseSprite => introCloseSprite;
-
-        /// <summary>The cross on the card's close button, drawn in its own colours.</summary>
-        public Sprite IntroCloseCrossSprite => introCloseCrossSprite;
-
-        /// <summary>Colour of the full-screen dim behind an introduction card.</summary>
-        public Color IntroBackdropColor => introBackdropColor;
+        /// <summary>The alpha of the dim behind an introduction card, over the level theme's ink.</summary>
+        public float IntroScrimAlpha => introScrimAlpha;
 
         /// <summary>Seconds an introduction card's opening pop takes.</summary>
         public float IntroPopSeconds => introPopSeconds;
@@ -1839,26 +1864,17 @@ namespace GateRush.Runtime
         /// <summary>An introduction card's scale when its pop starts.</summary>
         public float IntroPopStartScale => introPopStartScale;
 
-        /// <summary>Font size of an introduction card's title.</summary>
-        public float IntroTitleFontSize => introTitleFontSize;
-
-        /// <summary>Height of an introduction card's title row, in canvas units.</summary>
-        public float IntroTitleHeightUnits => introTitleHeightUnits;
-
-        /// <summary>Colour of an introduction card's title.</summary>
+        /// <summary>Colour of an introduction card's title, in the body's band.</summary>
         public Color IntroTitleColor => introTitleColor;
 
-        /// <summary>Font size of an introduction card's subtitle.</summary>
-        public float IntroSubtitleFontSize => introSubtitleFontSize;
+        /// <summary>The gold tag's width and height, lip included, in canvas units.</summary>
+        public Vector2 IntroTagSizeUnits => introTagSizeUnits;
 
-        /// <summary>Height of an introduction card's subtitle row, in canvas units.</summary>
-        public float IntroSubtitleHeightUnits => introSubtitleHeightUnits;
+        /// <summary>Font size of the gold tag's text.</summary>
+        public float IntroTagFontSize => introTagFontSize;
 
-        /// <summary>Colour of an introduction card's subtitle.</summary>
-        public Color IntroSubtitleColor => introSubtitleColor;
-
-        /// <summary>The area an illustration is centred in and fitted to, in canvas units.</summary>
-        public Vector2 IntroIllustrationSizeUnits => introIllustrationSizeUnits;
+        /// <summary>The box a card's picture is centred in, and shrunk to fit when it is larger, in canvas units.</summary>
+        public Vector2 IntroPictureSizeUnits => introPictureSizeUnits;
 
         /// <summary>Canvas units one board cell is drawn at in an illustration.</summary>
         public float IntroCellUnits => introCellUnits;
@@ -1878,29 +1894,20 @@ namespace GateRush.Runtime
         /// <summary>The seconds on the Time Bonus card's mark.</summary>
         public int IntroBonusSeconds => introBonusSeconds;
 
-        /// <summary>Size of an introduction card's text box, in canvas units.</summary>
-        public Vector2 IntroTextBoxSizeUnits => introTextBoxSizeUnits;
+        /// <summary>The sentence's largest font size, which a long sentence shrinks from.</summary>
+        public float IntroSentenceFontSize => introSentenceFontSize;
 
-        /// <summary>The text box, drawn 9-sliced in its own colours.</summary>
-        public Sprite IntroTextBoxSprite => introTextBoxSprite;
+        /// <summary>The smallest font size a long sentence shrinks to.</summary>
+        public float IntroSentenceMinFontSize => introSentenceMinFontSize;
 
-        /// <summary>Space between the text box's edges and its text, in canvas units.</summary>
-        public float IntroTextPaddingUnits => introTextPaddingUnits;
+        /// <summary>The lines the sentence's box holds at <see cref="IntroSentenceFontSize"/>.</summary>
+        public int IntroSentenceLines => introSentenceLines;
 
-        /// <summary>Font size of the text in the text box.</summary>
-        public float IntroTextFontSize => introTextFontSize;
+        /// <summary>The label of the main button that closes a card.</summary>
+        public string IntroButtonLabel => introButtonLabel;
 
-        /// <summary>Colour of the text in the text box.</summary>
-        public Color IntroTextColor => introTextColor;
-
-        /// <summary>Space between an introduction card's rows, in canvas units.</summary>
-        public float IntroSpacingUnits => introSpacingUnits;
-
-        /// <summary>Diameter of the close button, in canvas units.</summary>
-        public float IntroCloseSizeUnits => introCloseSizeUnits;
-
-        /// <summary>Size of the cross on the close button, in canvas units.</summary>
-        public float IntroCloseCrossSizeUnits => introCloseCrossSizeUnits;
+        /// <summary>The font size of that label.</summary>
+        public float IntroButtonFontSize => introButtonFontSize;
 
         /// <summary>Seconds a closing card takes to fade out.</summary>
         public float IntroCloseSeconds => introCloseSeconds;
@@ -1917,25 +1924,23 @@ namespace GateRush.Runtime
         /// <summary>The joker icons the New Joker card draws (Module 43); null when unassigned, which <see cref="Problems"/> reports.</summary>
         public JokerIcons JokerIcons => jokerIcons;
 
-        /// <summary>The line under every New Joker card's title.</summary>
+        /// <summary>The gold tag's text on every New Joker card.</summary>
         public string NewJokerSubtitle => newJokerSubtitle;
 
         /// <summary>The size of the joker icon on a New Joker card, in canvas units.</summary>
-        public float NewJokerIconSizeUnits => newJokerIconSizeUnits;
-
-        /// <summary>
-        /// The clear space, in canvas units, between the New Joker card's
-        /// icon and the subtitle above it, and equally between the icon and
-        /// the text box below it: the illustration area's margin around the
-        /// centred icon plus the spacing between the card's rows.
-        /// </summary>
-        public float NewJokerIconGapUnits => (introIllustrationSizeUnits.y - newJokerIconSizeUnits) * 0.5f + introSpacingUnits;
+        public float NewJokerIconUnits => newJokerIconUnits;
 
         /// <summary>The colour of the joker icon on a New Joker card.</summary>
         public Color NewJokerIconColor => newJokerIconColor;
 
-        /// <summary>Tint of the sparkles.</summary>
-        public Color SparkleColor => sparkleColor;
+        /// <summary>The white round glow drawn behind every card's picture, tinted with the theme's high colour.</summary>
+        public Sprite IntroGlowSprite => introGlowSprite;
+
+        /// <summary>The glow's size, in canvas units, centred in the picture box.</summary>
+        public Vector2 IntroGlowSizeUnits => introGlowSizeUnits;
+
+        /// <summary>The glow's opacity at its middle, in linear light; its sprite fades it to nothing at its rim.</summary>
+        public float IntroGlowAlpha => introGlowAlpha;
 
         /// <summary>Seconds one twinkle takes.</summary>
         public float SparkleTwinkleSeconds => sparkleTwinkleSeconds;
@@ -1946,29 +1951,14 @@ namespace GateRush.Runtime
         /// <summary>A sparkle's opacity at the faint end of its twinkle.</summary>
         public float SparkleMinAlpha => sparkleMinAlpha;
 
-        /// <summary>Top of the background gradient.</summary>
-        public Color BackgroundTop => backgroundTop;
-
-        /// <summary>Bottom of the background gradient and the camera's clear colour.</summary>
+        /// <summary>The camera's clear colour and the screen fade's colour.</summary>
         public Color BackgroundBottom => backgroundBottom;
-
-        /// <summary>Vignette colour; its alpha is the strength.</summary>
-        public Color VignetteColor => vignetteColor;
-
-        /// <summary>Tint of the floor tiles and their backing.</summary>
-        public Color FloorColor => floorColor;
-
-        /// <summary>Tint of the frame and of walls, which are drawn as frame.</summary>
-        public Color FrameColor => frameColor;
 
         /// <summary>The outline round the gate arrow; drawn untinted (D79).</summary>
         public Color ContourColor => contourColor;
 
         /// <summary>The tint of a block's and a gate's highlight pieces: white, its alpha scaling the highlight.</summary>
         public Color BlockLightColor => blockLightColor;
-
-        /// <summary>The tint of the frame's highlight pieces.</summary>
-        public Color FrameLightColor => frameLightColor;
 
         /// <summary>Colour of the stud highlights.</summary>
         public Color GlossColor => glossColor;
@@ -2112,14 +2102,17 @@ namespace GateRush.Runtime
         /// </summary>
         public bool HasLabelOutline => labelOutlineFont != null && labelOutlineMaterial != null;
 
-        /// <summary>Sorting order of the background gradient.</summary>
+        /// <summary>Sorting order of the background: the theme's sky.</summary>
         public int BackgroundOrder => backgroundOrder;
-
-        /// <summary>Sorting order of the vignette.</summary>
-        public int VignetteOrder => vignetteOrder;
 
         /// <summary>Sorting order of the floor's backing, beneath the tiles.</summary>
         public int FloorUnderlayOrder => floorUnderlayOrder;
+
+        /// <summary>Sorting order of the board's tray.</summary>
+        public int TrayOrder => trayOrder;
+
+        /// <summary>Sorting order of the gates' slots.</summary>
+        public int GateSlotOrder => gateSlotOrder;
 
         /// <summary>Sorting order of the floor tiles.</summary>
         public int FloorOrder => floorOrder;
@@ -2157,9 +2150,6 @@ namespace GateRush.Runtime
         /// <summary>Sorting order of the frame's and gates' outline.</summary>
         public int FrameContourOrder => frameContourOrder;
 
-        /// <summary>Sorting order of the frame's and gates' lip.</summary>
-        public int FrameLipOrder => frameLipOrder;
-
         /// <summary>Sorting order of the frame's and gates' face.</summary>
         public int FrameOrder => frameOrder;
 
@@ -2183,9 +2173,6 @@ namespace GateRush.Runtime
 
         /// <summary>Sorting order of a block's outline.</summary>
         public int BlockContourOrder => blockContourOrder;
-
-        /// <summary>Sorting order of a block's lip.</summary>
-        public int BlockLipOrder => blockLipOrder;
 
         /// <summary>Sorting order of a block's face quarters.</summary>
         public int BlockOrder => blockOrder;
@@ -2485,11 +2472,11 @@ namespace GateRush.Runtime
         /// <exception cref="InvalidOperationException">No entry introduces it; see <see cref="Problems"/>.</exception>
         public string IntroductionTitle(LevelMechanic mechanic) => IntroductionOf(mechanic).Title;
 
-        /// <summary>The text in the text box of <paramref name="mechanic"/>'s introduction card.</summary>
+        /// <summary>The sentence under the picture of <paramref name="mechanic"/>'s introduction card.</summary>
         /// <exception cref="InvalidOperationException">No entry introduces it; see <see cref="Problems"/>.</exception>
         public string IntroductionText(LevelMechanic mechanic) => IntroductionOf(mechanic).Text;
 
-        /// <summary>The line under the title of <paramref name="mechanic"/>'s card: How to Play has its own.</summary>
+        /// <summary>The gold tag's text on <paramref name="mechanic"/>'s card: How to Play has its own.</summary>
         public string IntroductionSubtitle(LevelMechanic mechanic) =>
             mechanic == LevelMechanic.HowToPlay ? howToPlaySubtitle : introSubtitle;
 
@@ -2640,7 +2627,7 @@ namespace GateRush.Runtime
             {
                 if (material == null)
                 {
-                    problems.Add($"{name}: {shownName} is not assigned; run Gate Rush → Generate Art.");
+                    problems.Add($"{name}: {shownName} is not assigned; run Gate Rush → Art → Generate Art.");
                 }
             }
 
@@ -2695,12 +2682,9 @@ namespace GateRush.Runtime
             AddIfUnassigned(problems, studGlossSprite, "Stud Gloss Sprite");
             AddIfUnassigned(problems, singleStudSprite, "Single Stud Sprite");
             AddIfUnassigned(problems, singleStudGlossSprite, "Single Stud Gloss Sprite");
-            AddIfUnassigned(problems, floorSprite, "Floor Sprite");
             AddIfUnassigned(problems, gateArrowSprite, "Gate Arrow Sprite");
             AddIfUnassigned(problems, gateArrowOutlineSprite, "Gate Arrow Outline Sprite");
             AddIfUnassigned(problems, axisArrowSprite, "Axis Arrow Sprite");
-            AddIfUnassigned(problems, backgroundRampSprite, "Background Ramp Sprite");
-            AddIfUnassigned(problems, vignetteSprite, "Vignette Sprite");
             AddIfUnassigned(problems, roundedRectSprite, "Rounded Rect Sprite");
             AddIfUnassigned(problems, chainSprite, "Chain Sprite");
             AddIfUnassigned(problems, padlockSprite, "Padlock Sprite");
@@ -2733,6 +2717,8 @@ namespace GateRush.Runtime
                 problems.Add($"{name}: Floor Underlay Cells must be at least 0 and at most Frame Thickness Cells.");
             }
 
+            AddBoardThemeProblems(problems);
+
             if (!(lipDarken >= 0f && lipDarken <= 1f))
             {
                 problems.Add($"{name}: Lip Darken must be from 0 to 1.");
@@ -2760,7 +2746,7 @@ namespace GateRush.Runtime
 
             if (!(badgeHeightCells > 0f && badgeDigitWidthCells > 0f && badgePaddingCells >= 0f))
             {
-                problems.Add($"{name}: Badge Height Cells and Badge Digit Width Cells must be positive, and Badge Padding Cells at least 0; run Gate Rush → Generate Art.");
+                problems.Add($"{name}: Badge Height Cells and Badge Digit Width Cells must be positive, and Badge Padding Cells at least 0; run Gate Rush → Art → Generate Art.");
             }
 
             if (!(blockBadgeInsetCells >= 0f && blockBadgeInsetCells < 0.5f))
@@ -2843,17 +2829,13 @@ namespace GateRush.Runtime
             }
 
             AddIfNotOpaque(problems, contourColor, "Contour Color");
-            AddIfNotOpaque(problems, floorColor, "Floor Color");
-            AddIfNotOpaque(problems, frameColor, "Frame Color");
-            AddIfNotOpaque(problems, backgroundTop, "Background Top");
             AddIfNotOpaque(problems, backgroundBottom, "Background Bottom");
 
             AddIfAlphaOutOfRange(problems, blockLightColor, "Block Light Color");
-            AddIfAlphaOutOfRange(problems, frameLightColor, "Frame Light Color");
 
-            if (!(frameContourOrder < frameLipOrder))
+            if (!(frameContourOrder < frameOrder))
             {
-                problems.Add($"{name}: Frame Contour Order must be below Frame Lip Order, so the shadow sits under the frame and its gates.");
+                problems.Add($"{name}: Frame Contour Order must be below Frame Order, so the shadow sits under the frame and its gates.");
             }
 
             if (!(frameOrder < frameShineOrder && frameShineOrder < gateArrowOutlineOrder && gateArrowOutlineOrder < gateMarkOrder))
@@ -2861,9 +2843,9 @@ namespace GateRush.Runtime
                 problems.Add($"{name}: Frame Shine Order must be above Frame Order, Gate Arrow Outline Order above Frame Shine Order and Gate Mark Order above Gate Arrow Outline Order, so a gate's arrow sits on its outline over the gloss.");
             }
 
-            if (!(gateMarkOrder < blockContourOrder && blockContourOrder < blockLipOrder))
+            if (!(gateMarkOrder < blockContourOrder && blockContourOrder < blockOrder))
             {
-                problems.Add($"{name}: Block Contour Order must be above Gate Mark Order and below Block Lip Order, so a block's shadow sits under every block and over the frame.");
+                problems.Add($"{name}: Block Contour Order must be above Gate Mark Order and below Block Order, so a block's shadow sits under every block and over the frame.");
             }
         }
 
@@ -2900,17 +2882,17 @@ namespace GateRush.Runtime
 
             if (labelShadowMaterial == null)
             {
-                problems.Add($"{name}: Label Shadow Material is not assigned; run Gate Rush → Generate Art.");
+                problems.Add($"{name}: Label Shadow Material is not assigned; run Gate Rush → Art → Generate Art.");
             }
 
             if (labelOutlineFont == null)
             {
-                problems.Add($"{name}: Label Outline Font is not assigned; run Gate Rush → Generate Art.");
+                problems.Add($"{name}: Label Outline Font is not assigned; run Gate Rush → Art → Generate Art.");
             }
 
             if (labelOutlineMaterial == null)
             {
-                problems.Add($"{name}: Label Outline Material is not assigned; run Gate Rush → Generate Art.");
+                problems.Add($"{name}: Label Outline Material is not assigned; run Gate Rush → Art → Generate Art.");
             }
         }
 
@@ -2937,7 +2919,7 @@ namespace GateRush.Runtime
             {
                 if (!(value >= 0f && value < 0.5f))
                 {
-                    problems.Add($"{name}: {shownName} must be at least 0 and below 0.5; run Gate Rush → Generate Art.");
+                    problems.Add($"{name}: {shownName} must be at least 0 and below 0.5; run Gate Rush → Art → Generate Art.");
                 }
             }
 
@@ -3246,17 +3228,11 @@ namespace GateRush.Runtime
                 problems.Add($"{name}: Intro Subtitle and How To Play Subtitle may not be empty.");
             }
 
-            if (!(introTitleFontSize > 0f && introTitleHeightUnits > 0f && introSubtitleFontSize > 0f
-                  && introSubtitleHeightUnits > 0f && introTextFontSize > 0f))
-            {
-                problems.Add($"{name}: Intro Title Font Size, Intro Title Height Units, Intro Subtitle Font Size, Intro Subtitle Height Units and Intro Text Font Size must be positive.");
-            }
-
             AddIntroLookProblems(problems);
 
-            if (!(introIllustrationSizeUnits.x > 0f && introIllustrationSizeUnits.y > 0f))
+            if (!(introPictureSizeUnits.x > 0f && introPictureSizeUnits.y > 0f))
             {
-                problems.Add($"{name}: Intro Illustration Size Units must be positive.");
+                problems.Add($"{name}: Intro Picture Size Units must be positive.");
             }
 
             AddIfNotPositive(problems, introCellUnits, "Intro Cell Units");
@@ -3270,28 +3246,6 @@ namespace GateRush.Runtime
             if (introCount < 1 || introBonusSeconds < 1)
             {
                 problems.Add($"{name}: Intro Count and Intro Bonus Seconds must be at least 1.");
-            }
-
-            if (!(introTextBoxSizeUnits.x > 0f && introTextBoxSizeUnits.y > 0f))
-            {
-                problems.Add($"{name}: Intro Text Box Size Units must be positive.");
-            }
-
-            if (!(introTextPaddingUnits >= 0f && 2f * introTextPaddingUnits < introTextBoxSizeUnits.x
-                  && 2f * introTextPaddingUnits < introTextBoxSizeUnits.y))
-            {
-                problems.Add($"{name}: Intro Text Padding Units must be at least 0 and leave room for the text in Intro Text Box Size Units.");
-            }
-
-            if (!(introSpacingUnits >= 0f) || float.IsInfinity(introSpacingUnits))
-            {
-                problems.Add($"{name}: Intro Spacing Units must be at least 0 and finite.");
-            }
-
-            if (!(introCloseSizeUnits > 0f && introCloseCrossSizeUnits > 0f && introCloseCrossSizeUnits <= introCloseSizeUnits)
-                || float.IsInfinity(introCloseSizeUnits))
-            {
-                problems.Add($"{name}: Intro Close Size Units must be positive and finite, and Intro Close Cross Size Units positive and at most it.");
             }
 
             AddIfNotPositive(problems, introCloseSeconds, "Intro Close Seconds");
@@ -3380,52 +3334,73 @@ namespace GateRush.Runtime
                 problems.Add($"{name}: New Joker Subtitle may not be empty.");
             }
 
-            AddIfNotPositive(problems, newJokerIconSizeUnits, "New Joker Icon Size Units");
+            AddIfNotPositive(problems, newJokerIconUnits, "New Joker Icon Units");
 
-            if (newJokerIconSizeUnits > Mathf.Min(introIllustrationSizeUnits.x, introIllustrationSizeUnits.y))
+            if (newJokerIconUnits > Mathf.Min(introPictureSizeUnits.x, introPictureSizeUnits.y))
             {
-                problems.Add($"{name}: New Joker Icon Size Units must be at most the shorter side of Intro Illustration Size Units, or the icon covers the rows beside it.");
+                problems.Add($"{name}: New Joker Icon Units must be at most the shorter side of Intro Picture Size Units, or the icon covers the rows beside it.");
             }
 
             if (!(newJokerIconColor.a > 0f))
             {
                 problems.Add($"{name}: New Joker Icon Color must not be fully transparent.");
             }
+
+            AddIfUnassigned(problems, introGlowSprite, "Intro Glow Sprite");
+            if (!(introGlowSizeUnits.x > 0f && introGlowSizeUnits.y > 0f))
+            {
+                problems.Add($"{name}: Intro Glow Size Units must be positive on both axes.");
+            }
+
+            if (!(introGlowAlpha > 0f && introGlowAlpha <= 1f))
+            {
+                problems.Add($"{name}: Intro Glow Alpha must be above 0 and at most 1.");
+            }
         }
 
         /// <summary>
-        /// The constraints on the introduction card's theme (Module 41), each
-        /// message naming its field: the font and the four sprites are
-        /// assigned, the panel and text box sprites have a border to be drawn
-        /// 9-sliced, the
-        /// padding is not negative, and the pop takes a positive time from a
-        /// positive scale.
+        /// The constraints on the introduction card's look (Module 50), each
+        /// message naming its field: the font is assigned; the scrim's alpha
+        /// is from 0 to 1; the tag, its text, the sentence's sizes and lines
+        /// and the button's label and size are usable; and the pop takes a
+        /// positive time from a positive scale. The card's shapes are the
+        /// Theme Config's, which reports its own problems.
         /// </summary>
         private void AddIntroLookProblems(List<string> problems)
         {
             if (introFont == null)
             {
-                problems.Add($"{name}: Intro Font is not assigned; assign Assets/ThirdParty/Fonts/Fredoka/Fredoka-Bold SDF.asset.");
+                problems.Add($"{name}: Intro Font is not assigned; run Gate Rush → UI → Build UI Art, which makes and assigns Assets/Art/Fonts/Baloo2-ExtraBold SDF.asset.");
             }
 
-            AddIfUnslicedIntroSprite(problems, introPanelSprite, "Intro Panel Sprite", "Assets/Art/Sprites/UI/panel.png");
-            AddIfUnslicedIntroSprite(problems, introTextBoxSprite, "Intro Text Box Sprite", "Assets/Art/Sprites/UI/pill.png");
-
-            if (introCloseSprite == null)
+            if (!(introScrimAlpha >= 0f && introScrimAlpha <= 1f))
             {
-                problems.Add($"{name}: Intro Close Sprite is not assigned; assign Assets/Art/Sprites/UI/button_round_red.png.");
+                problems.Add($"{name}: Intro Scrim Alpha must be from 0 to 1.");
             }
 
-            if (introCloseCrossSprite == null)
+            if (!(introTagSizeUnits.x > 0f && introTagSizeUnits.y > 0f) || float.IsInfinity(introTagSizeUnits.x) || float.IsInfinity(introTagSizeUnits.y))
             {
-                problems.Add($"{name}: Intro Close Cross Sprite is not assigned; assign Assets/ThirdParty/Kenney/GameIcons/cross.png.");
+                problems.Add($"{name}: Intro Tag Size Units must be positive and finite.");
             }
 
-            if (!(introPanelPaddingUnits >= 0f) || float.IsInfinity(introPanelPaddingUnits))
+            AddIfNotPositive(problems, introTagFontSize, "Intro Tag Font Size");
+            AddIfNotPositive(problems, introSentenceMinFontSize, "Intro Sentence Min Font Size");
+            if (!(introSentenceFontSize >= introSentenceMinFontSize) || float.IsInfinity(introSentenceFontSize))
             {
-                problems.Add($"{name}: Intro Panel Padding Units must be at least 0 and finite.");
+                problems.Add($"{name}: Intro Sentence Font Size must be finite and at least Intro Sentence Min Font Size.");
             }
 
+            if (introSentenceLines < 1)
+            {
+                problems.Add($"{name}: Intro Sentence Lines must be at least 1.");
+            }
+
+            if (string.IsNullOrWhiteSpace(introButtonLabel))
+            {
+                problems.Add($"{name}: Intro Button Label may not be empty.");
+            }
+
+            AddIfNotPositive(problems, introButtonFontSize, "Intro Button Font Size");
             AddIfNotPositive(problems, introPopSeconds, "Intro Pop Seconds");
             AddIfNotPositive(problems, introPopStartScale, "Intro Pop Start Scale");
         }
@@ -3560,10 +3535,10 @@ namespace GateRush.Runtime
                 problems.Add($"{name}: Generator Preview Rim Order must be above Floor Order and Elevator Handle Order, and Generator Preview Order above Generator Preview Rim Order, so the preview shows on the floor and on an elevator's doors.");
             }
 
-            if (!(generatorPreviewOrder < blockLipOrder && generatorPreviewOrder < shutterOrder
+            if (!(generatorPreviewOrder < blockContourOrder && generatorPreviewOrder < shutterOrder
                   && generatorPreviewOrder < liftedBlockOrder))
             {
-                problems.Add($"{name}: Generator Preview Order must be below Block Lip Order, Shutter Order and Lifted Block Order, so every block, a grabbed block's outline and a closed shutter cover the preview.");
+                problems.Add($"{name}: Generator Preview Order must be below Block Contour Order, Shutter Order and Lifted Block Order, so every block, a grabbed block's outline and a closed shutter cover the preview.");
             }
         }
 
@@ -3702,7 +3677,8 @@ namespace GateRush.Runtime
             UnityEditor.Undo.RecordObject(this, "Reset Sorting Orders");
 #endif
             backgroundOrder = DefaultBackgroundOrder;
-            vignetteOrder = DefaultVignetteOrder;
+            trayOrder = DefaultTrayOrder;
+            gateSlotOrder = DefaultGateSlotOrder;
             floorUnderlayOrder = DefaultFloorUnderlayOrder;
             floorOrder = DefaultFloorOrder;
             elevatorRimOrder = DefaultElevatorRimOrder;
@@ -3716,14 +3692,12 @@ namespace GateRush.Runtime
             miniatureStudOrder = DefaultMiniatureStudOrder;
             miniatureGlossOrder = DefaultMiniatureGlossOrder;
             frameContourOrder = DefaultFrameContourOrder;
-            frameLipOrder = DefaultFrameLipOrder;
             frameOrder = DefaultFrameOrder;
             frameShineOrder = DefaultFrameShineOrder;
             gateArrowOutlineOrder = DefaultGateArrowOutlineOrder;
             gateMarkOrder = DefaultGateMarkOrder;
             gateIceOrder = DefaultGateIceOrder;
             blockContourOrder = DefaultBlockContourOrder;
-            blockLipOrder = DefaultBlockLipOrder;
             blockOrder = DefaultBlockOrder;
             layerEdgeOrder = DefaultLayerEdgeOrder;
             layerOrder = DefaultLayerOrder;
@@ -3756,6 +3730,48 @@ namespace GateRush.Runtime
 #endif
         }
 
+        /// <summary>
+        /// The constraints on Module 50's board, each message naming its
+        /// field: the theme config is linked and usable; the tray reaches past
+        /// the floor; the slots, gaps and corners are in range; and the tray
+        /// sorts above the background, under the slots, under the floor.
+        /// </summary>
+        private void AddBoardThemeProblems(List<string> problems)
+        {
+            if (themeConfig == null)
+            {
+                problems.Add($"{name}: Theme Config is not assigned; run Gate Rush → UI → Apply Theme Defaults.");
+            }
+            else
+            {
+                problems.AddRange(themeConfig.Problems());
+            }
+
+            if (!(trayMarginCells > floorUnderlayCells) || float.IsInfinity(trayMarginCells))
+            {
+                problems.Add($"{name}: Tray Margin Cells must be finite and above Floor Underlay Cells, so the tray shows around the floor.");
+            }
+
+            if (!(gateSlotOutsetCells >= 0f && gateSlotOutsetCells < trayMarginCells))
+            {
+                problems.Add($"{name}: Gate Slot Outset Cells must be at least 0 and below Tray Margin Cells.");
+            }
+
+            if (!(cellTileGapCells >= 0f && cellTileGapCells < 0.5f))
+            {
+                problems.Add($"{name}: Cell Tile Gap Cells must be at least 0 and below 0.5, so a tile keeps a face.");
+            }
+
+            AddIfNotPositive(problems, floorCornerCells, "Floor Corner Cells");
+            AddIfNotPositive(problems, gateSlotCornerCells, "Gate Slot Corner Cells");
+            AddIfNotPositive(problems, cellTileCornerCells, "Cell Tile Corner Cells");
+
+            if (!(backgroundOrder < trayOrder && trayOrder < gateSlotOrder && gateSlotOrder < floorUnderlayOrder))
+            {
+                problems.Add($"{name}: Tray Order must be above Background Order and below Gate Slot Order, and Gate Slot Order below Floor Underlay Order, so the tray lies under the slots and the slots under the floor.");
+            }
+        }
+
         private void AddIfNotPositive(List<string> problems, float value, string field)
         {
             if (!(value > 0f) || float.IsInfinity(value))
@@ -3764,28 +3780,11 @@ namespace GateRush.Runtime
             }
         }
 
-        /// <summary>
-        /// An introduction card sprite drawn 9-sliced: reported when it is
-        /// not assigned, naming <paramref name="expectedPath"/>, or when it
-        /// has no border to slice by.
-        /// </summary>
-        private void AddIfUnslicedIntroSprite(List<string> problems, Sprite sprite, string field, string expectedPath)
-        {
-            if (sprite == null)
-            {
-                problems.Add($"{name}: {field} is not assigned; assign {expectedPath}.");
-            }
-            else if (sprite.border == Vector4.zero)
-            {
-                problems.Add($"{name}: {field} is drawn 9-sliced, so it needs a border (Sprite Editor: Border); it has none.");
-            }
-        }
-
         private void AddIfUnassigned(List<string> problems, Sprite sprite, string field)
         {
             if (sprite == null)
             {
-                problems.Add($"{name}: {field} is not assigned; run Gate Rush → Generate Art and assign it from Assets/Art/Generated.");
+                problems.Add($"{name}: {field} is not assigned; run Gate Rush → Art → Generate Art and assign it from Assets/Art/Generated.");
             }
         }
 

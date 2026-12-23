@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GateRush.Runtime;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -62,13 +63,23 @@ namespace GateRush.UI
         /// for instances that raise no events, so there is nothing to
         /// unsubscribe from.
         /// </summary>
-        public static void Respawn<T>(List<T> shown, int count, T prefab, Transform parent, UiConfig config) where T : Component
+        public static void Respawn<T>(List<T> shown, int count, T prefab, Transform parent, UiConfig config) where T : Component =>
+            Respawn(shown, count, prefab, parent, config, null);
+
+        /// <summary>
+        /// <see cref="Respawn{T}(List{T}, int, T, Transform, UiConfig)"/>, each
+        /// new instance also wearing <paramref name="theme"/>'s colours and
+        /// sprites (Module 50): the parts a screen creates after its theme was
+        /// applied. A null theme leaves the theme's tints and sprites as the
+        /// prefab saved them.
+        /// </summary>
+        public static void Respawn<T>(List<T> shown, int count, T prefab, Transform parent, UiConfig config, Theme theme) where T : Component
         {
             DestroyAll(shown);
             for (var i = 0; i < count; i++)
             {
                 var instance = Object.Instantiate(prefab, parent);
-                UiTint.ApplyAll(instance, config);
+                UiTheme.Apply(instance, config, theme);
                 shown.Add(instance);
             }
         }

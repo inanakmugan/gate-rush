@@ -53,8 +53,9 @@ namespace GateRush.UI
     /// Settings. <b>End of Content</b> opens only when the bootstrap asks
     /// (<see cref="ShowEndOfContent"/>); its close button closes it, and its
     /// Restart is the bootstrap's to decide.</para>
-    /// <para><b>The painting</b> behind everything (Module 45) follows the
-    /// campaign level of every state shown, by the UI Config's list.</para>
+    /// <para><b>The painting</b> behind everything (Module 45) is the theme's
+    /// that <see cref="Show"/> is given (Module 50), which the bootstrap picks
+    /// by the campaign position.</para>
     /// <para><b>Motion (Module 47).</b> What is shown changes at once in the
     /// navigation; only the look follows. A new tab's page fades in over the
     /// old one (<see cref="TabPages"/>), its tween carrying this front end as
@@ -100,7 +101,7 @@ namespace GateRush.UI
         [SerializeField] private ProfileOverlay profile;
         [SerializeField] private EndOfContentOverlay endOfContent;
 
-        [Tooltip("The streak bar: a nested instance under the Home Page instance's Streak Area, placed by the UI builder.")]
+        [Tooltip("The streak panel: the Streak Bar nested in the Home Page, placed by the UI builder.")]
         [SerializeField] private StreakBar streakBar;
 
         [Tooltip("Assets/Config/JokerIcons.asset: the joker icons the streak's screens draw.")]
@@ -109,7 +110,7 @@ namespace GateRush.UI
         [Tooltip("Assets/Config/AvatarCatalog.asset: the avatars the top bar and Profile draw, the same asset the bootstrap holds.")]
         [SerializeField] private AvatarCatalog avatarCatalog;
 
-        [Tooltip("The painting behind everything (Module 45): the UI Config's background for the campaign level.")]
+        [Tooltip("The painting behind everything (Module 45): the painting of the theme the front end is shown in (Module 50).")]
         [SerializeField] private Image painting;
 
         [Tooltip("Envelops the screen with the painting, cropped and centred, never stretched; its ratio follows the painting's sprite.")]
@@ -124,6 +125,9 @@ namespace GateRush.UI
         // The screen fade's query (Module 47): while it answers true, Back is
         // ignored. Null until the bootstrap sets it.
         private Func<bool> inputHold;
+
+        // The theme last applied by Show (Module 50); null before the first.
+        private Theme appliedTheme;
 
         // The front end's overlays, in the order of their motions.
         private readonly UiOverlay[] frontEndOverlays =
@@ -367,10 +371,24 @@ namespace GateRush.UI
         }
 
         /// <inheritdoc />
-        public void Show(FrontEndState state)
+        public void Show(FrontEndState state, Theme theme)
         {
+            if (theme == null)
+            {
+                throw new ArgumentNullException(nameof(theme));
+            }
+
             gameObject.SetActive(true);
-            UiTint.ApplyAll(this, config);
+
+            // Only on a change of theme, so reopening Home in the same theme
+            // walks nothing.
+            if (theme != appliedTheme)
+            {
+                UiTheme.Apply(this, config, theme);
+                ShowPainting(theme);
+                appliedTheme = theme;
+            }
+
             EndGoldFlight();
             navigation.Reset();
             shownTab = navigation.Tab;
@@ -383,15 +401,14 @@ namespace GateRush.UI
         {
             shownState = state;
             hasShownState = true;
-            ShowPainting(state.CampaignLevelNumber);
             topBar.Show(state, config, avatarCatalog);
             home.Show(state, config);
-            store.Show(state, config);
+            store.Show(state, config, appliedTheme);
             settings.Show(state, config);
             profile.Show(state, config, avatarCatalog);
-            levels.Show(state.Levels ?? Array.Empty<LevelEntry>(), config);
+            levels.Show(state.Levels ?? Array.Empty<LevelEntry>(), config, appliedTheme);
             lives.Show(state, config);
-            streakBar.Show(state, config, jokerIcons);
+            streakBar.Show(state, config, jokerIcons, appliedTheme);
             winStreak.Show(state, config, jokerIcons);
         }
 
@@ -493,7 +510,9 @@ namespace GateRush.UI
                 return;
             }
 
-            leaderboard.Show(result, config, avatarCatalog);
+            // RequireOpen passed, so Show ran, and Show refreshes: shownState
+            // is the state on screen.
+            leaderboard.Show(result, config, avatarCatalog, shownState.IsDefaultPlayerName, appliedTheme);
         }
 
         /// <inheritdoc />
@@ -567,13 +586,12 @@ namespace GateRush.UI
         }
 
         /// <summary>
-        /// Shows the painting for <paramref name="campaignLevelNumber"/>, null
-        /// once the campaign is over, at its own aspect ratio. The UI Config's
-        /// problems, which <see cref="MissingSetup"/> reports, guarantee one.
+        /// Shows <paramref name="theme"/>'s painting at its own aspect ratio
+        /// (Module 50: the painting is the theme's).
         /// </summary>
-        private void ShowPainting(int? campaignLevelNumber)
+        private void ShowPainting(Theme theme)
         {
-            var sprite = config.BackgroundFor(campaignLevelNumber);
+            var sprite = theme.Painting;
             painting.sprite = sprite;
             if (sprite != null)
             {

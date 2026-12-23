@@ -1,8 +1,8 @@
-using System.Linq;
+using GateRush.Editor;
+using GateRush.Runtime;
 using GateRush.UI;
 using GateRush.UI.Editor;
 using NUnit.Framework;
-using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,43 +12,48 @@ namespace GateRush.Tests
     /// <summary>
     /// Covers the hand-made prefabs after <see cref="HandMadePrefabSettings"/>
     /// has been applied: Button Round's icon sits in the glyph box with no
-    /// offsets; Top Bar's plus icons carry no RectTransform override of their
-    /// own and follow it; the lives count takes the HUD's font size; the
-    /// heart is 86 square with Preserve Aspect and the count stretched in it;
-    /// the avatar fills its 120-unit frame inside a thin rim with no Layout
-    /// Element of its own; the Name Tag stays centred on the frame's bottom
-    /// edge; the gold has a canvas and a raycaster of its own (Module 47);
-    /// the settings button's icon stays hidden with no sprite override (7.8);
-    /// the selected tabs' labels share the largest fixed size at which
-    /// "Leaderboard" fits its tile; and Home's Play button sits just above
-    /// the tab bar, its size kept, and its unused notice line is gone (7.8).
+    /// offsets; Button Primary wears the Theme Config's main button and
+    /// Button Secondary the first theme's secondary button with a theme
+    /// sprite, both sliced at their own scale with the label raised onto the
+    /// face (Module 50); and every hand-made button answers a press
+    /// (Module 47). The Top Bar, the Tab Bar and the Home Page are built by
+    /// the UI builder since Module 50, and covered by
+    /// <see cref="UiPrefabBuilderTests"/>.
     /// </summary>
     /// <remarks>
     /// These read the project's real prefabs, so they fail until the owner
-    /// runs <i>Gate Rush → Apply Hand-Made Prefab Settings</i> after a value
+    /// runs <i>Gate Rush → UI → Apply Hand-Made Prefab Settings</i> after a value
     /// here changes.
     /// </remarks>
     public class HandMadePrefabSettingsTests
     {
-        private static readonly Vector2 Centre = new Vector2(0.5f, 0.5f);
-        private static readonly Vector2 BottomMiddle = new Vector2(0.5f, 0f);
+        // Half a canvas unit: the drawn bounds are whole pixels of the sprite.
+        private const float CrossTolerance = 0.5f;
 
-        // Home's Play button keeps the size it was laid out at by hand.
-        private static readonly Vector2 PlayButtonSize = new Vector2(620f, 190f);
+        // The disabled main button (Module 50's last corrections).
+        private const string DisabledTopHex = "#C9CEE3";
+        private const string DisabledFootHex = "#AEB5D1";
+        private const string DisabledLipHex = "#8A92B5";
 
-        // The tab labels' font is searched in whole sizes.
-        private const float FontSizeStep = 1f;
+        // One step of an 8-bit channel.
+        private const float ChannelTolerance = 1f / 255f;
 
         private GameObject buttonRound;
-        private GameObject topBar;
+        private GameObject buttonPrimary;
+        private GameObject buttonSecondary;
+        private ThemeConfig themes;
 
         [OneTimeSetUp]
         public void LoadPrefabs()
         {
             buttonRound = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.ButtonRoundPath);
-            topBar = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.TopBarPath);
+            buttonPrimary = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.ButtonPrimaryPath);
+            buttonSecondary = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.ButtonSecondaryPath);
+            themes = AssetDatabase.LoadAssetAtPath<ThemeConfig>(ThemeDefaults.ConfigPath);
             Assert.IsNotNull(buttonRound, HandMadePrefabSettings.ButtonRoundPath);
-            Assert.IsNotNull(topBar, HandMadePrefabSettings.TopBarPath);
+            Assert.IsNotNull(buttonPrimary, HandMadePrefabSettings.ButtonPrimaryPath);
+            Assert.IsNotNull(buttonSecondary, HandMadePrefabSettings.ButtonSecondaryPath);
+            Assert.IsNotNull(themes, ThemeDefaults.ConfigPath);
         }
 
         [Test]
@@ -56,201 +61,165 @@ namespace GateRush.Tests
         {
             var icon = Rect(buttonRound, HandMadePrefabSettings.ButtonRoundIconPath);
 
-            AssertGlyphBox(icon, HandMadePrefabSettings.ButtonRoundIconPath);
+            Assert.AreEqual(HandMadePrefabSettings.GlyphAnchorMin, icon.anchorMin);
+            Assert.AreEqual(HandMadePrefabSettings.GlyphAnchorMax, icon.anchorMax);
+            Assert.AreEqual(Vector2.zero, icon.anchoredPosition, "no offset");
+            Assert.AreEqual(Vector2.zero, icon.sizeDelta, "no offset");
         }
 
-        [TestCase(HandMadePrefabSettings.GoldPlusIconPath)]
-        [TestCase(HandMadePrefabSettings.LivesPlusIconPath)]
-        public void TopBar_PlusIcon_HasNoRectOverrideAndFollowsButtonRound(string path)
+        [Test]
+        public void ButtonPrimary_Face_IsTheMainButtonSlicedAtItsOwnScaleInWhite()
         {
-            // Loaded as contents, as the command edits it, so the nested
-            // Button Round instance reports its overrides.
-            var contents = PrefabUtility.LoadPrefabContents(HandMadePrefabSettings.TopBarPath);
-            try
+            var image = Rect(buttonPrimary, HandMadePrefabSettings.ButtonPrimaryRootPath).GetComponent<Image>();
+
+            Assert.AreEqual(themes.MainButtonOf(Mathf.RoundToInt(HandMadePrefabSettings.ButtonHeight)), image.sprite, "the Theme Config's green main button baked for it");
+            Assert.AreEqual(Image.Type.Sliced, image.type);
+            Assert.AreEqual(1f, image.pixelsPerUnitMultiplier, "drawn at its own scale");
+            Assert.AreEqual(Color.white, image.color, "the sprite keeps its own colours");
+        }
+
+        [Test]
+        public void ButtonPrimary_Disabled_IsTheGreyMainButtonInTheSameBakedShapeWithAWhiteLabel()
+        {
+            var button = Rect(buttonPrimary, HandMadePrefabSettings.ButtonPrimaryRootPath).GetComponent<Button>();
+            var label = Rect(buttonPrimary, HandMadePrefabSettings.ButtonPrimaryLabelPath).GetComponent<TMPro.TMP_Text>();
+            var height = Mathf.RoundToInt(HandMadePrefabSettings.ButtonHeight);
+
+            var disabled = button.spriteState.disabledSprite;
+
+            Assert.AreEqual(Selectable.Transition.SpriteSwap, button.transition, "the disabled look is a sprite");
+            Assert.AreEqual(themes.DisabledMainButtonOf(height), disabled, "the Theme Config's disabled main button for its height");
+            Assert.AreEqual(themes.MainButtonOf(height).border, disabled.border, "the same baked shape as the green face");
+            Assert.AreEqual(themes.MainButtonOf(height).rect.size, disabled.rect.size, "the same baked shape as the green face");
+            Assert.AreEqual(Color.white, label.color, "its label stays white");
+            AssertColourNear(DisabledTopHex, themes.DisabledTop);
+            AssertColourNear(DisabledFootHex, themes.DisabledFoot);
+            AssertColourNear(DisabledLipHex, themes.DisabledLip);
+        }
+
+        [Test]
+        public void ButtonPrimary_Face_IsBakedForItsHeightSoNothingStretches()
+        {
+            // Baked at the button's own height, its top and bottom borders
+            // take the whole of it: drawn there, no row of its gradient is
+            // stretched, and the gradient runs from the top edge to the lip.
+            var rect = Rect(buttonPrimary, HandMadePrefabSettings.ButtonPrimaryRootPath);
+            var sprite = rect.GetComponent<Image>().sprite;
+
+            Assert.AreEqual(HandMadePrefabSettings.ButtonHeight, rect.sizeDelta.y, "the popups' button height");
+            Assert.AreEqual(rect.sizeDelta.y, sprite.border.y + sprite.border.w, 1e-3f, "the borders take the whole height");
+            Assert.AreEqual(rect.sizeDelta.y, sprite.rect.height, 1e-3f, "the sprite is the button's height at its own scale");
+        }
+
+        [Test]
+        public void ButtonSecondary_Face_IsTheFirstThemesSecondaryButtonSwappedByTheTheme()
+        {
+            var rect = Rect(buttonSecondary, HandMadePrefabSettings.ButtonSecondaryRootPath);
+            var image = rect.GetComponent<Image>();
+            var themeSprite = rect.GetComponent<UiThemeSprite>();
+            var button = rect.GetComponent<Button>();
+
+            var height = Mathf.RoundToInt(HandMadePrefabSettings.ButtonHeight);
+            Assert.AreEqual(themes.Themes[0].SurfaceOf(ThemeSurface.SecondaryButton, height), image.sprite);
+            Assert.AreEqual(Image.Type.Sliced, image.type);
+            Assert.AreEqual(1f, image.pixelsPerUnitMultiplier, "drawn at its own scale");
+            Assert.IsNotNull(themeSprite, "each screen's theme swaps it");
+            using (var serialized = new SerializedObject(themeSprite))
             {
-                var icon = Rect(contents, path);
-                var instanceRoot = PrefabUtility.GetNearestPrefabInstanceRoot(icon);
-
-                var overridden = PrefabUtility.GetObjectOverrides(instanceRoot).Any(objectOverride => objectOverride.instanceObject == icon);
-
-                Assert.IsFalse(overridden, $"{path} carries RectTransform overrides of its own");
-                AssertGlyphBox(icon, path);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(contents);
-            }
-        }
-
-        [Test]
-        public void TopBar_LivesCount_IsTheHudsFontSize()
-        {
-            var count = Rect(topBar, HandMadePrefabSettings.LivesCountPath).GetComponent<TMP_Text>();
-
-            Assert.IsNotNull(count, HandMadePrefabSettings.LivesCountPath);
-            Assert.AreEqual(UiPrefabBuilder.LivesCountFontSize, count.fontSize, "the Level HUD's lives count size");
-        }
-
-        [Test]
-        public void TopBar_Heart_IsEightySixSquareWithPreserveAspectAndTheCountInside()
-        {
-            var heart = Rect(topBar, HandMadePrefabSettings.HeartPath);
-            var layout = heart.GetComponent<LayoutElement>();
-            var image = heart.GetComponent<Image>();
-            var count = Rect(topBar, HandMadePrefabSettings.LivesCountPath);
-
-            Assert.IsNotNull(layout, HandMadePrefabSettings.HeartPath);
-            Assert.AreEqual(HandMadePrefabSettings.TopBarHeartSize, layout.preferredWidth);
-            Assert.AreEqual(HandMadePrefabSettings.TopBarHeartSize, layout.preferredHeight);
-            Assert.IsTrue(image.preserveAspect, "Preserve Aspect stays on");
-            Assert.AreEqual(heart, count.parent, "the count is in the heart");
-            Assert.AreEqual(Vector2.zero, count.anchorMin, "stretched in the heart");
-            Assert.AreEqual(Vector2.one, count.anchorMax, "stretched in the heart");
-        }
-
-        [Test]
-        public void TopBar_Avatar_FillsTheFrameInsideItsRim()
-        {
-            var frameLayout = Rect(topBar, HandMadePrefabSettings.AvatarFramePath).GetComponent<LayoutElement>();
-            var avatar = Rect(topBar, HandMadePrefabSettings.AvatarPath);
-
-            Assert.IsNotNull(frameLayout, HandMadePrefabSettings.AvatarFramePath);
-            Assert.AreEqual(HandMadePrefabSettings.AvatarFrameSize, frameLayout.preferredWidth);
-            Assert.AreEqual(HandMadePrefabSettings.AvatarFrameSize, frameLayout.preferredHeight);
-            Assert.AreEqual(HandMadePrefabSettings.AvatarAnchorMin, avatar.anchorMin);
-            Assert.AreEqual(HandMadePrefabSettings.AvatarAnchorMax, avatar.anchorMax);
-            Assert.AreEqual(Vector2.zero, avatar.anchoredPosition, "no offset");
-            Assert.AreEqual(Vector2.zero, avatar.sizeDelta, "no offset");
-            Assert.IsNull(avatar.GetComponent<LayoutElement>(), "the anchors size the avatar; no Layout Element");
-        }
-
-        [Test]
-        public void TopBar_Gold_HasItsOwnCanvasSortingWithItsParentAndARaycasterForItsPlus()
-        {
-            // Module 47: a coin flight lifts this canvas over a scrim; at rest
-            // it sorts with the bar, and its raycaster keeps the "+" pressable.
-            var gold = Rect(topBar, HandMadePrefabSettings.TopBarGoldPath);
-            var canvas = gold.GetComponent<Canvas>();
-
-            Assert.IsNotNull(canvas, $"{HandMadePrefabSettings.TopBarGoldPath} has a Canvas");
-
-            // The saved flag, not the getter: Top Bar has no canvas above this
-            // one, so loaded on its own it is a root canvas, whose
-            // overrideSorting getter reads false whatever was saved.
-            using (var serialized = new SerializedObject(canvas))
-            {
-                Assert.IsFalse(serialized.FindProperty("m_OverrideSorting").boolValue, "it sorts with its parent at rest");
+                Assert.AreEqual((int)ThemeSurface.SecondaryButton, serialized.FindProperty("surface").intValue);
+                Assert.AreEqual(height, serialized.FindProperty("height").intValue, "the height its sprite is baked for");
+                Assert.AreEqual(image, serialized.FindProperty("target").objectReferenceValue);
             }
 
-            Assert.IsNotNull(gold.GetComponent<GraphicRaycaster>(), "the gold's '+' stays pressable");
-            Assert.AreEqual(canvas, Rect(topBar, HandMadePrefabSettings.GoldPlusIconPath).GetComponentInParent<Canvas>(true), "the '+' is on it");
+            Assert.IsNull(button.spriteState.pressedSprite, "no pressed sprite undoes the theme's");
+            Assert.IsNull(button.spriteState.disabledSprite, "no disabled sprite undoes the theme's");
+        }
+
+        [TestCase(HandMadePrefabSettings.ButtonPrimaryPath, HandMadePrefabSettings.ButtonPrimaryLabelPath, HandMadePrefabSettings.PrimaryLabelRaise)]
+        [TestCase(HandMadePrefabSettings.ButtonSecondaryPath, HandMadePrefabSettings.ButtonSecondaryLabelPath, HandMadePrefabSettings.SecondaryLabelRaise)]
+        public void Button_Label_IsRaisedHalfItsLipOntoTheFace(string prefabPath, string labelPath, float raise)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+
+            var label = Rect(prefab, labelPath);
+
+            Assert.AreEqual(new Vector2(0f, raise), label.anchoredPosition);
+        }
+
+        // ----- Module 50, pass 3: the level button and the red close ------------
+
+        [Test]
+        public void LevelButton_Face_IsTheThemesLevelButtonAtItsSideSwappedByTheTheme()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.LevelButtonPath);
+            var rect = Rect(prefab, HandMadePrefabSettings.LevelButtonRootPath);
+            var image = rect.GetComponent<Image>();
+            var themeSprite = rect.GetComponent<UiThemeSprite>();
+
+            var side = HandMadePrefabSettings.LevelButtonSize;
+
+            Assert.AreEqual(new Vector2(side, side), rect.sizeDelta);
+            Assert.AreEqual(themes.Themes[0].SurfaceOf(ThemeSurface.LevelButton), image.sprite);
+            Assert.AreEqual(Color.white, image.color, "the sprite keeps its own colours");
+            Assert.IsNotNull(themeSprite, "each screen's theme swaps it");
+            Assert.IsTrue(themeSprite.enabled);
+            Assert.AreEqual(Selectable.Transition.None, rect.GetComponent<Button>().transition, "its looks are children");
         }
 
         [Test]
-        public void TopBar_SettingsIcon_StaysHidden()
+        public void LevelButton_Looks_AreTheGreenFaceAndTheDeepLockedLookUnderAWhiteNumber()
         {
-            // The cog is the settings button's face; its own icon is hidden,
-            // which is what lets 7.8 revert that icon's sprite unseen.
-            var icon = Rect(topBar, HandMadePrefabSettings.SettingsIconPath);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.LevelButtonPath);
+            var completed = Rect(prefab, HandMadePrefabSettings.LevelButtonCompletedPath);
+            var locked = Rect(prefab, HandMadePrefabSettings.LevelButtonLockedPath);
+            var number = Rect(prefab, HandMadePrefabSettings.LevelButtonNumberPath);
 
-            Assert.IsFalse(icon.gameObject.activeSelf, $"{HandMadePrefabSettings.SettingsIconPath} stays hidden");
+            var lockedTint = locked.GetComponent<UiTint>();
+
+            Assert.AreEqual(themes.LevelButtonPlayed, completed.GetComponent<Image>().sprite, "played: the green face");
+            Assert.AreEqual(themes.RoundedShape, locked.GetComponent<Image>().sprite, "locked: the flat shape, no lip");
+            Assert.IsNotNull(lockedTint);
+            Assert.AreEqual(UiColorRole.Deep, lockedTint.Role, "locked: the theme's deep");
+            Assert.IsFalse(locked.gameObject.activeSelf, "saved hidden: the game never locks a level");
+            Assert.That(number.GetSiblingIndex(), Is.GreaterThan(completed.GetSiblingIndex()).And.GreaterThan(locked.GetSiblingIndex()));
+            Assert.AreEqual(Color.white, number.GetComponent<TMPro.TMP_Text>().color, "the numbers are white");
         }
 
         [Test]
-        public void TopBar_SettingsIcon_HasNoSpriteOverrideAndFollowsButtonRound()
+        public void ButtonClose_Face_IsTheRedSquareInEveryTheme()
         {
-            // Loaded as contents, as the command edits it, so the nested
-            // Button Round instance reports its overrides.
-            var contents = PrefabUtility.LoadPrefabContents(HandMadePrefabSettings.TopBarPath);
-            try
-            {
-                var icon = Rect(contents, HandMadePrefabSettings.SettingsIconPath).GetComponent<Image>();
-                var buttonRoundIcon = Rect(buttonRound, HandMadePrefabSettings.ButtonRoundIconPath).GetComponent<Image>();
-                Assert.IsNotNull(icon, HandMadePrefabSettings.SettingsIconPath);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.ButtonClosePath);
+            var rect = Rect(prefab, HandMadePrefabSettings.ButtonCloseRootPath);
+            var themeSprite = rect.GetComponent<UiThemeSprite>();
 
-                using (var serialized = new SerializedObject(icon))
-                {
-                    Assert.IsFalse(serialized.FindProperty("m_Sprite").prefabOverride, "no leftover sprite override");
-                }
+            var image = rect.GetComponent<Image>();
 
-                Assert.AreEqual(buttonRoundIcon.sprite, icon.sprite, "the icon follows Button Round's glyph");
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(contents);
-            }
+            Assert.AreEqual(themes.CloseButton, image.sprite);
+            Assert.AreEqual(HandMadePrefabSettings.ButtonCloseSize, rect.sizeDelta);
+            Assert.IsTrue(themeSprite == null || !themeSprite.enabled, "no theme swaps the red face");
+        }
+
+        private static void AssertColourNear(string hex, Color actual)
+        {
+            Assert.IsTrue(ColorUtility.TryParseHtmlString(hex, out var expected), hex);
+            Assert.AreEqual(expected.r, actual.r, ChannelTolerance, $"{hex}: red");
+            Assert.AreEqual(expected.g, actual.g, ChannelTolerance, $"{hex}: green");
+            Assert.AreEqual(expected.b, actual.b, ChannelTolerance, $"{hex}: blue");
         }
 
         [Test]
-        public void TopBar_NameTag_StaysCentredOnTheFramesBottomEdge()
+        public void ButtonClose_Cross_DrawnShapeIsHalfTheFaceAboveTheLip()
         {
-            var tag = Rect(topBar, HandMadePrefabSettings.NameTagPath);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.ButtonClosePath);
+            var icon = Rect(prefab, HandMadePrefabSettings.ButtonCloseIconPath);
+            var sprite = icon.GetComponent<Image>().sprite;
 
-            Assert.AreEqual(Rect(topBar, HandMadePrefabSettings.AvatarFramePath), tag.parent);
-            Assert.AreEqual(BottomMiddle, tag.anchorMin);
-            Assert.AreEqual(BottomMiddle, tag.anchorMax);
-            Assert.AreEqual(Centre, tag.pivot, "its middle on the edge");
-            Assert.AreEqual(Vector2.zero, tag.anchoredPosition);
-        }
+            var faceHeight = UiArtRecipe.CloseButtonHeightPixels - UiArtRecipe.CloseButtonLipPixels;
+            var box = (icon.anchorMax.y - icon.anchorMin.y) * UiArtRecipe.CloseButtonHeightPixels;
+            var drawn = box * GlyphBounds.Fraction(sprite);
 
-        [Test]
-        public void TabBar_Labels_ShareTheLargestFontThatFitsLeaderboard()
-        {
-            var contents = PrefabUtility.LoadPrefabContents(HandMadePrefabSettings.TabBarPath);
-            try
-            {
-                var labels = HandMadePrefabSettings.TabLabelPaths.Select(path => Rect(contents, path).GetComponent<TMP_Text>()).ToList();
-                var longest = labels.Last();
-                var tile = (RectTransform)longest.transform.parent;
-                var room = HandMadePrefabSettings.TabLabelRoom(tile.sizeDelta.x);
-                var size = longest.fontSize;
-
-                foreach (var label in labels)
-                {
-                    Assert.IsFalse(label.enableAutoSizing, $"{label.name}: one fixed size");
-                    Assert.AreEqual(size, label.fontSize, $"{label.text}: the same size as Leaderboard");
-                    Assert.AreEqual(TextWrappingModes.NoWrap, label.textWrappingMode, $"{label.text}: one line");
-                    Assert.AreEqual(room - tile.sizeDelta.x, ((RectTransform)label.transform).sizeDelta.x, $"{label.text}: inset to the face less the margin");
-                }
-
-                var width = longest.GetPreferredValues(longest.text).x;
-                longest.fontSize = size + FontSizeStep;
-                var widthOneLarger = longest.GetPreferredValues(longest.text).x;
-
-                Assert.That(width, Is.LessThanOrEqualTo(room), "Leaderboard fits its tile's face with the margin");
-                Assert.That(
-                    size >= HandMadePrefabSettings.TabLabelMaxFontSize || widthOneLarger > room, "the largest such size, up to the cap");
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(contents);
-            }
-        }
-
-        [Test]
-        public void HomePage_PlayButton_SitsJustAboveTheTabBar()
-        {
-            var homePage = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.HomePagePath);
-            Assert.IsNotNull(homePage, HandMadePrefabSettings.HomePagePath);
-            var play = Rect(homePage, HandMadePrefabSettings.PlayButtonPath);
-            var bottom = HandMadePrefabSettings.BottomCentre;
-
-            Assert.AreEqual(bottom, play.anchorMin, "pinned to the page's foot, which is the tab bar's top");
-            Assert.AreEqual(bottom, play.anchorMax);
-            Assert.AreEqual(bottom, play.pivot);
-            Assert.AreEqual(new Vector2(0f, HandMadePrefabSettings.PlayButtonBottomGap), play.anchoredPosition, "a gap above the tab bar");
-            Assert.AreEqual(PlayButtonSize, play.sizeDelta, "its size kept");
-        }
-
-        [Test]
-        public void HomePage_Notice_IsRemoved()
-        {
-            var homePage = AssetDatabase.LoadAssetAtPath<GameObject>(HandMadePrefabSettings.HomePagePath);
-            Assert.IsNotNull(homePage, HandMadePrefabSettings.HomePagePath);
-
-            var notice = HandMadePrefabSettings.FindByPath(homePage, HandMadePrefabSettings.NoticePath);
-
-            Assert.IsNull(notice, $"'{HandMadePrefabSettings.NoticePath}' is unused since Module 49 and removed");
+            Assert.That(icon.GetComponent<Image>().preserveAspect, Is.True, "the cross keeps its shape in its box");
+            Assert.AreEqual(HandMadePrefabSettings.CrossShare * faceHeight, drawn, CrossTolerance, "the drawn cross, not its sprite's box, is half the face");
         }
 
         // ----- Module 47, pass 3: every hand-made button answers a press -----
@@ -258,10 +227,6 @@ namespace GateRush.Tests
         [TestCase(HandMadePrefabSettings.ButtonPrimaryPath, HandMadePrefabSettings.ButtonPrimaryRootPath)]
         [TestCase(HandMadePrefabSettings.ButtonRoundPath, HandMadePrefabSettings.ButtonRoundRootPath)]
         [TestCase(HandMadePrefabSettings.LevelButtonPath, HandMadePrefabSettings.LevelButtonRootPath)]
-        [TestCase(HandMadePrefabSettings.TabBarPath, HandMadePrefabSettings.HomeTabPath)]
-        [TestCase(HandMadePrefabSettings.TabBarPath, HandMadePrefabSettings.StoreTabPath)]
-        [TestCase(HandMadePrefabSettings.TabBarPath, HandMadePrefabSettings.LeaderboardTabPath)]
-        [TestCase(HandMadePrefabSettings.TopBarPath, HandMadePrefabSettings.AvatarPath)]
         public void Button_AtItsPath_HasAPressOnItsOwnObjectReadingTheUiConfig(string prefabPath, string path)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
@@ -276,9 +241,8 @@ namespace GateRush.Tests
             Assert.AreEqual(AssetDatabase.LoadAssetAtPath<UiConfig>(UiPrefabBuilder.UiConfigPath), press.Config, $"{path}'s press reads the UI Config");
         }
 
-        [TestCase("Assets/Prefabs/UI/Button Secondary.prefab")]
+        [TestCase(HandMadePrefabSettings.ButtonSecondaryPath)]
         [TestCase("Assets/Prefabs/UI/Button Close.prefab")]
-        [TestCase(HandMadePrefabSettings.HomePagePath)]
         public void Prefab_ThatFollowsAnotherButton_InheritsItsPress(string prefabPath)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
@@ -298,14 +262,6 @@ namespace GateRush.Tests
             var found = HandMadePrefabSettings.FindByPath(root, path) as RectTransform;
             Assert.IsNotNull(found, path);
             return found;
-        }
-
-        private static void AssertGlyphBox(RectTransform icon, string path)
-        {
-            Assert.AreEqual(HandMadePrefabSettings.GlyphAnchorMin, icon.anchorMin, path);
-            Assert.AreEqual(HandMadePrefabSettings.GlyphAnchorMax, icon.anchorMax, path);
-            Assert.AreEqual(Vector2.zero, icon.anchoredPosition, $"{path}: no offset");
-            Assert.AreEqual(Vector2.zero, icon.sizeDelta, $"{path}: no offset");
         }
     }
 }

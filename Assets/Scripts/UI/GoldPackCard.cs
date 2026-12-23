@@ -8,14 +8,18 @@ using UnityEngine.UI;
 namespace GateRush.UI
 {
     /// <summary>
-    /// One gold pack on the Store (Module 36, D72): the coin stack, the
-    /// amount, a ribbon where the pack has one, and a button with the price
-    /// text of the purchase service. Created by <see cref="StoreScreen"/> from
-    /// the Gold Pack Card prefab, one per offer. A press raises
+    /// One gold pack on the Store (Module 36, D72; Module 50): a picture of
+    /// coins by the pack's place in the list, the amount, a tag where the
+    /// pack has one, and a button with the price text of the purchase
+    /// service. Created by <see cref="StoreScreen"/> and the level's gold
+    /// packs from the Gold Pack Card prefab, one per offer. A press raises
     /// <see cref="BuyRequested"/> with the pack's product id.
     /// </summary>
     public sealed class GoldPackCard : MonoBehaviour
     {
+        [Tooltip("The pictures by the pack's place in the list, from the first: one coin, a pile, three piles. A place past the last shows the last.")]
+        [SerializeField] private GameObject[] pictures;
+
         [Tooltip("The gold, as '1,500'.")]
         [SerializeField] private TMP_Text amountLabel;
 
@@ -38,12 +42,20 @@ namespace GateRush.UI
         public string ProductId => productId;
 
         /// <summary>
-        /// Shows <paramref name="offer"/>, with <paramref name="ribbonText"/>
-        /// on the ribbon, or no ribbon when it is null or empty.
+        /// Shows <paramref name="offer"/>, the picture of its
+        /// <paramref name="place"/> in the list, counted from 0, and
+        /// <paramref name="ribbonText"/> on the tag, or no tag when it is null
+        /// or empty.
         /// </summary>
-        public void Show(GoldOffer offer, string ribbonText, UiConfig config)
+        public void Show(GoldOffer offer, int place, string ribbonText, UiConfig config)
         {
             productId = offer.ProductId;
+            var shown = PictureOf(place, pictures.Length);
+            for (var i = 0; i < pictures.Length; i++)
+            {
+                pictures[i].SetActive(i == shown);
+            }
+
             amountLabel.text = StoreTexts.GoldAmount(offer.Gold, config);
             priceLabel.text = offer.PriceText;
             var hasRibbon = !string.IsNullOrEmpty(ribbonText);
@@ -51,9 +63,42 @@ namespace GateRush.UI
             ribbonLabel.text = hasRibbon ? ribbonText : string.Empty;
         }
 
+        /// <summary>
+        /// The index of the picture a pack at <paramref name="place"/>, counted
+        /// from 0, shows among <paramref name="pictureCount"/>: its own, or the
+        /// last for a place past it.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="place"/> is negative or <paramref name="pictureCount"/> is not positive.</exception>
+        public static int PictureOf(int place, int pictureCount)
+        {
+            if (place < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(place), place, "A place in the list is never negative.");
+            }
+
+            if (pictureCount <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(pictureCount), pictureCount, "A card holds at least one picture.");
+            }
+
+            return Math.Min(place, pictureCount - 1);
+        }
+
         /// <summary>Adds each unassigned part to <paramref name="missing"/>.</summary>
         public void AddMissing(List<string> missing)
         {
+            if (pictures == null || pictures.Length == 0)
+            {
+                missing.Add($"{nameof(GoldPackCard)}.{nameof(pictures)}");
+            }
+            else
+            {
+                for (var i = 0; i < pictures.Length; i++)
+                {
+                    UiParts.AddIfMissing(missing, pictures[i], nameof(GoldPackCard), $"{nameof(pictures)}[{i}]");
+                }
+            }
+
             UiParts.AddIfMissing(missing, amountLabel, nameof(GoldPackCard), nameof(amountLabel));
             UiParts.AddIfMissing(missing, ribbon, nameof(GoldPackCard), nameof(ribbon));
             UiParts.AddIfMissing(missing, ribbonLabel, nameof(GoldPackCard), nameof(ribbonLabel));

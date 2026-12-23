@@ -3,39 +3,62 @@ using UnityEngine;
 namespace GateRush.Runtime
 {
     /// <summary>
-    /// Fills the camera's view behind the board with the background (Module
-    /// 15): a vertical gradient from <see cref="RuntimeConfig.BackgroundBottom"/>
-    /// — the camera's clear colour — up to
-    /// <see cref="RuntimeConfig.BackgroundTop"/>, drawn as the generated ramp
-    /// sprite, and a soft vignette over it. Two renderers, both children of
-    /// this object, refitted whenever the camera is.
+    /// Fills the camera's view behind the board with the theme's sky (Module
+    /// 50): the top of its painting, blurred ahead of time by Build UI Art,
+    /// drawn by one renderer, "Sky", a child of this object, that covers the
+    /// whole view at the sprite's own aspect, cropped and centred, never
+    /// stretched. Refitted whenever the camera is.
     /// </summary>
     public sealed class BackgroundView : MonoBehaviour
     {
+        /// <summary>The name of the sky's renderer under this object.</summary>
+        public const string SkyName = "Sky";
+
         private RuntimeConfig config;
-        private SpriteRenderer ramp;
-        private SpriteRenderer vignette;
+        private SpriteRenderer sky;
 
         /// <summary>
-        /// Binds the view to <paramref name="config"/>, creating its two
-        /// renderers the first time and recolouring them on every call. Call
-        /// before <see cref="Fit"/>.
+        /// Binds the view to <paramref name="config"/>, creating the sky's
+        /// renderer the first time. It shows nothing until
+        /// <see cref="Show"/>. Call before <see cref="Fit"/>.
         /// </summary>
         public void Initialize(RuntimeConfig config)
         {
             this.config = config;
-            ramp = Prepare(ramp, "Gradient", config.BackgroundRampSprite, config.BackgroundTop, config.BackgroundOrder);
-            vignette = Prepare(vignette, "Vignette", config.VignetteSprite, config.VignetteColor, config.VignetteOrder);
+            if (sky == null)
+            {
+                var go = new GameObject(SkyName);
+                go.transform.SetParent(transform, false);
+                sky = go.AddComponent<SpriteRenderer>();
+            }
+
+            sky.sharedMaterial = config.SpriteMaterial;
+            sky.color = Color.white;
+            sky.sortingOrder = config.BackgroundOrder;
         }
 
         /// <summary>
-        /// Centres the background on <paramref name="camera"/> and stretches it
-        /// over the camera's whole orthographic view. Call after every change
-        /// to the camera's size, position or aspect.
+        /// Shows <paramref name="theme"/>'s sky. Changes the sprite only when it
+        /// differs; call <see cref="Fit"/> after it, as the new sprite may have
+        /// another aspect.
+        /// </summary>
+        public void Show(Theme theme)
+        {
+            if (sky != null && theme != null && sky.sprite != theme.Sky)
+            {
+                sky.sprite = theme.Sky;
+            }
+        }
+
+        /// <summary>
+        /// Centres the sky on <paramref name="camera"/> and scales it, at its
+        /// own aspect, to cover the camera's whole orthographic view. Call
+        /// after every change to the camera's size, position or aspect, and
+        /// after <see cref="Show"/>.
         /// </summary>
         public void Fit(Camera camera)
         {
-            if (config == null)
+            if (config == null || sky == null || sky.sprite == null)
             {
                 return;
             }
@@ -44,33 +67,22 @@ namespace GateRush.Runtime
             transform.position = new Vector3(cameraPosition.x, cameraPosition.y, transform.position.z);
 
             var height = camera.orthographicSize * 2f;
-            var view = new Vector2(height * camera.aspect, height);
-            Stretch(ramp, view);
-            Stretch(vignette, view);
+            Cover(sky, new Vector2(height * camera.aspect, height));
         }
 
-        private SpriteRenderer Prepare(SpriteRenderer renderer, string childName, Sprite sprite, Color color, int order)
-        {
-            if (renderer == null)
-            {
-                var go = new GameObject(childName);
-                go.transform.SetParent(transform, false);
-                renderer = go.AddComponent<SpriteRenderer>();
-            }
+        /// <summary>
+        /// The uniform scale at which a sprite of <paramref name="spriteSize"/>
+        /// covers <paramref name="view"/>: the larger of the two ratios, so
+        /// one side fits and the other overhangs, cropped evenly.
+        /// </summary>
+        public static float CoverScale(Vector2 spriteSize, Vector2 view) =>
+            Mathf.Max(view.x / spriteSize.x, view.y / spriteSize.y);
 
-            renderer.sprite = sprite;
-            renderer.sharedMaterial = config.SpriteMaterial;
-            renderer.color = color;
-            renderer.sortingOrder = order;
-            return renderer;
-        }
-
-        /// <summary>Scales <paramref name="renderer"/> to cover <paramref name="size"/> world units, whatever the sprite's pixels per unit.</summary>
-        private static void Stretch(SpriteRenderer renderer, Vector2 size)
+        private static void Cover(SpriteRenderer renderer, Vector2 view)
         {
-            var bounds = renderer.sprite.bounds.size;
+            var scale = CoverScale(renderer.sprite.bounds.size, view);
             renderer.transform.localPosition = Vector3.zero;
-            renderer.transform.localScale = new Vector3(size.x / bounds.x, size.y / bounds.y, 1f);
+            renderer.transform.localScale = new Vector3(scale, scale, 1f);
         }
     }
 }

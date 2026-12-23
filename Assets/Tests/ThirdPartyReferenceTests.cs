@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using GateRush.Editor;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -14,18 +13,13 @@ namespace GateRush.Tests
 {
     /// <summary>
     /// Covers the project after the 7.8 cleanup, by reading its real assets:
-    /// nothing uses a file <see cref="ThirdPartyCleanup"/> deletes or Lilita
-    /// One's old place; no sprite or font in the UI prefabs points there; no
-    /// prefab, config, scene or the sprite atlas holds a GUID that no longer
-    /// resolves; the kept packs keep their licences; and Lilita One sits in
-    /// <see cref="ThirdPartyFontMove.TargetFolder"/> with its licence.
+    /// nothing uses a file <see cref="RemovedThirdPartyFiles"/> lists as
+    /// deleted or Lilita One's old place; no sprite or font in the UI prefabs
+    /// points there; no prefab, config, scene or the sprite atlas holds a
+    /// GUID that no longer resolves; the kept packs keep their licences; the
+    /// removed folders are gone; and Lilita One sits in
+    /// <see cref="RemovedThirdPartyFiles.FontTargetFolder"/> with its licence.
     /// </summary>
-    /// <remarks>
-    /// The dependency tests fail until <i>Gate Rush → Apply Hand-Made Prefab
-    /// Settings</i> has removed the Top Bar's cog override; the font tests
-    /// until <i>Gate Rush → Move Fonts To Third Party</i> has run; and the
-    /// licence test until the owner adds Lilita One's OFL.txt.
-    /// </remarks>
     public class ThirdPartyReferenceTests
     {
         private const string UiPrefabFolder = "Assets/Prefabs/UI";
@@ -43,6 +37,7 @@ namespace GateRush.Tests
         {
             "Assets/ThirdParty/Kenney/GameIcons/License.txt",
             "Assets/ThirdParty/Kenney/UIPack/License.txt",
+            "Assets/ThirdParty/Fonts/Baloo2/OFL.txt",
             "Assets/ThirdParty/Fonts/Fredoka/OFL.txt",
             "Assets/ThirdParty/Fonts/Nunito/OFL.txt",
         };
@@ -53,11 +48,8 @@ namespace GateRush.Tests
         [OneTimeSetUp]
         public void CollectRemovedPaths()
         {
-            removed = new HashSet<string>(ThirdPartyCleanup.ApprovedDeletions, StringComparer.Ordinal);
-            foreach (var move in ThirdPartyFontMove.Moves)
-            {
-                removed.Add(move.From);
-            }
+            removed = new HashSet<string>(RemovedThirdPartyFiles.Deleted, StringComparer.Ordinal);
+            removed.UnionWith(RemovedThirdPartyFiles.FontOldPaths);
         }
 
         [Test]
@@ -137,56 +129,47 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void RemovedFolders_HoldOnlyApprovedFiles()
+        public void RemovedFolders_AreGone()
         {
-            // Guards the list before a run; once a folder is gone it holds nothing.
-            var approved = new HashSet<string>(ThirdPartyCleanup.ApprovedDeletions, StringComparer.Ordinal);
-            var unapproved = new List<string>();
-            foreach (var folder in ThirdPartyCleanup.RemovedFolders)
-            {
-                if (!Directory.Exists(folder))
-                {
-                    continue;
-                }
+            var remaining = RemovedThirdPartyFiles.RemovedFolders.Where(Directory.Exists).ToList();
 
-                unapproved.AddRange(Directory.GetFiles(folder, "*", SearchOption.AllDirectories)
-                    .Select(file => file.Replace('\\', '/'))
-                    .Where(file => !file.EndsWith(".meta", StringComparison.Ordinal) && !approved.Contains(file)));
-            }
-
-            Assert.IsEmpty(unapproved, "a removed folder would take these unapproved files with it");
+            Assert.That(RemovedThirdPartyFiles.RemovedFolders, Is.Not.Empty);
+            Assert.IsEmpty(remaining, "folders the 7.8 cleanup removed");
         }
 
         [TestCaseSource(nameof(KeptLicences))]
         public void KeptPack_KeepsItsLicenceBesideAFileStillThere(string licence)
         {
             var folder = licence.Substring(0, licence.LastIndexOf('/'));
-            var approved = new HashSet<string>(ThirdPartyCleanup.ApprovedDeletions, StringComparer.Ordinal);
 
             var kept = Directory.GetFiles(folder, "*", SearchOption.AllDirectories)
                 .Select(file => file.Replace('\\', '/'))
-                .Where(file => !file.EndsWith(".meta", StringComparison.Ordinal) && file != licence && !approved.Contains(file))
+                .Where(file => !file.EndsWith(".meta", StringComparison.Ordinal) && file != licence && !removed.Contains(file))
                 .ToList();
 
             Assert.IsTrue(File.Exists(licence), $"{licence} stays");
-            CollectionAssert.DoesNotContain(ThirdPartyCleanup.ApprovedDeletions, licence);
+            CollectionAssert.DoesNotContain(RemovedThirdPartyFiles.Deleted, licence);
             Assert.That(kept, Is.Not.Empty, $"{folder} still holds a file that is used");
         }
 
         [Test]
         public void LilitaOne_IsInTheThirdPartyFontsFolder()
         {
-            foreach (var move in ThirdPartyFontMove.Moves)
+            for (var i = 0; i < RemovedThirdPartyFiles.FontNewPaths.Count; i++)
             {
-                Assert.IsTrue(AssetDatabase.AssetPathExists(move.To), $"{move.To}: run Gate Rush → Move Fonts To Third Party");
-                Assert.IsFalse(AssetDatabase.AssetPathExists(move.From), $"{move.From} is moved, not copied");
+                var newPath = RemovedThirdPartyFiles.FontNewPaths[i];
+                var oldPath = RemovedThirdPartyFiles.FontOldPaths[i];
+                Assert.IsTrue(AssetDatabase.AssetPathExists(newPath), $"{newPath} is Lilita One's place");
+                Assert.IsFalse(AssetDatabase.AssetPathExists(oldPath), $"{oldPath} is moved, not copied");
             }
         }
 
         [Test]
         public void LilitaOne_LicenceIsBesideTheFont()
         {
-            Assert.IsTrue(File.Exists(ThirdPartyFontMove.LicencePath), $"add Lilita One's OFL text at {ThirdPartyFontMove.LicencePath}");
+            Assert.IsTrue(
+                File.Exists(RemovedThirdPartyFiles.FontLicencePath),
+                $"add Lilita One's OFL text at {RemovedThirdPartyFiles.FontLicencePath}");
         }
 
         private bool IsInRemovedPlace(string path)
@@ -196,7 +179,7 @@ namespace GateRush.Tests
                 return true;
             }
 
-            return ThirdPartyCleanup.RemovedFolders.Any(folder => path.StartsWith(folder + "/", StringComparison.Ordinal));
+            return RemovedThirdPartyFiles.RemovedFolders.Any(folder => path.StartsWith(folder + "/", StringComparison.Ordinal));
         }
 
         private void AddIfRemoved(List<string> offenders, string prefabPath, string objectName, UnityEngine.Object asset)

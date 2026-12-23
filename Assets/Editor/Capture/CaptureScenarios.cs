@@ -15,7 +15,7 @@ using Shots = GateRush.Capture.Editor.CaptureShotList;
 namespace GateRush.Capture.Editor
 {
     /// <summary>
-    /// The scenarios of Gate Rush > Capture All Screens: each starts from a
+    /// The scenarios of Gate Rush > Dev > Capture All Screens: each starts from a
     /// save of its own and takes the images it names, through the game's own
     /// buttons where a path exists, and through <see cref="IFrontEnd"/> and
     /// <see cref="ILevelUi"/> with the real state types where none is quick:
@@ -26,10 +26,20 @@ namespace GateRush.Capture.Editor
         private void BuildScenarios()
         {
             AddIfAny("Home and Settings for a new player", HomeAndSettings, Shots.HomeNewPlayer, Shots.Settings, Shots.Privacy, Shots.Levels);
+            AddIfAny("Settings with a switch off", SettingsSwitchOff, Shots.SettingsSwitchOff);
+            AddIfAny("Levels mid-campaign", LevelsMidCampaign, Shots.LevelsMidCampaign);
             AddIfAny("Lives, Win Streak and Profile", LivesStreakAndProfile, Shots.LivesFull, Shots.WinStreak, Shots.Profile, Shots.NameRefused);
             AddIfAny("the Store", Store, Shots.StoreTop, Shots.StoreEnd);
-            AddIfAny("the Leaderboard", Leaderboard, Shots.LeaderboardPlayer, Shots.LeaderboardTop);
+            AddIfAny("the Leaderboard", Leaderboard, Shots.LeaderboardTop, Shots.LeaderboardPlayer);
             AddIfAny("Home mid-campaign", () => HomeOnly(seeds.MidCampaign, Shots.HomeMidCampaign), Shots.HomeMidCampaign);
+            AddIfAny(
+                "Home with every streak marker collected",
+                () => HomeOnly(seeds.StreakAllCollected, Shots.HomeStreakAllCollected),
+                Shots.HomeStreakAllCollected);
+            AddIfAny(
+                "Home with the streak past the last marker",
+                () => HomeOnly(seeds.StreakPastLast, Shots.HomeStreakPastLast),
+                Shots.HomeStreakPastLast);
             foreach (var start in list.PaintingLevels)
             {
                 var level = start;
@@ -126,6 +136,43 @@ namespace GateRush.Capture.Editor
             yield return Shot(Shots.Levels);
         }
 
+        // The haptics switch pressed as the player would: the bootstrap's own
+        // setting turns it off, and the sound stays on.
+        private IEnumerator SettingsSwitchOff()
+        {
+            yield return LoadSeed(seeds.NewPlayer);
+            yield return Open(FrontEndButton(FrontEndPaths.SettingsButton), FrontEndPart(FrontEndPaths.Settings), "Settings");
+            Press(FrontEndButton(FrontEndPaths.HapticsButton));
+            yield return Frames(choices.SettleFrames);
+            yield return Shot(Shots.SettingsSwitchOff);
+        }
+
+        // The game never locks a level (D50), so the levels past the current
+        // one are shown locked by the capture alone, and shown again as the
+        // game shows them once the image is taken.
+        private IEnumerator LevelsMidCampaign()
+        {
+            yield return LoadSeed(seeds.MidCampaign);
+            yield return Open(FrontEndButton(FrontEndPaths.SettingsButton), FrontEndPart(FrontEndPaths.Settings), "Settings");
+            var levels = parts.FrontEnd<LevelsOverlay>(FrontEndPaths.Levels);
+            yield return Open(FrontEndButton(FrontEndPaths.LevelsButton), levels, "Levels");
+
+            // Level n's button is at index n - 1: those after the current level's.
+            var buttons = levels.Buttons;
+            for (var i = choices.MidCampaignLevel; i < buttons.Count; i++)
+            {
+                buttons[i].ShowLocked(true);
+            }
+
+            yield return Frames(choices.SettleFrames);
+            yield return Shot(Shots.LevelsMidCampaign);
+
+            for (var i = choices.MidCampaignLevel; i < buttons.Count; i++)
+            {
+                buttons[i].ShowLocked(false);
+            }
+        }
+
         private IEnumerator LivesStreakAndProfile()
         {
             yield return LoadSeed(seeds.NewPlayer);
@@ -171,12 +218,12 @@ namespace GateRush.Capture.Editor
             yield return Until("the Leaderboard's rows", () => rows.childCount > 0);
             yield return Frames(choices.SettleFrames);
 
-            // The page scrolls to the player's row by itself.
-            yield return Shot(Shots.LeaderboardPlayer);
-
-            parts.FrontEnd<ScrollRect>(FrontEndPaths.LeaderboardScroll).verticalNormalizedPosition = ScrollTop;
-            yield return Frames(choices.SettleFrames);
+            // The list opens at its top; the player's own row is fixed under it.
             yield return Shot(Shots.LeaderboardTop);
+
+            parts.FrontEnd<ScrollRect>(FrontEndPaths.LeaderboardScroll).verticalNormalizedPosition = ScrollBottom;
+            yield return Frames(choices.SettleFrames);
+            yield return Shot(Shots.LeaderboardPlayer);
         }
 
         private IEnumerator HomeOnly(CaptureSeed seed, string shot)

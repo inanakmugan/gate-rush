@@ -27,11 +27,13 @@ namespace GateRush.UI
         }
 
         /// <summary>
-        /// Shows <paramref name="offers"/>, each with its ribbon, on cards made
-        /// from <paramref name="prefab"/> under <paramref name="parent"/>,
-        /// creating them afresh when their count differs from what is shown.
+        /// Shows <paramref name="offers"/>, each with its ribbon and the
+        /// picture of its place in the list, on cards made from
+        /// <paramref name="prefab"/> under <paramref name="parent"/>, creating
+        /// them afresh, in <paramref name="theme"/>'s colours and sprites,
+        /// when their count differs from what is shown.
         /// </summary>
-        public void Show(IReadOnlyList<GoldOffer> offers, GoldPackCard prefab, Transform parent, UiConfig config)
+        public void Show(IReadOnlyList<GoldOffer> offers, GoldPackCard prefab, Transform parent, UiConfig config, Theme theme)
         {
             if (cards.Count != offers.Count)
             {
@@ -39,7 +41,7 @@ namespace GateRush.UI
                 for (var i = 0; i < offers.Count; i++)
                 {
                     var card = Object.Instantiate(prefab, parent);
-                    UiTint.ApplyAll(card, config);
+                    UiTheme.Apply(card, config, theme);
                     card.BuyRequested += onBuy;
                     cards.Add(card);
                 }
@@ -47,10 +49,9 @@ namespace GateRush.UI
 
             for (var i = 0; i < cards.Count; i++)
             {
-                cards[i].Show(offers[i], StoreTexts.Ribbon(offers[i].ProductId, config), config);
+                cards[i].Show(offers[i], i, StoreTexts.Ribbon(offers[i].ProductId, config), config);
             }
         }
-
         /// <summary>
         /// The card showing <paramref name="productId"/>, while it is shown on
         /// screen: where that pack's coins fly from (Module 47). False when no

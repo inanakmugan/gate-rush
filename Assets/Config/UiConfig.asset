@@ -12,6 +12,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7983d68db337444b8d649035784e802, type: 3}
   m_Name: UiConfig
   m_EditorClassIdentifier: GateRush.UI::GateRush.UI.UiConfig
+  coinFlightCap: 10
+  coinFlightGoldPerCoin: 10
+  coinFlightStartSpreadUnits: 40
+  coinFlightMaxDelaySeconds: 0.35
+  coinFlightSeconds: {x: 0.45, y: 0.65}
+  coinFlightArcUnits: {x: 80, y: 180}
+  coinFlightSizeUnits: 64
+  coinFlightEndScale: 0.7
+  coinFlightEase: 7
+  coinFlightWinDelaySeconds: 0.45
+  coinTapMinIntervalSeconds: 0.08
+  goldPopScale: 1.12
+  goldPopSeconds: 0.15
+  goldLiftSortingOffset: 10
+  coinFlightSortingOffset: 11
+  resultTitlePopScale: 1.12
+  resultTitlePopSeconds: 0.25
+  resultCoinSpinSeconds: 0.4
+  resultCoinSpinDegrees: 360
+  resultCoinSpinEase: 27
+  pressScale: 0.92
+  pressSeconds: 0.06
+  pressEase: 6
+  releaseSeconds: 0.18
+  releaseEase: 27
+  releaseOvershoot: 1.2
+  tabFadeSeconds: 0.12
+  tabFadeEase: 6
+  tabPopScale: 1.06
+  tabPopSeconds: 0.18
+  overlayCloseSeconds: 0.12
+  overlayCloseScale: 0.95
+  overlayCloseEase: 5
+  screenFadeInSeconds: 0.18
+  screenFadeOutSeconds: 0.22
+  screenFadeEase: 7
+  screenFadeSortingOffset: 50
   playLevelFormat: Level {0}
   allPlayedLabel: All Played
   goldFormat: '{0}'
@@ -24,7 +61,7 @@ MonoBehaviour:
   levelNumberFormat: '{0}'
   goldAmountFormat: '{0:N0}'
   goldPriceFormat: '{0}'
-  jokerCountFormat: You have {0}
+  jokerCountFormat: '{0}'
   shortfallFormat: You need {0} more gold.
   goldHeader: Gold
   jokersHeader: Jokers
@@ -39,17 +76,13 @@ MonoBehaviour:
   - productId: gold_medium
     text: Popular
   - productId: gold_large
-    text: Best Value
+    text: Best value
   streakCountFormat: '{0}'
-  firstRewardFormat: 'Win {0} in a row: {1}'
-  moreWinsFormat: '{0} more wins: {1}'
-  oneMoreWinFormat: '1 more win: {0}'
-  allRewardsCollectedLabel: Every reward collected
   currentStreakFormat: 'Streak: {0}'
   bestStreakFormat: 'Best: {0}'
   ladderWinsFormat: '{0} wins'
   ladderRewardFormat: '{0} x{1}'
-  markerCountFormat: x{0}
+  markerWinsFormat: '{0}'
   collectedLabel: Collected
   nextLabel: Next
   streakRuleText: Win campaign levels in a row. A lost level resets the streak. Free
@@ -65,6 +98,18 @@ MonoBehaviour:
   lifetimeGoldLabel: Lifetime Gold
   statisticFormat: '{0:N0}'
   hapticsLabel: Haptics
+  privacyTitle: Privacy
+  privacyText: 'Gate Rush collects no personal data. Your progress (levels, gold,
+    lives, your name and avatar, and your settings) is saved only in this browser,
+    on this device, and is never sent anywhere. There are no ads, no analytics and
+    no accounts. Purchases are simulated: no payment is ever taken. The leaderboard
+    is local, and its other players are labelled demo players. Clearing this site''s
+    data resets your progress.'
+  endOfContentTitle: All levels complete!
+  endOfContentRestartLabel: Restart
+  endOfContentLine: Play the campaign again from the start.
+  ranksTitle: Ranks
+  youLabel: You
   leaderboardSimulatedNote: 'Demo players: online leaderboard not connected.'
   leaderboardLoadingText: "Loading\u2026"
   leaderboardFailedText: Could not load the leaderboard.
@@ -81,15 +126,17 @@ MonoBehaviour:
   levelCompleteTitle: Level Complete
   timesUpTitle: Time's Up
   nextButtonLabel: Next
+  resultHomeLabel: Home
   restartButtonLabel: Restart
   goldEarnedFormat: +{0}
   closingMessage: Thanks for playing!
-  lifeLostLabel: '-1'
+  lifeLostLabel: -1
+  lifeLostLine: You lost a life
   leaveLevelTitle: Leave level?
   restartLevelTitle: Restart level?
   loseLifeLine: You will lose a life.
   loseLifeAndStreakFormat: You will lose a life and your win streak of {0}.
-  loseLifeLabel: Lose a life
+  leaveLabel: Leave
   keepPlayingLabel: Keep playing
   overlayPopSeconds: 0.25
   overlayPopEase: 27
@@ -101,8 +148,8 @@ MonoBehaviour:
   timerPulseScale: 1.15
   timerPulseSeconds: 0.25
   jokerLockedBadgeFormat: Lv {0}
-  unlocksAtFormat: Unlocks at Level {0}
-  lockedPrizeFormat: +{0} {1}, opens at Level {2}
+  unlocksAtFormat: Level {0}
+  prizeUnlockFormat: Opens at Level {0}
   lockedIconAlpha: 0.7
   markedPulseSeconds: 0.9
   markedPulseScale: 1.06
@@ -114,21 +161,13 @@ MonoBehaviour:
   broomName: Broom
   backgroundColor: {r: 0.36, g: 0.2, b: 0.62, a: 1}
   iconColor: {r: 1, g: 1, b: 1, a: 1}
-  idleTabIconColor: {r: 1, g: 1, b: 1, a: 0.55}
-  streakColor: {r: 1, g: 0.55, b: 0.12, a: 1}
+  idleTabIconColor: {r: 1, g: 1, b: 1, a: 0.8}
   jokerSelectedColor: {r: 1, g: 0.76, b: 0.2, a: 1}
-  scrimColor: {r: 0, g: 0, b: 0, a: 0.85}
-  backgrounds:
-  - startLevel: 1
-    painting: {fileID: 21300000, guid: 4c6f591c3fbd54a46a357d349fb67659, type: 3}
-  - startLevel: 11
-    painting: {fileID: 21300000, guid: 9bb5410bc4c6d0b41a136809029c0b2c, type: 3}
-  - startLevel: 21
-    painting: {fileID: 21300000, guid: ea965f3f5037c6a4fba167e27ff68bf2, type: 3}
+  scrimAlpha: 0.8
   buttonLabelColor: {r: 1, g: 1, b: 1, a: 1}
   disabledButtonLabelColor: {r: 0.231, g: 0.141, b: 0.4, a: 1}
   disabledJokerIconColor: {r: 0.43, g: 0.44, b: 0.56, a: 1}
-  leaderboardHighlightColor: {r: 1, g: 0.914, b: 0.659, a: 1}
+  leaderboardHighlightColor: {r: 1, g: 0.788, b: 0.29, a: 1}
   leaderboardRowColor: {r: 1, g: 1, b: 1, a: 1}
   timerColor: {r: 1, g: 1, b: 1, a: 1}
   timerWarningColor: {r: 1, g: 0.32, b: 0.32, a: 1}

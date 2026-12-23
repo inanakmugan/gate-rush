@@ -18,11 +18,8 @@ namespace GateRush.Tests
     /// Module 37's win streak texts and Streak colour are checked the same
     /// way, and each joker kind reads its own name. Module 38's Profile and
     /// Haptics texts are checked the same way. Module 39's Leaderboard texts
-    /// and colours are checked the same way. Module 45: the defaults lack
-    /// only the three paintings; an empty list, a missing painting, a first
-    /// start other than 1 and starts not rising are reported; and each
-    /// campaign level, and a finished campaign, show the right painting.
-    /// Module 40's
+    /// and colours are checked the same way. The defaults report nothing:
+    /// the paintings moved to the Theme Config (Module 50). Module 40's
     /// level HUD texts, formats and colours are checked the same way, an
     /// unusable timing is reported, the defaults read as specified, and the
     /// selected joker's ring reads its own colour. Module 41's level panel
@@ -32,121 +29,26 @@ namespace GateRush.Tests
     /// </summary>
     public class UiConfigTests
     {
-        // The spec's paintings: day from level 1, sunset from 11, night from 21.
-        private const int DayStart = 1;
-        private const int SunsetStart = 11;
-        private const int NightStart = 21;
-        private const int BackgroundCount = 3;
-
         private UiConfig config;
-        private Texture2D texture;
-        private Sprite day;
-        private Sprite sunset;
-        private Sprite night;
 
         [SetUp]
         public void SetUp()
         {
             config = ScriptableObject.CreateInstance<UiConfig>();
-            texture = new Texture2D(2, 3);
-            day = Painting("day");
-            sunset = Painting("sunset");
-            night = Painting("night");
         }
 
         [TearDown]
         public void TearDown()
         {
             Object.DestroyImmediate(config);
-            Object.DestroyImmediate(day);
-            Object.DestroyImmediate(sunset);
-            Object.DestroyImmediate(night);
-            Object.DestroyImmediate(texture);
         }
 
         [Test]
-        public void Problems_Defaults_ReportOnlyTheThreeUnassignedPaintings()
+        public void Problems_Defaults_ReportNothing()
         {
-            var problems = config.Problems();
-
-            Assert.AreEqual(BackgroundCount, problems.Count, string.Join(" | ", problems));
-            Assert.That(problems, Has.All.Contains("Painting is not assigned"), string.Join(" | ", problems));
-        }
-
-        [Test]
-        public void Problems_DefaultsWithPaintings_ReportNothing()
-        {
-            SetBackgrounds((DayStart, day), (SunsetStart, sunset), (NightStart, night));
-
             var problems = config.Problems();
 
             Assert.IsEmpty(problems, string.Join(" | ", problems));
-        }
-
-        [Test]
-        public void Problems_NoBackgrounds_IsReported()
-        {
-            SetBackgrounds();
-
-            var problems = config.Problems();
-
-            Assert.That(problems, Has.Some.Contains("Backgrounds is empty"), string.Join(" | ", problems));
-        }
-
-        [Test]
-        public void Problems_BackgroundWithoutPainting_IsReportedByElement()
-        {
-            SetBackgrounds((DayStart, day), (SunsetStart, null), (NightStart, night));
-
-            var problems = config.Problems();
-
-            Assert.That(problems, Has.Some.Contains("Backgrounds element 1: Painting is not assigned"), string.Join(" | ", problems));
-        }
-
-        [Test]
-        public void Problems_FirstBackgroundNotAtLevelOne_IsReported()
-        {
-            SetBackgrounds((DayStart + 1, day), (SunsetStart, sunset));
-
-            var problems = config.Problems();
-
-            Assert.That(problems, Has.Some.Contains("Backgrounds element 0: Start Level must be 1"), string.Join(" | ", problems));
-        }
-
-        [TestCase(DayStart, TestName = "Problems_BackgroundStartingWithThePrevious_IsReported")]
-        [TestCase(DayStart - 1, TestName = "Problems_BackgroundStartingBelowThePrevious_IsReported")]
-        public void Problems_BackgroundStartNotRising_IsReported(int secondStart)
-        {
-            SetBackgrounds((DayStart, day), (secondStart, sunset));
-
-            var problems = config.Problems();
-
-            Assert.That(problems, Has.Some.Contains("Backgrounds element 1: Start Level must be above element 0's"), string.Join(" | ", problems));
-        }
-
-        [TestCase(1, "day")]
-        [TestCase(10, "day")]
-        [TestCase(11, "sunset")]
-        [TestCase(20, "sunset")]
-        [TestCase(21, "night")]
-        [TestCase(30, "night")]
-        public void BackgroundFor_CampaignLevel_IsTheLastPaintingReached(int level, string expected)
-        {
-            SetBackgrounds((DayStart, day), (SunsetStart, sunset), (NightStart, night));
-
-            var painting = config.BackgroundFor(level);
-
-            Assert.AreEqual(expected, painting.name);
-        }
-
-        [Test]
-        public void BackgroundFor_FinishedCampaign_IsTheLastPainting()
-        {
-            SetBackgrounds((DayStart, day), (SunsetStart, sunset), (NightStart, night));
-
-            var painting = config.BackgroundFor(null);
-
-            Assert.AreEqual(night, painting);
         }
 
         [TestCase("playLevelFormat", "Play Level Format")]
@@ -173,15 +75,13 @@ namespace GateRush.Tests
         [TestCase("purchaseFailedTitle", "Purchase Failed Title")]
         [TestCase("purchaseFailedText", "Purchase Failed Text")]
         [TestCase("streakCountFormat", "Streak Count Format")]
-        [TestCase("firstRewardFormat", "First Reward Format")]
-        [TestCase("moreWinsFormat", "More Wins Format")]
-        [TestCase("oneMoreWinFormat", "One More Win Format")]
-        [TestCase("allRewardsCollectedLabel", "All Rewards Collected Label")]
         [TestCase("currentStreakFormat", "Current Streak Format")]
         [TestCase("bestStreakFormat", "Best Streak Format")]
         [TestCase("ladderWinsFormat", "Ladder Wins Format")]
         [TestCase("ladderRewardFormat", "Ladder Reward Format")]
-        [TestCase("markerCountFormat", "Marker Count Format")]
+        [TestCase("markerWinsFormat", "Marker Wins Format")]
+        [TestCase("ranksTitle", "Ranks Title")]
+        [TestCase("youLabel", "You Label")]
         [TestCase("collectedLabel", "Collected Label")]
         [TestCase("nextLabel", "Next Label")]
         [TestCase("streakRuleText", "Streak Rule Text")]
@@ -227,11 +127,11 @@ namespace GateRush.Tests
         [TestCase("restartLevelTitle", "Restart Level Title")]
         [TestCase("loseLifeLine", "Lose Life Line")]
         [TestCase("loseLifeAndStreakFormat", "Lose Life And Streak Format")]
-        [TestCase("loseLifeLabel", "Lose Life Label")]
+        [TestCase("leaveLabel", "Leave Label")]
         [TestCase("keepPlayingLabel", "Keep Playing Label")]
         [TestCase("jokerLockedBadgeFormat", "Joker Locked Badge Format")]
         [TestCase("unlocksAtFormat", "Unlocks At Format")]
-        [TestCase("lockedPrizeFormat", "Locked Prize Format")]
+        [TestCase("prizeUnlockFormat", "Prize Unlock Format")]
         public void Problems_EmptyText_IsReportedByName(string field, string shownName)
         {
             SetString(field, "  ");
@@ -251,18 +151,15 @@ namespace GateRush.Tests
         [TestCase("levelNumberFormat", "Level Number Format", "{1}")]
         [TestCase("goldAmountFormat", "Gold Amount Format", "{1:N0}")]
         [TestCase("goldPriceFormat", "Gold Price Format", "{1}")]
-        [TestCase("jokerCountFormat", "Joker Count Format", "You have {1}")]
+        [TestCase("jokerCountFormat", "Joker Count Format", "{1}")]
         [TestCase("shortfallFormat", "Shortfall Format", "You need {1} more gold.")]
         [TestCase("testPurchaseOfferFormat", "Test Purchase Offer Format", "{0} gold for {2}")]
         [TestCase("streakCountFormat", "Streak Count Format", "{1}")]
-        [TestCase("firstRewardFormat", "First Reward Format", "Win {0} in a row: {2}")]
-        [TestCase("moreWinsFormat", "More Wins Format", "{0} more wins: {2}")]
-        [TestCase("oneMoreWinFormat", "One More Win Format", "1 more win: {1}")]
         [TestCase("currentStreakFormat", "Current Streak Format", "Streak: {1}")]
         [TestCase("bestStreakFormat", "Best Streak Format", "Best: {1}")]
         [TestCase("ladderWinsFormat", "Ladder Wins Format", "{1} wins")]
         [TestCase("ladderRewardFormat", "Ladder Reward Format", "{0} x{2}")]
-        [TestCase("markerCountFormat", "Marker Count Format", "x{1}")]
+        [TestCase("markerWinsFormat", "Marker Wins Format", "{1}")]
         [TestCase("rewardHeadlineFormat", "Reward Headline Format", "{1} wins in a row!")]
         [TestCase("prizeFormat", "Prize Format", "+{0} {2}")]
         [TestCase("statisticFormat", "Statistic Format", "{1:N0}")]
@@ -276,8 +173,8 @@ namespace GateRush.Tests
         [TestCase("goldEarnedFormat", "Gold Earned Format", "+{1}")]
         [TestCase("loseLifeAndStreakFormat", "Lose Life And Streak Format", "You will lose a life and your win streak of {1}.")]
         [TestCase("jokerLockedBadgeFormat", "Joker Locked Badge Format", "Lv {1}")]
-        [TestCase("unlocksAtFormat", "Unlocks At Format", "Unlocks at Level {1}")]
-        [TestCase("lockedPrizeFormat", "Locked Prize Format", "+{0} {1}, opens at Level {3}")]
+        [TestCase("unlocksAtFormat", "Unlocks At Format", "Level {1}")]
+        [TestCase("prizeUnlockFormat", "Prize Unlock Format", "Opens at Level {1}")]
         public void Problems_UnusableFormat_IsReportedByName(string field, string shownName, string format)
         {
             SetString(field, format);
@@ -290,14 +187,12 @@ namespace GateRush.Tests
         [TestCase("backgroundColor", "Background Color")]
         [TestCase("iconColor", "Icon Color")]
         [TestCase("idleTabIconColor", "Idle Tab Icon Color")]
-        [TestCase("streakColor", "Streak Color")]
         [TestCase("buttonLabelColor", "Button Label Color")]
         [TestCase("disabledButtonLabelColor", "Disabled Button Label Color")]
         [TestCase("disabledJokerIconColor", "Disabled Joker Icon Color")]
         [TestCase("leaderboardHighlightColor", "Leaderboard Highlight Color")]
         [TestCase("leaderboardRowColor", "Leaderboard Row Color")]
         [TestCase("jokerSelectedColor", "Joker Selected Color")]
-        [TestCase("scrimColor", "Scrim Color")]
         [TestCase("timerColor", "Timer Color")]
         [TestCase("timerWarningColor", "Timer Warning Color")]
         [TestCase("timeBonusColor", "Time Bonus Color")]
@@ -316,9 +211,7 @@ namespace GateRush.Tests
         [TestCase(UiColorRole.Background, "backgroundColor")]
         [TestCase(UiColorRole.Icon, "iconColor")]
         [TestCase(UiColorRole.IdleTabIcon, "idleTabIconColor")]
-        [TestCase(UiColorRole.Streak, "streakColor")]
         [TestCase(UiColorRole.JokerSelected, "jokerSelectedColor")]
-        [TestCase(UiColorRole.Scrim, "scrimColor")]
         public void ColorOf_Role_IsItsOwnField(UiColorRole role, string field)
         {
             // A colour no default has, so a role reading another field fails.
@@ -376,9 +269,20 @@ namespace GateRush.Tests
         public void Defaults_JokerUnlockTexts_AreTheSpecified()
         {
             Assert.AreEqual("Lv {0}", config.JokerLockedBadgeFormat);
-            Assert.AreEqual("Unlocks at Level {0}", config.UnlocksAtFormat);
-            Assert.AreEqual("+{0} {1}, opens at Level {2}", config.LockedPrizeFormat);
+            Assert.AreEqual("Level {0}", config.UnlocksAtFormat, "the locked card's pill reads Level 10 (Module 50)");
+            Assert.AreEqual("Opens at Level {0}", config.PrizeUnlockFormat, "on its own line under the prize's name (Module 50)");
             Assert.AreEqual(0.7f, config.LockedIconAlpha, "a locked joker's icon shows a little behind its lock");
+        }
+
+        [Test]
+        public void Defaults_InterfaceRedesignTexts_AreTheSpecified()
+        {
+            Assert.AreEqual("Ranks", config.RanksTitle);
+            Assert.AreEqual("You", config.YouLabel, "the player's row while the name is the default");
+            Assert.AreEqual("{0}", config.MarkerWinsFormat, "a marker's wins read as the bare number");
+            Assert.AreEqual("{0}", config.JokerCountFormat, "the count badge reads as the bare number");
+            Assert.AreEqual("Best value", config.RibbonFor("gold_large"));
+            Assert.AreEqual((Color32)new Color(1f, 0.788f, 0.290f), (Color32)config.LeaderboardHighlightColor, "#FFC94A");
         }
 
         [Test]
@@ -401,7 +305,7 @@ namespace GateRush.Tests
                 "analytics and no accounts. Purchases are simulated: no payment is ever taken. The leaderboard is local, and " +
                 "its other players are labelled demo players. Clearing this site's data resets your progress.",
                 config.PrivacyText);
-            Assert.AreEqual("You finished every level!", config.EndOfContentTitle);
+            Assert.AreEqual("All levels complete!", config.EndOfContentTitle);
             Assert.AreEqual("Restart", config.EndOfContentRestartLabel);
         }
 
@@ -423,8 +327,29 @@ namespace GateRush.Tests
             Assert.AreEqual("Restart level?", config.RestartLevelTitle);
             Assert.AreEqual("You will lose a life.", config.LoseLifeLine);
             Assert.AreEqual("You will lose a life and your win streak of {0}.", config.LoseLifeAndStreakFormat, "no hyphen to break the line at");
-            Assert.AreEqual("Lose a life", config.LoseLifeLabel);
+            Assert.AreEqual("Leave", config.LeaveLabel);
             Assert.AreEqual("Keep playing", config.KeepPlayingLabel);
+            Assert.AreEqual("You lost a life", config.LifeLostLine);
+        }
+
+        [Test]
+        public void Defaults_PopupTexts_AreTheSpecified()
+        {
+            Assert.AreEqual("Play the campaign again from the start.", config.EndOfContentLine);
+            Assert.AreEqual(0.8f, config.ScrimAlpha, "the dim behind every popup, in linear light");
+        }
+
+        [TestCase(0f)]
+        [TestCase(1.1f)]
+        public void Problems_ScrimAlphaOutOfRange_IsReportedByName(float alpha)
+        {
+            var serialized = new SerializedObject(config);
+            serialized.FindProperty("scrimAlpha").floatValue = alpha;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.Some.Contains("Scrim Alpha"), string.Join(" | ", problems));
         }
 
         [TestCase("overlayPopSeconds", "Overlay Pop Seconds must be positive")]
@@ -652,30 +577,6 @@ namespace GateRush.Tests
             }
 
             serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        /// <summary>Replaces the backgrounds with <paramref name="entries"/>, in order; a null painting stays unassigned.</summary>
-        private void SetBackgrounds(params (int startLevel, Sprite painting)[] entries)
-        {
-            var serialized = new SerializedObject(config);
-            var list = serialized.FindProperty("backgrounds");
-            Assert.IsNotNull(list, "UiConfig has no serialized field 'backgrounds'.");
-            list.arraySize = entries.Length;
-            for (var i = 0; i < entries.Length; i++)
-            {
-                var entry = list.GetArrayElementAtIndex(i);
-                entry.FindPropertyRelative("startLevel").intValue = entries[i].startLevel;
-                entry.FindPropertyRelative("painting").objectReferenceValue = entries[i].painting;
-            }
-
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private Sprite Painting(string spriteName)
-        {
-            var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Vector2.zero);
-            sprite.name = spriteName;
-            return sprite;
         }
 
         private void SetString(string field, string value)

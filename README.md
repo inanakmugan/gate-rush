@@ -41,11 +41,11 @@ restrictions, lock-and-key pairs, and time bonuses.
 ## Screens
 
 <p align="center">
-  <img src="docs/media/screens/01-home.png" alt="Home: the town painting, the top bar and the win streak" width="150">
-  <img src="docs/media/screens/02-level.png" alt="A late level with keys, a lock, a shutter, ice and a time bonus" width="150">
+  <img src="docs/media/screens/01-home.png" alt="Home at sunset: the town painting, the logo and the win streak" width="150">
+  <img src="docs/media/screens/02-level.png" alt="A late level at night with a key, a lock, a shutter, ice, a generator and a time bonus" width="150">
   <img src="docs/media/screens/03-card.png" alt="The introduction card for layered blocks" width="150">
-  <img src="docs/media/screens/04-win.png" alt="Level Complete, with gold flying to its counter" width="150">
-  <img src="docs/media/screens/05-store.png" alt="The Store's gold packs, bought through a simulated purchase service" width="150">
+  <img src="docs/media/screens/04-win.png" alt="Level Complete, with the gold won" width="150">
+  <img src="docs/media/screens/05-store.png" alt="The Store's gold packs and jokers, with purchases simulated" width="150">
 </p>
 
 ## What is interesting about it
@@ -145,7 +145,7 @@ favour of a hand-authoring editor with live solver validation.
 
 Unity → Window → General → Test Runner → Edit Mode → Run All
 
-3,400 Edit Mode tests. None of the suites needs a scene: `Core`, `Solver`,
+3,700 Edit Mode tests. None of the suites needs a scene: `Core`, `Solver`,
 `Meta`, `Serialization`, the editor's logic and the plain parts of `Runtime`
 are all tested headless.
 
@@ -169,15 +169,16 @@ run only in the Unity Test Runner. `ci/README.md` lists them.
   cleaned and sized by hand.
 - Button glyphs: [Kenney](https://kenney.nl) — Game Icons, and one
   checkmark from the UI Pack, CC0.
-- Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka), with
-  [Nunito](https://fonts.google.com/specimen/Nunito) ExtraBold as the
-  fallback for Turkish letters, and
+- Fonts: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) ExtraBold for
+  the interface, with [Nunito](https://fonts.google.com/specimen/Nunito)
+  ExtraBold as the fallback for characters it lacks,
+  [Fredoka](https://fonts.google.com/specimen/Fredoka) for the logo, and
   [Lilita One](https://fonts.google.com/specimen/Lilita+One) for the
   board's labels, all SIL Open Font License 1.1.
 - Sound effects: [Kenney](https://kenney.nl)'s audio packs, CC0, except
   the soft lift and drop sounds, which were made for the game.
 
-The licences of Kenney's glyphs and of the three fonts are kept beside
+The licences of Kenney's glyphs and of the four fonts are kept beside
 the files under `Assets/ThirdParty/`.
 
 ## Note on the web build

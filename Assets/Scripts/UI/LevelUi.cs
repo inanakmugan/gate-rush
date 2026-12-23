@@ -93,6 +93,9 @@ namespace GateRush.UI
         // ignored. Null until the bootstrap sets it.
         private Func<bool> inputHold;
 
+        // The theme last applied by Show (Module 50); null before the first.
+        private Theme appliedTheme;
+
         // Each stack overlay's shared open and close, read once.
         private OverlayMotion notEnoughGoldMotion;
         private OverlayMotion goldPacksMotion;
@@ -239,10 +242,23 @@ namespace GateRush.UI
         }
 
         /// <inheritdoc />
-        public void Show(LevelUiState state)
+        public void Show(LevelUiState state, Theme theme)
         {
+            if (theme == null)
+            {
+                throw new ArgumentNullException(nameof(theme));
+            }
+
             gameObject.SetActive(true);
-            UiTint.ApplyAll(this, config);
+
+            // Only on a change of theme: the per-second refreshes never
+            // reach here, and a restart keeps the level's theme.
+            if (theme != appliedTheme)
+            {
+                UiTheme.Apply(this, config, theme);
+                appliedTheme = theme;
+            }
+
             EndGoldFlight();
             overlays.Clear();
             ApplyOverlays(false);
@@ -256,7 +272,7 @@ namespace GateRush.UI
         {
             hud.Show(state, config);
             jokerBar.Show(state, config);
-            goldPacks.Show(state.GoldOffers, config);
+            goldPacks.Show(state.GoldOffers, config, appliedTheme);
         }
 
         /// <inheritdoc />

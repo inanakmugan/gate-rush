@@ -21,7 +21,7 @@ namespace GateRush.UI
     /// </remarks>
     public sealed class LevelsOverlay : MonoBehaviour
     {
-        [Tooltip("The red close button in the panel's corner.")]
+        [Tooltip("The red close button in the title band.")]
         [SerializeField] private Button closeButton;
 
         [Tooltip("The scroll view's content, with the Grid Layout Group the level buttons are created under.")]
@@ -36,6 +36,10 @@ namespace GateRush.UI
         // level's name here.
         private IReadOnlyList<LevelEntry> entries = Array.Empty<LevelEntry>();
 
+        // The theme the buttons wear, so a show with the same theme and the
+        // same buttons leaves their sprites and tints as they are.
+        private Theme shownTheme;
+
         /// <summary>Raised when the close button is pressed.</summary>
         public event Action CloseRequested;
 
@@ -44,22 +48,35 @@ namespace GateRush.UI
 
         /// <summary>
         /// Shows <paramref name="levels"/>, one button each in order, creating
-        /// the buttons when their count differs from what is shown.
+        /// the buttons when their count differs from what is shown, each in
+        /// <paramref name="theme"/>'s colours (Module 50), or keeping the ones
+        /// it was built with when <paramref name="theme"/> is null.
         /// </summary>
         /// <exception cref="ArgumentNullException"><paramref name="levels"/> is null.</exception>
-        public void Show(IReadOnlyList<LevelEntry> levels, UiConfig config)
+        public void Show(IReadOnlyList<LevelEntry> levels, UiConfig config, Theme theme)
         {
             entries = levels ?? throw new ArgumentNullException(nameof(levels));
+            var isNewTheme = theme != shownTheme;
             if (buttons.Count != levels.Count)
             {
-                RebuildButtons(levels.Count, config);
+                RebuildButtons(levels.Count);
+                isNewTheme = true;
             }
 
+            shownTheme = theme;
             for (var i = 0; i < buttons.Count; i++)
             {
+                if (isNewTheme)
+                {
+                    UiTheme.Apply(buttons[i], config, theme);
+                }
+
                 buttons[i].Show(levels[i], config);
             }
         }
+
+        /// <summary>The buttons shown, in level order: the capture marks some of them locked for its picture of the grid.</summary>
+        public IReadOnlyList<LevelButton> Buttons => buttons;
 
         /// <summary>Adds each unassigned part, the level button prefab's own included, to <paramref name="missing"/>.</summary>
         public void AddMissing(List<string> missing)
@@ -80,13 +97,12 @@ namespace GateRush.UI
             }
         }
 
-        private void RebuildButtons(int count, UiConfig config)
+        private void RebuildButtons(int count)
         {
             DestroyButtons();
             for (var i = 0; i < count; i++)
             {
                 var button = Instantiate(levelButtonPrefab, grid);
-                UiTint.ApplyAll(button, config);
                 button.Pressed += OnLevelPressed;
                 buttons.Add(button);
             }

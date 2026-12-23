@@ -9,10 +9,10 @@ using UnityEngine;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers <see cref="FrameTiling"/>: the ring around the grid and every wall
-    /// cell are tiled as one shape, so walls join the frame and notches round
-    /// inward; gates are holes in it; and the ring is squeezed to the frame's
-    /// thickness (Module 15).
+    /// Covers <see cref="FrameTiling"/>: since Module 50 only the walls are
+    /// tiled, touching walls join and a wall at the edge stands alone; a
+    /// gate's cells are its ring cells; and the ring is squeezed to the
+    /// frame's thickness (Module 15), where gates and edge effects are drawn.
     /// </summary>
     public class FrameTilingTests
     {
@@ -25,34 +25,13 @@ namespace GateRush.Tests
             tiles.Single(t => t.Cell == cell && t.Corner == corner).Piece;
 
         [Test]
-        public void Compute_RectangularBoardWithoutWalls_FramesAllFourSidesWithOuterCornersAtTheBoardCorners()
+        public void Compute_BoardWithoutWalls_IsEmpty()
         {
-            var ctx = Fixture.Ctx(3, 2);
+            var ctx = Fixture.Ctx(3, 2, gates: new[] { Fixture.Gate(0, BoardEdge.Bottom, 1, 1, BlockColor.Red) });
 
             var tiles = FrameTiling.Compute(ctx);
 
-            var cells = new HashSet<Coord>(tiles.Select(t => t.Cell));
-            for (var x = -1; x <= 3; x++)
-            {
-                Assert.IsTrue(cells.Contains(C(x, -1)), $"bottom ring cell ({x}, -1)");
-                Assert.IsTrue(cells.Contains(C(x, 2)), $"top ring cell ({x}, 2)");
-            }
-
-            for (var y = -1; y <= 2; y++)
-            {
-                Assert.IsTrue(cells.Contains(C(-1, y)), $"left ring cell (-1, {y})");
-                Assert.IsTrue(cells.Contains(C(3, y)), $"right ring cell (3, {y})");
-            }
-
-            Assert.IsFalse(cells.Any(ctx.IsInsideGrid), "no playable cell is frame");
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(-1, -1), Quarter.BottomLeft));
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(3, -1), Quarter.BottomRight));
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(-1, 2), Quarter.TopLeft));
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(3, 2), Quarter.TopRight));
-            Assert.AreEqual(4, tiles.Count(t => t.Piece == QuarterPiece.OuterCorner), "only the four board corners are outer corners");
-            Assert.AreEqual(QuarterPiece.ConcaveCorner, PieceAt(tiles, C(-1, -1), Quarter.TopRight));
-            Assert.AreEqual(QuarterPiece.ConcaveCorner, PieceAt(tiles, C(3, 2), Quarter.BottomLeft));
-            Assert.AreEqual(4, tiles.Count(t => t.Piece == QuarterPiece.ConcaveCorner), "the ring's four inside corners are concave");
+            CollectionAssert.IsEmpty(tiles, "the ring is not drawn (Module 50): the tray replaces it");
         }
 
         [Test]
@@ -68,46 +47,37 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void Compute_WallCellTouchingTheEdge_JoinsTheFrame()
+        public void Compute_WallCellTouchingTheEdge_IsAPieceOfItsOwnWithNoRing()
         {
             var ctx = Fixture.Ctx(4, 3, staticWalls: new[] { C(0, 1) });
 
             var tiles = FrameTiling.Compute(ctx);
 
-            Assert.AreEqual(QuarterPiece.EdgeAlongX, PieceAt(tiles, C(0, 1), Quarter.BottomLeft), "the wall runs on from the frame");
-            Assert.AreEqual(QuarterPiece.EdgeAlongX, PieceAt(tiles, C(0, 1), Quarter.TopLeft), "the wall runs on from the frame");
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(0, 1), Quarter.BottomRight));
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(0, 1), Quarter.TopRight));
-            Assert.AreEqual(QuarterPiece.ConcaveCorner, PieceAt(tiles, C(-1, 1), Quarter.BottomRight), "the frame bends into the wall below it");
-            Assert.AreEqual(QuarterPiece.ConcaveCorner, PieceAt(tiles, C(-1, 1), Quarter.TopRight), "the frame bends into the wall above it");
+            Assert.IsTrue(tiles.All(t => t.Cell == C(0, 1)), "only the wall's own cell");
+            Assert.IsTrue(tiles.All(t => t.Piece == QuarterPiece.OuterCorner), "rounded on every side, the edge included");
         }
 
         [Test]
-        public void Compute_NotchInTheBoardsOutline_ProducesAConcaveCornerInTheFrame()
+        public void Compute_TouchingWalls_JoinIntoOnePiece()
         {
-            var ctx = Fixture.Ctx(3, 3, staticWalls: new[] { C(0, 0) });
+            var ctx = Fixture.Ctx(4, 3, staticWalls: new[] { C(0, 1), C(1, 1) });
 
             var tiles = FrameTiling.Compute(ctx);
 
-            Assert.AreEqual(QuarterPiece.ConcaveCorner, PieceAt(tiles, C(-1, 0), Quarter.TopRight));
-            Assert.AreEqual(QuarterPiece.ConcaveCorner, PieceAt(tiles, C(0, -1), Quarter.TopRight));
-            Assert.AreEqual(QuarterPiece.Fill, PieceAt(tiles, C(-1, -1), Quarter.TopRight), "the notch fills the ring's corner");
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(0, 0), Quarter.TopRight), "the notch's own corner faces the board");
+            Assert.AreEqual(QuarterPiece.EdgeAlongX, PieceAt(tiles, C(0, 1), Quarter.TopRight), "the left wall runs on into the right");
+            Assert.AreEqual(QuarterPiece.EdgeAlongX, PieceAt(tiles, C(1, 1), Quarter.TopLeft), "and the right into the left");
+            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(0, 1), Quarter.TopLeft));
+            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(1, 1), Quarter.BottomRight));
         }
 
         [Test]
-        public void Compute_Gate_LeavesItsSpanOutAndTheFrameEndsInOuterCornersBesideIt()
+        public void GateCells_Gate_AreItsRingCells()
         {
             var ctx = Fixture.Ctx(3, 2, gates: new[] { Fixture.Gate(0, BoardEdge.Bottom, 1, 1, BlockColor.Red) });
 
-            var tiles = FrameTiling.Compute(ctx);
+            var cells = FrameTiling.GateCells(ctx, 0);
 
-            CollectionAssert.AreEqual(new[] { C(1, -1) }, FrameTiling.GateCells(ctx, 0));
-            Assert.IsFalse(tiles.Any(t => t.Cell == C(1, -1)), "the gate's ring cell is not frame");
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(0, -1), Quarter.BottomRight));
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(0, -1), Quarter.TopRight));
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(2, -1), Quarter.BottomLeft));
-            Assert.AreEqual(QuarterPiece.OuterCorner, PieceAt(tiles, C(2, -1), Quarter.TopLeft));
+            CollectionAssert.AreEqual(new[] { C(1, -1) }, cells);
         }
 
         [Test]

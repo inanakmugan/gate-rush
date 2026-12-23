@@ -9,8 +9,8 @@ using UnityEngine;
 namespace GateRush.Editor
 {
     /// <summary>
-    /// <i>Gate Rush → Render Mechanics Comparison</i> and <i>Render Time Bonus
-    /// Comparison</i> (Module 46, pass 2): compose the scene of a reference
+    /// <i>Gate Rush → Art → Comparisons → Mechanics</i> and <i>Time
+    /// Bonus</i> (Module 46, pass 2): compose the scene of a reference
     /// script from the generated sprites and write it next to the reference
     /// image, so the two can be compared pixel by pixel.
     /// </summary>
@@ -37,7 +37,7 @@ namespace GateRush.Editor
     /// coin (<c>time_bonus_reference.py</c>), so the mechanics sheet's slot
     /// draws the new coin where the old script put the old one and no longer
     /// matches <c>mechanics_reference.png</c> there.
-    /// <i>Gate Rush → Render Time Bonus Comparison</i>
+    /// <i>Gate Rush → Art → Comparisons → Time Bonus</i>
     /// (<see cref="RenderTimeBonus"/>) renders the new reference's scene.</para>
     /// </remarks>
     public static class MechanicsComparison
@@ -90,11 +90,11 @@ namespace GateRush.Editor
             { RedHex, OrangeHex, YellowHex, GreenHex, CyanHex, BlueHex, PurpleHex, PinkHex };
 
         /// <summary>Renders the comparison from the selected or only recipe and the project's config, and writes it to <see cref="OutputPath"/>.</summary>
-        [MenuItem("Gate Rush/Render Mechanics Comparison")]
+        [MenuItem("Gate Rush/Art/Comparisons/Mechanics")]
         public static void RenderFromMenu() => RenderToFile("Render Mechanics Comparison", OutputPath, Render);
 
         /// <summary>Renders the time bonus's comparison, as <see cref="RenderFromMenu"/>, and writes it to <see cref="TimeBonusOutputPath"/>.</summary>
-        [MenuItem("Gate Rush/Render Time Bonus Comparison")]
+        [MenuItem("Gate Rush/Art/Comparisons/Time Bonus")]
         public static void RenderTimeBonusFromMenu() =>
             RenderToFile("Render Time Bonus Comparison", TimeBonusOutputPath, RenderTimeBonus);
 

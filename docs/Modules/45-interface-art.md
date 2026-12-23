@@ -1,5 +1,10 @@
 # Module 45 — Interface art
 
+> **Changed by Module 50.** The buttons, panels, pills, bars,
+> ribbon and badge listed here are replaced by shapes drawn from the theme
+> colours, and their files are gone. The icons, the avatars and the town
+> paintings are still in use.
+
 **Assembly:** art under `Assets/Art/Sprites/UI`, `GateRush.UI`, `GateRush.UI.Editor` (tests in `GateRush.Tests`)
 **Depends on:** Modules 35 to 43
 **Phase:** 7.4

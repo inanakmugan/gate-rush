@@ -200,7 +200,7 @@ namespace GateRush.Runtime
 
         [SerializeField] private BoardView boardView;
 
-        [Tooltip("Draws the background gradient and vignette; stretched over the camera's view whenever the camera is fitted.")]
+        [Tooltip("Draws the level theme's sky behind the board; refitted over the camera's view whenever the camera is fitted.")]
         [SerializeField] private BackgroundView backgroundView;
         [SerializeField] private InputController inputController;
 
@@ -997,7 +997,11 @@ namespace GateRush.Runtime
         private void OpenHome()
         {
             levelUiView.Hide();
-            frontEndView.Show(FrontEndStateAt(clock.UtcNow));
+
+            // The theme follows the campaign position (Module 50): the last
+            // theme once the campaign is over.
+            var state = FrontEndStateAt(clock.UtcNow);
+            frontEndView.Show(state, config.ThemeConfig.ForCampaignPosition(state.CampaignLevelNumber));
             ForgetShownMeta();
             RefreshMeta();
 
@@ -1686,8 +1690,14 @@ namespace GateRush.Runtime
             var machine = config.CreateGeneratorMachine();
             layout = new BoardLayout(ctx.Width, ctx.Height, config.CellSize, config.FrameThicknessCells, machine.Reach(ctx));
 
+            // The level's own theme (Module 50), the same in the campaign and
+            // in free play; the first for a level outside the order.
+            ShowLevelNumber(asset.name);
+            var theme = config.ThemeConfig.ForLevel(levelNumber);
+            backgroundView.Show(theme);
+
             visibility = new VisibilityLayer(ctx);
-            boardView.Initialize(config, ctx, layout, visibility, machine);
+            boardView.Initialize(config, ctx, layout, visibility, machine, theme);
             boardView.Rebuild(session.State);
             inputController.Initialize(
                 run,
@@ -1699,10 +1709,9 @@ namespace GateRush.Runtime
                 IsAiming);
 
             // Shown afresh: no overlay, no time bonus, the new level's state.
-            ShowLevelNumber(asset.name);
             ForgetShownMeta();
             var state = LevelUiStateAt(clock.UtcNow);
-            levelUiView.Show(state);
+            levelUiView.Show(state, theme);
             hasShownLevelUi = true;
             shownLevelUi = state;
 
@@ -1726,7 +1735,7 @@ namespace GateRush.Runtime
             newJokers = playMode == PlayMode.Campaign ? metaGame.JokersUnlockedAtCampaignLevel() : Array.Empty<JokerKind>();
             if (introductions.Count > 0 || newJokers.Count > 0)
             {
-                introductionCard.Show(introductions, newJokers, metaRules.ClockBonusSeconds, OnIntroductionsClosed);
+                introductionCard.Show(theme, introductions, newJokers, metaRules.ClockBonusSeconds, OnIntroductionsClosed);
             }
             else
             {
@@ -2541,7 +2550,7 @@ namespace GateRush.Runtime
                 ? "the level order is unusable"
                 : $"it is not one of the levels in Resources/{LevelsResourcePath}";
             Debug.LogWarning(
-                $"Level '{levelFile}' has no level number because {reason}; the HUD shows no number and the level shows no introduction cards.",
+                $"Level '{levelFile}' has no level number because {reason}; the HUD shows no number, the level shows no introduction cards and it plays in the first theme.",
                 this);
         }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using GateRush.Capture.Editor;
 using GateRush.Meta;
 using GateRush.Runtime;
@@ -19,7 +20,7 @@ namespace GateRush.Tests
     public sealed class CaptureSeedsTests
     {
         private const string MetaConfigPath = "Assets/Config/MetaConfig.asset";
-        private const string UiConfigPath = "Assets/Config/UiConfig.asset";
+        private const string ThemeConfigPath = "Assets/Config/ThemeConfig.asset";
 
         private static readonly DateTime Now = new DateTime(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc);
 
@@ -32,7 +33,7 @@ namespace GateRush.Tests
         public void SetUp()
         {
             rules = AssetDatabase.LoadAssetAtPath<MetaConfig>(MetaConfigPath).ToRules();
-            CaptureGameData.TryReadPaintings(AssetDatabase.LoadAssetAtPath<UiConfig>(UiConfigPath), out var paintings, out var paintingError);
+            CaptureGameData.TryReadPaintings(AssetDatabase.LoadAssetAtPath<ThemeConfig>(ThemeConfigPath), out var paintings, out var paintingError);
             Assert.IsNotNull(paintings, paintingError);
             Assert.IsTrue(CaptureGameData.TryFromResources(rules, paintings, out data, out var error), error);
             settings = ScriptableObject.CreateInstance<CaptureSettings>();
@@ -124,6 +125,27 @@ namespace GateRush.Tests
                 Assert.AreEqual(0, save.Jokers.CountOf(kind), kind.ToString());
                 Assert.GreaterOrEqual(save.Wallet.Balance, rules.JokerPrice(kind), kind.ToString());
             }
+        }
+
+        [Test]
+        public void StreakAllCollected_ReachesTheLastRewardAndNoFurther()
+        {
+            var save = book.ToSaveData(book.StreakAllCollected, Now);
+
+            var progress = StreakProgress.Of(save.Streak.Current, rules.StreakRewards);
+
+            Assert.That(rules.StreakRewards.Count, Is.GreaterThan(0), "the shipped table has rewards");
+            Assert.AreEqual(rules.StreakRewards.Max(reward => reward.Wins), save.Streak.Current, "exactly the last reward's wins");
+            Assert.That(progress.States, Has.All.EqualTo(StreakRewardState.Collected), "every reward collected, so the fill reaches the last marker");
+            Assert.IsNull(progress.NextReward, "no reward left");
+        }
+
+        [Test]
+        public void StreakPastLast_IsOneWinPastTheLastReward()
+        {
+            var save = book.ToSaveData(book.StreakPastLast, Now);
+
+            Assert.AreEqual(rules.StreakRewards.Max(reward => reward.Wins) + 1, save.Streak.Current);
         }
 
         [Test]

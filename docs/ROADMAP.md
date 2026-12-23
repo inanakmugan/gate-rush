@@ -454,7 +454,7 @@ Done:
   and restored (B1), and an unreadable save is kept aside instead of being
   overwritten (B3), each with regression tests.
 - The save backup tests of B3 run in CI too.
-- *Gate Rush → Capture All Screens*: an editor command that plays the real
+- *Gate Rush → Dev → Capture All Screens*: an editor command that plays the real
   game, brings up every screen and popup and saves an image of each, 77 in
   all, for comparing the interface before and after a change. It plays from
   saves held in memory (`DevSaveOverride`), so the player's save is never
@@ -462,9 +462,10 @@ Done:
 - With exactly 0 gold, the counters in the menu and in a level showed the
   text saved in their prefabs; they now show 0.
 
-In progress:
-- Module 50 (D84): the interface redesign, in three passes: commands, themes,
-  shared shapes and the level; the front end's pages; the popups and cards.
+- Module 50 (D84): the interface redesign. Three colour themes that follow
+  the campaign, one shape for buttons, panels, popups and cards, the board on
+  one tray, a logo on Home, and a grouped editor menu with *Rebuild All UI*,
+  *Run Tests And Save Results* and *Delete Retired Files*.
 
 Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and a
 static performance analysis:
@@ -484,13 +485,13 @@ static performance analysis:
   the DTO sentinels to -1); a missing top-level array loads as empty (B7).
 - Core: the corner push direction (D43) is checked only in Runtime (B13); a
   push direction on `Move`, validated in the resolver.
-- Project rules: Runtime writes the save outside `MetaGame` (R1); colours
-  baked into `UiPrefabBuilder` constants (R3); serialised tunables nothing
+- Project rules: Runtime writes the save outside `MetaGame` (R1); the
+  few colours still in `UiPrefabBuilder` constants (R3); serialised tunables nothing
   reads (R4); the remaining items R5-R8 and the dead code of D4 in the
   review.
 - Design: split `LevelBootstrap` into a plain-C# `LevelFlow` state machine
   with tests, plus store, profile and camera parts (D1); split
-  `RuntimeConfig`, `LevelEditorWindow` and `UiPrefabBuilder` (D2).
+  `RuntimeConfig` and `LevelEditorWindow` (D2).
 
 ---
 

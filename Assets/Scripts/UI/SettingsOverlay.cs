@@ -8,15 +8,18 @@ using UnityEngine.UI;
 namespace GateRush.UI
 {
     /// <summary>
-    /// The Settings overlay (Modules 35, 38 and 49): the sound toggle, the
-    /// haptics toggle under it, the Privacy row under that, and the Levels
-    /// button that opens the level grid. The two toggles are independent:
+    /// The Settings overlay (Modules 35, 38, 49 and 50): the sound switch, the
+    /// haptics switch under it, the Privacy row under that, and the Levels
+    /// button that opens the level grid. Each switch is its row's button with
+    /// two looks, the green track with the knob at the right while on and the
+    /// grey one with the knob at the left while off; the look switches at
+    /// once. The two switches are independent:
     /// sound off leaves vibration on, and the other way round. They show the
     /// state they are given; pressing one, or Privacy, only asks.
     /// </summary>
     public sealed class SettingsOverlay : MonoBehaviour
     {
-        [Tooltip("The red close button in the panel's corner.")]
+        [Tooltip("The red close button in the title band.")]
         [SerializeField] private Button closeButton;
 
         [Tooltip("The sound toggle's button; it has no transition of its own, its two looks are below.")]
@@ -34,10 +37,10 @@ namespace GateRush.UI
         [Tooltip("The haptics toggle's button; it has no transition of its own, its two looks are below.")]
         [SerializeField] private Button hapticsButton;
 
-        [Tooltip("Shown while haptics are on: the phone.")]
+        [Tooltip("Shown while haptics are on.")]
         [SerializeField] private GameObject hapticsOnLook;
 
-        [Tooltip("Shown while haptics are off: the phone with a cross over it.")]
+        [Tooltip("Shown while haptics are off.")]
         [SerializeField] private GameObject hapticsOffLook;
 
         [Tooltip("The Privacy row's label, from the UI Config.")]
