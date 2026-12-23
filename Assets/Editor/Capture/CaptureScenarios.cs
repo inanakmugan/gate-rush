@@ -23,6 +23,10 @@ namespace GateRush.Capture.Editor
     /// </summary>
     internal sealed partial class CaptureRunner
     {
+        // The move number a joker effect's bursts are seeded with: the first
+        // of a level. Not a tunable.
+        private const int FirstMove = 1;
+
         private void BuildScenarios()
         {
             AddIfAny("Home and Settings for a new player", HomeAndSettings, Shots.HomeNewPlayer, Shots.Settings, Shots.Privacy, Shots.Levels);
@@ -64,6 +68,8 @@ namespace GateRush.Capture.Editor
             AddIfAny("free play panels", FreePlayPanels, Shots.WinFreePlay, Shots.LossFreePlay);
             AddIfAny("the joker bar locked", JokersLocked, Shots.JokersLocked);
             AddIfAny("jokers held", JokersHeld, Shots.JokersCounts, Shots.TimeBonus, Shots.RocketSelected);
+            AddIfAny("a Rocket's flight and impact", RocketEffect, Shots.RocketInFlight, Shots.RocketImpact);
+            AddIfAny("a Broom's sweep", BroomEffect, Shots.BroomHalfway);
             AddIfAny("joker prices", JokersPriced, Shots.JokersPrices);
 
             foreach (var cardLevel in list.CardLevels)
@@ -392,6 +398,105 @@ namespace GateRush.Capture.Editor
             Press(LevelUiButton(LevelUiPaths.JokerButton(JokerKind.Rocket)));
             yield return Frames(choices.SettleFrames);
             yield return Shot(Shots.RocketSelected);
+        }
+
+        private IEnumerator RocketEffect() =>
+            JokerEffect(
+                JokerKind.Rocket,
+                (runtime.RocketFlightSeconds * choices.RocketFlightShotFraction, Shots.RocketInFlight),
+                (runtime.RocketFlightSeconds + runtime.RocketRingSeconds * choices.RocketImpactShotFraction, Shots.RocketImpact));
+
+        private IEnumerator BroomEffect() =>
+            JokerEffect(JokerKind.Broom, (runtime.BroomSweepSeconds * choices.BroomShotFraction, Shots.BroomHalfway));
+
+        /// <summary>
+        /// The effect of <paramref name="kind"/>, used on the first block of
+        /// the level it can be, held at each moment for its shot: the moments
+        /// are the effect's own, so every run takes the same picture. It is
+        /// played on the board alone, from a session of the capture's own; the
+        /// game's session, its countdown and its save are left as they are,
+        /// and the bootstrap is held so none of them runs on meanwhile.
+        /// </summary>
+        private IEnumerator JokerEffect(JokerKind kind, params (float seconds, string shot)[] moments)
+        {
+            var level = choices.JokerBarLevel;
+            yield return LoadSeed(seeds.JokersHeld);
+            yield return PlayCampaign();
+            yield return Cards(null);
+
+            var bootstrap = parts.Bootstrap;
+            bootstrap.enabled = false;
+            try
+            {
+                var board = parts.Find<BoardView>(CaptureParts.BoardViewField);
+                var session = new LevelSession(Context(level));
+                var before = session.State;
+                var approach = UseJoker(session, kind, board);
+
+                // A set time, not whatever the countdown had reached.
+                LevelUiView.ShowTime(session.Context.SuggestedTimeBudgetSeconds);
+                board.Present(
+                    session.State, MoveChanges.ForJoker(session.Context, before, session.State), FirstMove, approach, null);
+                foreach (var (seconds, shot) in moments)
+                {
+                    board.HoldEffectAt(seconds);
+                    yield return Shot(shot);
+                }
+            }
+            finally
+            {
+                if (bootstrap != null)
+                {
+                    bootstrap.enabled = true;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Applies <paramref name="kind"/> to <paramref name="session"/> as a
+        /// tap on the first block, in slot order, that it can be used on, and
+        /// answers what the board is told of it.
+        /// </summary>
+        private JokerApproach UseJoker(LevelSession session, JokerKind kind, BoardView board)
+        {
+            var ctx = session.Context;
+            var before = session.State;
+            var visibility = new VisibilityLayer(ctx);
+            for (var i = 0; i < ctx.TotalBlockCapacity; i++)
+            {
+                if (!before.Alive[i])
+                {
+                    continue;
+                }
+
+                if (kind == JokerKind.Rocket)
+                {
+                    if (session.CanRocket(i) && session.TryRocket(i))
+                    {
+                        return JokerApproach.Rocket(before.Origins[i] + ctx.SpecAt(i).Cells[0], RocketStart(board));
+                    }
+
+                    continue;
+                }
+
+                var color = visibility.Block(before, i).OuterColor;
+                if (color.HasValue && session.CanSweep(color.Value) && session.TrySweep(color.Value))
+                {
+                    return JokerApproach.Broom();
+                }
+            }
+
+            throw new CaptureSkipException($"level {choices.JokerBarLevel} has no block the {kind} can be used on at its start");
+        }
+
+        private Vector2 RocketStart(BoardView board)
+        {
+            if (!LevelUiView.TryGetJokerButtonCenter(JokerKind.Rocket, out var screenPoint))
+            {
+                throw new CaptureSkipException("the Rocket's button is not on screen");
+            }
+
+            return board.ScreenToBoard(parts.Find<Camera>(CaptureParts.BoardCameraField), screenPoint);
         }
 
         private IEnumerator JokersPriced()

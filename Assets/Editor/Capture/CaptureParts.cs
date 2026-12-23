@@ -35,6 +35,9 @@ namespace GateRush.Capture.Editor
         /// <summary>The bootstrap's board view.</summary>
         public const string BoardViewField = "boardView";
 
+        /// <summary>The bootstrap's camera, which draws the board.</summary>
+        public const string BoardCameraField = "boardCamera";
+
         /// <summary>The bootstrap's runtime config.</summary>
         public const string RuntimeConfigField = "config";
 
@@ -59,7 +62,7 @@ namespace GateRush.Capture.Editor
         /// <summary>The bootstrap's fields every path starts from.</summary>
         public static IReadOnlyList<string> BootstrapFields { get; } = Array.AsReadOnly(new[]
         {
-            FrontEndField, LevelUiField, IntroductionCardField, BoardViewField, RuntimeConfigField, MetaConfigField
+            FrontEndField, LevelUiField, IntroductionCardField, BoardViewField, BoardCameraField, RuntimeConfigField, MetaConfigField
         });
 
         /// <summary>The scene's bootstrap.</summary>

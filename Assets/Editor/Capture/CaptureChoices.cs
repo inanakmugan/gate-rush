@@ -29,7 +29,10 @@ namespace GateRush.Capture.Editor
             int heldJokers,
             int livesMissing,
             string refusedName,
-            float timeBonusShotFraction)
+            float timeBonusShotFraction,
+            float rocketFlightShotFraction,
+            float rocketImpactShotFraction,
+            float broomShotFraction)
         {
             Width = width;
             Height = height;
@@ -46,6 +49,9 @@ namespace GateRush.Capture.Editor
             LivesMissing = livesMissing;
             RefusedName = refusedName;
             TimeBonusShotFraction = timeBonusShotFraction;
+            RocketFlightShotFraction = rocketFlightShotFraction;
+            RocketImpactShotFraction = rocketImpactShotFraction;
+            BroomShotFraction = broomShotFraction;
         }
 
         /// <summary>The Game view's width in pixels, and every image's.</summary>
@@ -93,6 +99,15 @@ namespace GateRush.Capture.Editor
         /// <summary>How far into the Clock's rising "+N", as a fraction of its duration, its shot is taken.</summary>
         public float TimeBonusShotFraction { get; }
 
+        /// <summary>How far into a Rocket's flight, as a fraction of its duration, its shot is taken.</summary>
+        public float RocketFlightShotFraction { get; }
+
+        /// <summary>How far into the ring a Rocket's impact opens, as a fraction of its duration, the impact's shot is taken.</summary>
+        public float RocketImpactShotFraction { get; }
+
+        /// <summary>How far into a Broom's sweep, as a fraction of its duration, its shot is taken.</summary>
+        public float BroomShotFraction { get; }
+
         /// <summary>
         /// What makes these choices unusable for <paramref name="data"/> and
         /// <paramref name="rules"/>, each naming the field at fault; empty
@@ -121,10 +136,10 @@ namespace GateRush.Capture.Editor
                 problems.Add($"Timeout Seconds is {Text(TimeoutSeconds)}; it must be above 0.");
             }
 
-            if (!(TimeBonusShotFraction >= 0f && TimeBonusShotFraction < 1f))
-            {
-                problems.Add($"Time Bonus Shot Fraction is {Text(TimeBonusShotFraction)}; it must be from 0 up to, not including, 1.");
-            }
+            RequireFraction(problems, TimeBonusShotFraction, "Time Bonus Shot Fraction");
+            RequireFraction(problems, RocketFlightShotFraction, "Rocket Flight Shot Fraction");
+            RequireFraction(problems, RocketImpactShotFraction, "Rocket Impact Shot Fraction");
+            RequireFraction(problems, BroomShotFraction, "Broom Shot Fraction");
 
             if (string.IsNullOrWhiteSpace(GameViewEntryName))
             {
@@ -205,6 +220,14 @@ namespace GateRush.Capture.Editor
             if (value <= 0)
             {
                 problems.Add($"{field} is {value}; it must be above 0.");
+            }
+        }
+
+        private static void RequireFraction(List<string> problems, float value, string field)
+        {
+            if (!(value >= 0f && value < 1f))
+            {
+                problems.Add($"{field} is {Text(value)}; it must be from 0 up to, not including, 1.");
             }
         }
 

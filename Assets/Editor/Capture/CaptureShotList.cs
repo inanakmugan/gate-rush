@@ -117,6 +117,15 @@ namespace GateRush.Capture.Editor
         /// <summary>The joker bar with a joker marked as new.</summary>
         public const string JokerMarked = "06_05_joker_bar_marked_new";
 
+        /// <summary>A Rocket on its way from its button to a block.</summary>
+        public const string RocketInFlight = "06_06_rocket_in_flight";
+
+        /// <summary>A Rocket's impact, its ring open.</summary>
+        public const string RocketImpact = "06_07_rocket_impact";
+
+        /// <summary>A Broom halfway across the board.</summary>
+        public const string BroomHalfway = "06_08_broom_halfway";
+
         /// <summary>A block being held, lifted with its outline.</summary>
         public const string BlockHeld = "07_01_block_held";
 
@@ -401,6 +410,9 @@ namespace GateRush.Capture.Editor
             Add(JokersCounts, CaptureScene.Level, choices.JokerBarLevel, "The joker bar unlocked, with counts");
             Add(JokersPrices, CaptureScene.Level, choices.JokerBarLevel, "The joker bar with none left, showing the prices");
             Add(RocketSelected, CaptureScene.Level, choices.JokerBarLevel, "The joker bar with the Rocket selected");
+            Add(RocketInFlight, CaptureScene.Level, choices.JokerBarLevel, "A Rocket on its way from its button to a block");
+            Add(RocketImpact, CaptureScene.Level, choices.JokerBarLevel, "A Rocket's impact, its ring open");
+            Add(BroomHalfway, CaptureScene.Level, choices.JokerBarLevel, "A Broom crossing the board");
 
             CaptureCardLevel marked = null;
             foreach (var card in cardLevels)
