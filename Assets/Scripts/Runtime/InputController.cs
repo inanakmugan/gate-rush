@@ -35,12 +35,25 @@ namespace GateRush.Runtime
     /// selected, a press on the board raises <see cref="BoardTapped"/> with
     /// its cell instead of starting a drag; which block that is, and whether
     /// the tap is a valid use, is the listener's question.</para>
+    /// <para><b>A drag cut short (Module 52).</b> What a frame's pointer does
+    /// to the drag is <see cref="DragInput"/>'s decision: only a release that
+    /// was seen makes a move; a touch the system took away, a pointer found up
+    /// or gone, and a new press all cancel the open drag. The drag follows the
+    /// device that began it. Lost focus and a pause cancel it through
+    /// <see cref="CancelDrag"/>, called by the bootstrap.</para>
     /// <para>The drag advances on <see cref="Time.unscaledDeltaTime"/>, the
     /// clock the countdown runs on.</para>
     /// </remarks>
     public sealed class InputController : MonoBehaviour
     {
+        // The Input System's id of no touch. Not a tunable.
+        private const int NoTouchId = 0;
+
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+
+        // The device whose press began the open drag. Read until the drag
+        // ends, whatever Pointer.current becomes meanwhile.
+        private Pointer dragPointer;
 
         private PointerEventData uiPointer;
         private EventSystem uiPointerSystem;
@@ -212,8 +225,14 @@ namespace GateRush.Runtime
                 return;
             }
 
-            var pointer = Pointer.current;
-            if (pointer == null)
+            var pointer = drag.IsDragging ? dragPointer : Pointer.current;
+            var steps = DragInput.Decide(Read(pointer), drag.IsDragging);
+            if ((steps & DragSteps.Cancel) != 0)
+            {
+                CancelDrag();
+            }
+
+            if ((steps & ~DragSteps.Cancel) == 0)
             {
                 return;
             }
@@ -221,7 +240,7 @@ namespace GateRush.Runtime
             var screen = pointer.position.ReadValue();
             var grid = ScreenToGrid(screen);
 
-            if (pointer.press.wasPressedThisFrame && !view.IsBusy && !IsOverUi(screen))
+            if ((steps & DragSteps.Begin) != 0 && !view.IsBusy && !IsOverUi(screen))
             {
                 if (isAiming())
                 {
@@ -230,6 +249,7 @@ namespace GateRush.Runtime
                 }
                 else if (drag.TryBegin(run.Session.Context, run.Session.State, grid))
                 {
+                    dragPointer = pointer;
                     view.BeginDrag(drag.BlockIndex);
                     DragStarted?.Invoke();
                 }
@@ -240,7 +260,7 @@ namespace GateRush.Runtime
                 return;
             }
 
-            if (pointer.press.wasReleasedThisFrame)
+            if ((steps & DragSteps.Release) != 0)
             {
                 Release(grid);
             }
@@ -248,6 +268,52 @@ namespace GateRush.Runtime
             {
                 view.ShowDragged(drag.Update(grid, Time.unscaledDeltaTime), drag.Pull);
             }
+        }
+
+        /// <summary>What <paramref name="pointer"/> did this frame; missing when it is null or no longer connected.</summary>
+        private static PointerReading Read(Pointer pointer)
+        {
+            if (pointer == null || !pointer.added)
+            {
+                return PointerReading.Missing;
+            }
+
+            var press = pointer.press;
+            return new PointerReading(
+                press.wasPressedThisFrame, press.wasReleasedThisFrame, press.isPressed, IsTouchCancelled(pointer));
+        }
+
+        /// <summary>
+        /// Whether the system took <paramref name="pointer"/>'s touch away. It
+        /// arrives as a release, so only the touch's phase tells the two
+        /// apart. With a second finger down the primary touch does not carry
+        /// the cancel; the first finger's own record does.
+        /// </summary>
+        private static bool IsTouchCancelled(Pointer pointer)
+        {
+            if (!(pointer is Touchscreen touchscreen))
+            {
+                return false;
+            }
+
+            var primary = touchscreen.primaryTouch;
+            if (primary.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled)
+            {
+                return true;
+            }
+
+            var touchId = primary.touchId.ReadValue();
+            var touches = touchscreen.touches;
+            for (var i = 0; touchId != NoTouchId && i < touches.Count; i++)
+            {
+                if (touches[i].touchId.ReadValue() == touchId
+                    && touches[i].phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void Release(Vector2 grid)

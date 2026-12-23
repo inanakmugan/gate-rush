@@ -5,6 +5,7 @@ using GateRush.Meta;
 using GateRush.Platform;
 using GateRush.Serialization;
 using UnityEngine;
+using Pointer = UnityEngine.InputSystem.Pointer;
 
 namespace GateRush.Runtime
 {
@@ -359,6 +360,15 @@ namespace GateRush.Runtime
         private readonly PendingTimeBonus pendingBonus = new PendingTimeBonus();
         private bool isApplyingJoker;
         private bool hasBroomPulsed;
+
+        // Module 52: whether the player has left the game for a moment. Read
+        // every frame, like the board's hold; nothing is stopped for it.
+        private readonly PlayerPresence presence = new PlayerPresence();
+
+        // Module 52: when the first screen has been drawn, and the page that
+        // is told, so that it can take its loading page away.
+        private readonly FirstDrawnFrame firstScreen = new FirstDrawnFrame();
+        private readonly WebPage webPage = new WebPage();
 
         private BoardLayout layout;
         private string levelName;
@@ -1617,8 +1627,59 @@ namespace GateRush.Runtime
             }
         }
 
+        /// <summary>
+        /// The game lost or regained focus (Module 52): the countdown is held
+        /// while it is lost (<see cref="Update"/>), and a drag in progress is
+        /// cancelled at once, before the release a later device reset reports
+        /// can be taken for the player's.
+        /// </summary>
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            presence.ReportFocus(hasFocus);
+            CancelDragIfAway();
+        }
+
+        /// <summary>The game was paused or resumed; as <see cref="OnApplicationFocus"/>.</summary>
+        private void OnApplicationPause(bool isPaused)
+        {
+            presence.ReportPause(isPaused);
+            CancelDragIfAway();
+        }
+
+        private void CancelDragIfAway()
+        {
+            if (presence.IsAway && inputController != null)
+            {
+                inputController.CancelDrag();
+            }
+        }
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// Says that the player is here, as a press on the game does. For
+        /// Capture All Screens, whose images must not depend on which Editor
+        /// view has focus. Editor only: it does not exist in a build.
+        /// </summary>
+        public void ReportPlayerPresent() => presence.ReportPress();
+#endif
+
         private void Update()
         {
+            // Awake opened the first screen. A scene that could not open one
+            // reports nothing, and the page stops waiting by itself.
+            if (isUsable && firstScreen.HasJustBeenDrawn(Time.frameCount))
+            {
+                webPage.ReportGameShown();
+            }
+
+            // Read here and not in InputController, which reads nothing while
+            // a card or the confirmation is open.
+            var pointer = Pointer.current;
+            if (pointer != null && pointer.press.wasPressedThisFrame)
+            {
+                presence.ReportPress();
+            }
+
             if (run == null)
             {
                 // The front end: no level, so nothing ticks; only the background
@@ -1640,8 +1701,12 @@ namespace GateRush.Runtime
 
             // Asked of the board every frame (Module 51): no time runs from a
             // Rocket's or a Broom's use to its last hit, and nothing has to
-            // start the countdown again after an interruption.
-            run.Tick(Time.unscaledDeltaTime, boardView.IsHoldingTime);
+            // start the countdown again after an interruption. Nor while the
+            // player is away (Module 52), and a frame a browser stretched
+            // without reporting anything takes at most the configured time.
+            run.Tick(
+                CountdownFrame.Take(Time.unscaledDeltaTime, config.MaxCountdownFrameSeconds),
+                boardView.IsHoldingTime || presence.IsAway);
             if (wasPlaying && run.Outcome == LevelOutcome.Lost)
             {
                 pendingBonus.Silence();
@@ -2555,19 +2620,19 @@ namespace GateRush.Runtime
         /// The run subscribed first, so the countdown has already risen; a
         /// level without a countdown, or one already ended, shows nothing. A
         /// joker's waits until its block is hit (<see cref="OnHitPlayed"/>),
-        /// the timer leaving it out until then.
+        /// the timer leaving it out until then; a winning move's is never
+        /// shown (Module 52).
         /// </summary>
         private void OnTimeBonusEarned(int seconds)
         {
             if (run != null && run.Countdown != null && run.Outcome == LevelOutcome.None)
             {
-                if (isApplyingJoker)
+                // The board already reads solved here, though the outcome is
+                // decided only after this event (Module 52).
+                if (pendingBonus.ShowsAtOnce(seconds, isApplyingJoker, run.Session.IsSolved))
                 {
-                    pendingBonus.Hold(seconds);
-                    return;
+                    ShowTimeBonus(seconds);
                 }
-
-                ShowTimeBonus(seconds);
             }
         }
 

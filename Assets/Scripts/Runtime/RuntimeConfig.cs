@@ -542,6 +542,10 @@ namespace GateRush.Runtime
         [Tooltip("How far, in cells, a block stopped against a corner may be off a corridor's line and still slide into it. 0 turns the assist off; must stay below 0.5.")]
         [SerializeField] private float cornerAssistCells = 0.3f;
 
+        [Header("Countdown (Module 52)")]
+        [Tooltip("The most seconds one frame takes off the countdown, whatever its real length. Guards against a browser that stops drawing a hidden tab without telling the game. Must be above 0.")]
+        [SerializeField] private float maxCountdownFrameSeconds = 0.25f;
+
         [Header("Settle")]
         [Tooltip("Seconds a released block takes to settle from where it was dropped into its cell.")]
         [SerializeField] private float settleSeconds = 0.08f;
@@ -1921,6 +1925,9 @@ namespace GateRush.Runtime
         /// <summary>How far off a corridor's line a block may be and still slide in, in cells (<see cref="DragSettings.CornerAssistCells"/>).</summary>
         public float CornerAssistCells => cornerAssistCells;
 
+        /// <summary>The most seconds one frame takes off the countdown, whatever its real length (Module 52).</summary>
+        public float MaxCountdownFrameSeconds => maxCountdownFrameSeconds;
+
         /// <summary>Seconds a released block takes to settle into its cell.</summary>
         public float SettleSeconds => settleSeconds;
 
@@ -3039,6 +3046,8 @@ namespace GateRush.Runtime
             {
                 problems.Add($"{name}: {problem}");
             }
+
+            AddIfNotPositive(problems, maxCountdownFrameSeconds, "Max Countdown Frame Seconds");
 
             if (!(settleSeconds > 0f))
             {
