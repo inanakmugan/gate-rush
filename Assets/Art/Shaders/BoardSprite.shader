@@ -61,7 +61,10 @@ Shader "Gate Rush/Board Sprite"
             #pragma multi_compile_instancing
             #pragma multi_compile _ DEBUG_DISPLAY SKINNED_SPRITE
 
-            // One layout for every material, so the SRP batcher can batch them.
+            // One layout for every material, as the SRP Batcher needs it. The
+            // project draws with the batcher off (Module 53), so that Unity
+            // joins the sprites instead; Measure Performance turns it on to
+            // compare, and this keeps that comparison fair.
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 half _ColorScale;
