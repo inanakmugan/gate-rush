@@ -41,11 +41,11 @@ restrictions, lock-and-key pairs, and time bonuses.
 ## Screens
 
 <p align="center">
-  <img src="docs/media/screens/01-home.png" alt="Home: the town painting, the top bar and the win streak" width="150">
-  <img src="docs/media/screens/02-level.png" alt="A late level with keys, a lock, a shutter, ice and a time bonus" width="150">
+  <img src="docs/media/screens/01-home.png" alt="Home at sunset: the town painting, the logo and the win streak" width="150">
+  <img src="docs/media/screens/02-level.png" alt="A late level at night with a key, a lock, a shutter, ice, a generator and a time bonus" width="150">
   <img src="docs/media/screens/03-card.png" alt="The introduction card for layered blocks" width="150">
-  <img src="docs/media/screens/04-win.png" alt="Level Complete, with gold flying to its counter" width="150">
-  <img src="docs/media/screens/05-store.png" alt="The Store's gold packs, bought through a simulated purchase service" width="150">
+  <img src="docs/media/screens/04-win.png" alt="Level Complete, with the gold won" width="150">
+  <img src="docs/media/screens/05-store.png" alt="The Store's gold packs and jokers, with purchases simulated" width="150">
 </p>
 
 ## What is interesting about it
