@@ -470,17 +470,20 @@ Done:
 - Module 51 (D85): the Rocket flies from its button to its block and explodes,
   and the Broom sweeps once across the board while the countdown stands still.
 
-In progress:
-- Module 52 (D86): the countdown and a drag when the player leaves for a
-  moment (B2, B5), a web save that survives an upload, the small faults B4,
-  B10 and B11, and two commands that measure performance and build size.
+- Module 52 (D86, D87): the countdown and a drag when the player leaves for a
+  moment (B2, B5), a web save that survives an upload, a web page of the
+  project's own, the small faults B4, B10 and B11, and two commands that
+  measure performance and build size. Tried in the web build on a desktop and
+  on a phone.
+- The first measurement, in the Editor on level 29, the busiest: an ordinary
+  frame takes about 1.3 ms, the frame that redraws the board 15 to 16 ms with
+  0.5 MB of garbage; a level needs about 830 draw calls, Home 26. The web
+  build is 19 MB; the interface atlas is 21 MB of it before compression.
 
 Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and a
 static performance analysis:
-- Performance, after Module 52 has measured it, for desktop and phone browsers
-  alike: the board rebuilt on every move, the uncompressed atlas, objects
-  created per grab, canvas rebuilds, the resolution on dense screens,
-  stripping and HDR settings.
+- Performance, for desktop and phone browsers alike: the board rebuilt on every
+  move, the draw calls of a level, the uncompressed atlas, canvas rebuilds, stripping and HDR settings.
 - Level Editor: false shutter-coverage warning for elevators and generators
   under a shutter (B8); the threshold warning's bound too loose (B9); editor
   tooling that can half-write or overwrite assets (B12).
