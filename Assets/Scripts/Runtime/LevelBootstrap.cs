@@ -352,6 +352,14 @@ namespace GateRush.Runtime
         // ends meanwhile opens no panel.
         private bool isLeaving;
 
+        // Module 51: the seconds a joker earned whose block has not been hit
+        // on the board yet, which the timer leaves out; whether the session is
+        // applying a joker, so that its bonus waits and a move's does not; and
+        // whether the Broom crossing the board has given its one pulse.
+        private readonly PendingTimeBonus pendingBonus = new PendingTimeBonus();
+        private bool isApplyingJoker;
+        private bool hasBroomPulsed;
+
         private BoardLayout layout;
         private string levelName;
         private int fittedScreenWidth;
@@ -763,6 +771,51 @@ namespace GateRush.Runtime
             }
         }
 
+        /// <summary>A Rocket leaves its button or a Broom starts across the board (Module 51): its cue plays.</summary>
+        private void OnApproachStarted(JokerKind kind)
+        {
+            hasBroomPulsed = false;
+            PlayCue(MoveCues.Approach(kind));
+        }
+
+        /// <summary>A Rocket has arrived: its impact sounds and vibrates once, whatever its block does.</summary>
+        private void OnRocketImpacted()
+        {
+            PlayCue(SoundCue.RocketImpact);
+            Pulse(HapticMoment.Exit);
+        }
+
+        /// <summary>
+        /// A joker has hit a block: its cue plays, a Broom vibrates at the
+        /// first block it destroys, and a destroyed block's time bonus, which
+        /// the countdown took when the joker was applied, shows now.
+        /// </summary>
+        private void OnHitPlayed(JokerKind kind, ClearedBlock clear)
+        {
+            var cue = MoveCues.Hit(kind, clear);
+            if (cue.HasValue)
+            {
+                PlayCue(cue.Value);
+            }
+
+            if (kind == JokerKind.Broom && clear.IsDestroyed && !hasBroomPulsed)
+            {
+                hasBroomPulsed = true;
+                Pulse(HapticMoment.Exit);
+            }
+
+            if (run == null || !clear.IsDestroyed)
+            {
+                return;
+            }
+
+            var seconds = pendingBonus.Take(run.Session.Context.SpecAt(clear.BlockIndex).TimeBonusSeconds);
+            if (seconds > 0)
+            {
+                ShowTimeBonus(seconds);
+            }
+        }
+
         /// <summary>The arrive stage of a move's presentation has started: its cues play.</summary>
         private void OnArriveStarted(MoveChanges changes)
         {
@@ -1065,6 +1118,7 @@ namespace GateRush.Runtime
             inputController.CancelDrag();
             ClearJokerSelection();
             run.Countdown?.Stop();
+            pendingBonus.Silence();
             isLeaving = true;
             screenFade.Play(
                 () =>
@@ -1106,6 +1160,7 @@ namespace GateRush.Runtime
             winHeldGold = null;
             isLeaving = false;
             isRunWaitingForFade = false;
+            pendingBonus.Clear();
 
             boardView.Clear();
             introductionCard.Hide();
@@ -1489,6 +1544,9 @@ namespace GateRush.Runtime
             frontEndView.EndOfContentRestartRequested += OnEndOfContentRestartRequested;
             boardView.LeaveStarted += OnLeaveStarted;
             boardView.ArriveStarted += OnArriveStarted;
+            boardView.ApproachStarted += OnApproachStarted;
+            boardView.RocketImpacted += OnRocketImpacted;
+            boardView.HitPlayed += OnHitPlayed;
             inputController.DragStarted += OnDragStarted;
             inputController.DragDropped += OnDragDropped;
             levelUiView.ButtonPressed += OnButtonPressed;
@@ -1535,6 +1593,9 @@ namespace GateRush.Runtime
             frontEndView.EndOfContentRestartRequested -= OnEndOfContentRestartRequested;
             boardView.LeaveStarted -= OnLeaveStarted;
             boardView.ArriveStarted -= OnArriveStarted;
+            boardView.ApproachStarted -= OnApproachStarted;
+            boardView.RocketImpacted -= OnRocketImpacted;
+            boardView.HitPlayed -= OnHitPlayed;
             inputController.DragStarted -= OnDragStarted;
             inputController.DragDropped -= OnDragDropped;
             levelUiView.ButtonPressed -= OnButtonPressed;
@@ -1576,9 +1637,14 @@ namespace GateRush.Runtime
             var wasPlaying = run.Outcome == LevelOutcome.None;
             var countdown = run.Countdown;
             var secondsBefore = countdown != null ? countdown.WholeSecondsRemaining : 0;
-            run.Tick(Time.unscaledDeltaTime);
+
+            // Asked of the board every frame (Module 51): no time runs from a
+            // Rocket's or a Broom's use to its last hit, and nothing has to
+            // start the countdown again after an interruption.
+            run.Tick(Time.unscaledDeltaTime, boardView.IsHoldingTime);
             if (wasPlaying && run.Outcome == LevelOutcome.Lost)
             {
+                pendingBonus.Silence();
                 inputController.CancelDrag();
                 ClearJokerSelection();
                 jokerMarks.Clear();
@@ -1671,6 +1737,7 @@ namespace GateRush.Runtime
             }
 
             var session = new LevelSession(ctx);
+            pendingBonus.Clear();
             StopListeningForTimeBonus();
             run = new LevelRun(session, countdown);
             levelName = asset.name;
@@ -2020,6 +2087,7 @@ namespace GateRush.Runtime
             attemptNumber++;
             winHeldGold = null;
             freePlayJokers.Refill();
+            pendingBonus.Clear();
             levelUiView.CancelTimeBonus();
             boardView.Rebuild(run.Session.State);
             levelUiView.HideResult();
@@ -2133,27 +2201,30 @@ namespace GateRush.Runtime
                 PlayCue(SoundCue.Drop);
             }
 
-            PresentStateChange(after, changes);
+            PresentStateChange(after, changes, null);
         }
 
         /// <summary>
         /// The one path after a move or a joker changed the session's state:
         /// counts it for the bursts' seeds, records a win, and presents the
-        /// new state. The win was decided when the state was applied; it is
-        /// recorded now, not when the panel opens, and the panel opens once
-        /// the presentation is done (<see cref="OnPresentationDone"/>).
+        /// new state, a joker's behind its <paramref name="approach"/> (Module
+        /// 51; null for a move). The win was decided when the state was
+        /// applied; it is recorded now, not when the panel opens, and the
+        /// panel opens once the presentation is done
+        /// (<see cref="OnPresentationDone"/>).
         /// </summary>
-        private void PresentStateChange(BoardState after, MoveChanges changes)
+        private void PresentStateChange(BoardState after, MoveChanges changes, JokerApproach approach)
         {
             moveNumber++;
             if (run.Outcome == LevelOutcome.Won)
             {
+                pendingBonus.Silence();
                 ClearJokerSelection();
                 jokerMarks.Clear();
                 RecordWin();
             }
 
-            boardView.Present(after, changes, moveNumber, OnPresentationDone);
+            boardView.Present(after, changes, moveNumber, approach, OnPresentationDone);
         }
 
         /// <summary>
@@ -2291,11 +2362,21 @@ namespace GateRush.Runtime
             }
 
             ClearJokerSelection();
-            var isApplied = kind == JokerKind.Rocket ? session.TryRocket(blockIndex) : session.TrySweep(color);
+            bool isApplied;
+            isApplyingJoker = true;
+            try
+            {
+                isApplied = kind == JokerKind.Rocket ? session.TryRocket(blockIndex) : session.TrySweep(color);
+            }
+            finally
+            {
+                isApplyingJoker = false;
+            }
+
             SaveJokerSpend(kind);
             if (isApplied)
             {
-                OnJokerApplied(before, kind);
+                OnJokerApplied(before, kind, cell);
             }
             else
             {
@@ -2312,9 +2393,11 @@ namespace GateRush.Runtime
         /// Presents the state a joker produced, as <see cref="OnMoveApplied"/>
         /// does a move's: what changed is <see cref="MoveChanges.ForJoker"/>'s,
         /// and when that fails — a bug — it is logged and the board is
-        /// presented with what could still be worked out.
+        /// presented with what could still be worked out. The joker's approach
+        /// plays first either way (Module 51), toward <paramref name="cell"/>,
+        /// the one tapped.
         /// </summary>
-        private void OnJokerApplied(BoardState before, JokerKind kind)
+        private void OnJokerApplied(BoardState before, JokerKind kind, Coord cell)
         {
             var ctx = run.Session.Context;
             var after = run.Session.State;
@@ -2333,7 +2416,29 @@ namespace GateRush.Runtime
                 Debug.LogError($"Level '{levelName}': what the {kind} changed could not be worked out; {shown}. {e.Message}", this);
             }
 
-            PresentStateChange(after, changes);
+            PresentStateChange(after, changes, ApproachOf(kind, cell));
+        }
+
+        /// <summary>
+        /// What the board is told of the joker used (Module 51): a Rocket
+        /// leaves from its button's centre as it is on the screen now, turned
+        /// into a point of the board by the camera that input reads. A button
+        /// that cannot be found is logged, and the Rocket hits at once.
+        /// </summary>
+        private JokerApproach ApproachOf(JokerKind kind, Coord cell)
+        {
+            if (kind == JokerKind.Broom)
+            {
+                return JokerApproach.Broom();
+            }
+
+            if (levelUiView.TryGetJokerButtonCenter(kind, out var screenPoint))
+            {
+                return JokerApproach.Rocket(cell, boardView.ScreenToBoard(boardCamera, screenPoint));
+            }
+
+            Debug.LogWarning($"The {kind}'s button is not on the screen, so it hits without a flight.", this);
+            return JokerApproach.Rocket(cell, null);
         }
 
         /// <summary>
@@ -2448,12 +2553,20 @@ namespace GateRush.Runtime
         /// <summary>
         /// Shows a time bonus beside the timer (M10), as the countdown takes it.
         /// The run subscribed first, so the countdown has already risen; a
-        /// level without a countdown, or one already ended, shows nothing.
+        /// level without a countdown, or one already ended, shows nothing. A
+        /// joker's waits until its block is hit (<see cref="OnHitPlayed"/>),
+        /// the timer leaving it out until then.
         /// </summary>
         private void OnTimeBonusEarned(int seconds)
         {
             if (run != null && run.Countdown != null && run.Outcome == LevelOutcome.None)
             {
+                if (isApplyingJoker)
+                {
+                    pendingBonus.Hold(seconds);
+                    return;
+                }
+
                 ShowTimeBonus(seconds);
             }
         }
@@ -2478,6 +2591,14 @@ namespace GateRush.Runtime
         /// </summary>
         private void OnPresentationDone()
         {
+            // Every hit has shown its bonus, or was skipped with the effect.
+            // While the next joker's effect already holds the time, what
+            // waits is that one's.
+            if (!boardView.IsHoldingTime)
+            {
+                pendingBonus.Release();
+            }
+
             // GoToMenu clears the board, which drops this callback; the null
             // check only keeps a report that slipped through from opening a
             // panel over the front end. A level being left under the fade
@@ -2526,7 +2647,7 @@ namespace GateRush.Runtime
             var countdown = run.Countdown;
             if (countdown != null)
             {
-                levelUiView.ShowTime(countdown.RemainingSeconds);
+                levelUiView.ShowTime(pendingBonus.Shown(countdown.RemainingSeconds));
             }
         }
 

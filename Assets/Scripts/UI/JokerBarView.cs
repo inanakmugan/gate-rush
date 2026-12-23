@@ -31,6 +31,34 @@ namespace GateRush.UI
             ShowButton(broom, JokerKind.Broom, state, config);
         }
 
+        /// <summary>The centre of <paramref name="kind"/>'s button on the screen, in pixels; false when it is not shown.</summary>
+        public bool TryGetButtonCenter(JokerKind kind, out Vector2 screenPoint)
+        {
+            var button = ButtonOf(kind);
+            if (button == null)
+            {
+                screenPoint = default;
+                return false;
+            }
+
+            return button.TryGetCenter(out screenPoint);
+        }
+
+        private JokerBarButton ButtonOf(JokerKind kind)
+        {
+            switch (kind)
+            {
+                case JokerKind.Clock:
+                    return clock;
+                case JokerKind.Rocket:
+                    return rocket;
+                case JokerKind.Broom:
+                    return broom;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a joker kind.");
+            }
+        }
+
         /// <summary>Adds each unassigned part, the buttons' own included, to <paramref name="missing"/>.</summary>
         public void AddMissing(List<string> missing)
         {

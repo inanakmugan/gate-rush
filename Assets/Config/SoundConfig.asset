@@ -101,6 +101,24 @@ MonoBehaviour:
     volume: 0.2
     pitchMin: 1
     pitchMax: 1
+  - cue: 14
+    clips:
+    - {fileID: 8300000, guid: 7f02f408814c6e848856322a08e5108f, type: 3}
+    volume: 0.25
+    pitchMin: 1
+    pitchMax: 1
+  - cue: 15
+    clips:
+    - {fileID: 8300000, guid: 51d40134d05b1ca41b014f925366a9a6, type: 3}
+    volume: 0.3
+    pitchMin: 1
+    pitchMax: 1
+  - cue: 16
+    clips:
+    - {fileID: 8300000, guid: f0b68d624340c314eb1a3da13f95a948, type: 3}
+    volume: 0.45
+    pitchMin: 1
+    pitchMax: 1
   masterVolume: 1
   voiceCount: 8
   minRepeatSeconds: 0.05

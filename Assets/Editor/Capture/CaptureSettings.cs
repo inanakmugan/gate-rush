@@ -38,6 +38,15 @@ namespace GateRush.Capture.Editor
         [Tooltip("How far into the Clock's rising \"+N\" beside the timer its shot is taken, as a fraction of the rise's duration.")]
         [SerializeField] private float timeBonusShotFraction = 0.25f;
 
+        [Tooltip("How far into a Rocket's flight its shot is taken, as a fraction of the flight's duration.")]
+        [SerializeField] private float rocketFlightShotFraction = 0.5f;
+
+        [Tooltip("How far into the ring of a Rocket's impact its shot is taken, as a fraction of the ring's duration.")]
+        [SerializeField] private float rocketImpactShotFraction = 0.27f;
+
+        [Tooltip("How far into a Broom's sweep its shot is taken, as a fraction of the sweep's duration.")]
+        [SerializeField] private float broomShotFraction = 0.5f;
+
         [Header("Levels")]
         [Tooltip("The campaign levels whose board is shot at the start, cards closed.")]
         [SerializeField] private int[] boardLevels = { 1, 12, 20, 25, 29, 30 };
@@ -81,7 +90,10 @@ namespace GateRush.Capture.Editor
                 heldJokers,
                 livesMissing,
                 refusedName,
-                timeBonusShotFraction);
+                timeBonusShotFraction,
+                rocketFlightShotFraction,
+                rocketImpactShotFraction,
+                broomShotFraction);
 
         /// <summary>The settings at <see cref="AssetPath"/>, created with the defaults when missing.</summary>
         public static CaptureSettings GetOrCreate()

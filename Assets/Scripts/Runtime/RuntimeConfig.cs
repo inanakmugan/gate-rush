@@ -166,6 +166,8 @@ namespace GateRush.Runtime
 
         private const int DefaultLiftedBlockOrder = 36;
         private const int DefaultEffectOrder = 37;
+        private const int DefaultJokerTrailOrder = DefaultEffectOrder + 1;
+        private const int DefaultJokerOrder = DefaultJokerTrailOrder + 1;
         private const int DefaultPullGlowOrder = DefaultBlockContourOrder - 1;
 
         // The generator preview lies inside the grid, over the floor and an
@@ -274,6 +276,12 @@ namespace GateRush.Runtime
         [SerializeField] private Sprite shard3Sprite;
         [SerializeField] private Sprite gateGlowSprite;
         [SerializeField] private Sprite sparkleSprite;
+
+        [Header("Joker effects (Module 51; Gate Rush → Art → Generate Art assigns these)")]
+        [SerializeField] private Sprite impactRingSprite;
+        [SerializeField] private Sprite flameSprite;
+        [SerializeField] private Sprite puffSprite;
+        [SerializeField] private Sprite sweepBandSprite;
 
         [Header("Generated mechanics (Module 46, pass 2; Gate Rush → Art → Generate Art assigns these)")]
         [SerializeField] private Sprite iceOuterTopLeftSprite;
@@ -732,8 +740,121 @@ namespace GateRush.Runtime
         [Tooltip("A sparkle's scale at the end, from 0 to 1.")]
         [SerializeField] private float breakSparkleEndScale = 0f;
 
+        [Header("Rocket flight (Module 51: from its button to the tapped cell)")]
+        [Tooltip("Seconds from the button to the cell. Above 0, at most 2.")]
+        [SerializeField] private float rocketFlightSeconds = 0.5f;
+
+        [Tooltip("How the flight covers its path: an In ease leaves slowly and arrives fast.")]
+        [SerializeField] private Ease rocketFlightEase = Ease.InQuad;
+
+        [Tooltip("Where the painted icon's nose points, in degrees counter-clockwise from the right. 45 is up and to the right.")]
+        [SerializeField] private float rocketIconAngleDegrees = 45f;
+
+        [Tooltip("How far the path bends at its middle, as a share of its length: from 0 (straight) to 0.5.")]
+        [SerializeField] private float rocketCurveHeight = 0.18f;
+
+        [Tooltip("The Rocket's longer side in cells at full size.")]
+        [SerializeField] private float rocketSizeCells = 1.3f;
+
+        [Tooltip("The Rocket's scale as it leaves its button: above 0, at most 1.")]
+        [SerializeField] private float rocketStartScale = 0.7f;
+
+        [Tooltip("Seconds the Rocket takes to grow to full size: above 0, at most Rocket Flight Seconds.")]
+        [SerializeField] private float rocketGrowSeconds = 0.15f;
+
+        [Header("Rocket trail (Module 51)")]
+        [Tooltip("The flame's length in cells.")]
+        [SerializeField] private float rocketFlameCells = 0.7f;
+
+        [Tooltip("How far behind the Rocket's centre the flame's centre is, in cells: at least 0.")]
+        [SerializeField] private float rocketFlameOffsetCells = 0.55f;
+
+        [Tooltip("The flame's colour. The sprite has a bright core and a dark edge, so it shows over light and dark alike.")]
+        [SerializeField] private Color rocketFlameColor = new Color(1f, 0.62f, 0.12f);
+
+        [Tooltip("Smoke puffs along the path: from 0 (none) to 24.")]
+        [SerializeField] private int rocketPuffCount = 10;
+
+        [Tooltip("Seconds one puff shows, growing and fading. Above 0, at most 2.")]
+        [SerializeField] private float rocketPuffSeconds = 0.3f;
+
+        [Tooltip("A puff's size in cells: x at its birth, y once it has faded.")]
+        [SerializeField] private Vector2 rocketPuffCells = new Vector2(0.35f, 0.6f);
+
+        [Tooltip("The puffs' colour; its alpha is a new puff's opacity.")]
+        [SerializeField] private Color rocketPuffColor = new Color(1f, 1f, 1f, 0.72f);
+
+        [Header("Rocket impact (Module 51)")]
+        [Tooltip("Seconds from the arrival, when the flash starts, to the clear itself: at least 0 and below Rocket Flash Seconds, so the flash covers the clear's start.")]
+        [SerializeField] private float rocketClearLeadSeconds = 0.05f;
+
+        [Tooltip("The flash's size in cells.")]
+        [SerializeField] private float rocketFlashCells = 1.6f;
+
+        [Tooltip("Seconds the flash takes to fade. Above 0, at most 2.")]
+        [SerializeField] private float rocketFlashSeconds = 0.12f;
+
+        [Tooltip("The flash's colour, added to what is under it.")]
+        [SerializeField] private Color rocketFlashColor = Color.white;
+
+        [Tooltip("The ring's size in cells: x as it starts, y once it has opened and faded.")]
+        [SerializeField] private Vector2 rocketRingCells = new Vector2(0.4f, 2.6f);
+
+        [Tooltip("Seconds the ring takes to open and fade. Above 0, at most 2.")]
+        [SerializeField] private float rocketRingSeconds = 0.3f;
+
+        [Tooltip("How the ring opens.")]
+        [SerializeField] private Ease rocketRingEase = Ease.OutQuad;
+
+        [Tooltip("The ring's colour. The sprite has a bright line and dark edges, so it shows over light and dark alike.")]
+        [SerializeField] private Color rocketRingColor = new Color(1f, 0.93f, 0.72f);
+
+        [Tooltip("How far the board's drawing swings, in cells: from 0 (no shake) to 0.2.")]
+        [SerializeField] private float rocketShakeCells = 0.04f;
+
+        [Tooltip("Seconds the shake takes to die away. Above 0, at most 2.")]
+        [SerializeField] private float rocketShakeSeconds = 0.18f;
+
+        [Tooltip("Swings in one shake: from 1 to 10.")]
+        [SerializeField] private int rocketShakeSwings = 3;
+
+        [Header("Rocket break (Module 51: a block a Rocket destroys; the rest is the joker break's)")]
+        [Tooltip("Cubes per cell of the block, before the cap: at least 1, at most 16.")]
+        [SerializeField] private int rocketCubeCountPerCell = 8;
+
+        [Tooltip("The most cubes the block breaks into: at least 1, at most Break Cube Move Cap.")]
+        [SerializeField] private int rocketCubeCap = 32;
+
+        [Tooltip("How far a cube flies out from the block's centre, in cells: x the shortest, y the longest.")]
+        [SerializeField] private Vector2 rocketCubeTravelCells = new Vector2(0.7f, 1.9f);
+
+        [Header("Broom sweep (Module 51: once across the board, left to right)")]
+        [Tooltip("Seconds the whole crossing takes, whatever the board's width. Above 0, at most 2.")]
+        [SerializeField] private float broomSweepSeconds = 0.8f;
+
+        [Tooltip("How far outside the board the Broom starts and ends, in cells; it fades over the last of it. Above 0.")]
+        [SerializeField] private float broomMarginCells = 1f;
+
+        [Tooltip("The Broom's longer side in cells.")]
+        [SerializeField] private float broomSizeCells = 2.4f;
+
+        [Tooltip("Brushing strokes over the crossing: from 0 (none) to 10.")]
+        [SerializeField] private int broomStrokes = 3;
+
+        [Tooltip("How high a stroke lifts the Broom, in cells: at least 0.")]
+        [SerializeField] private float broomStrokeHeightCells = 0.35f;
+
+        [Tooltip("How far a stroke leans the Broom either way, in degrees: at least 0, below 90.")]
+        [SerializeField] private float broomTiltDegrees = 14f;
+
+        [Tooltip("The light band's width in cells. It is as high as the board.")]
+        [SerializeField] private float broomBandCells = 1.6f;
+
+        [Tooltip("The light band's colour, added to what is under it; its alpha is its opacity.")]
+        [SerializeField] private Color broomBandColor = new Color(1f, 0.97f, 0.85f, 0.35f);
+
         [Header("Debris pool (Module 47)")]
-        [Tooltip("Sprite renderers made once for the debris (cubes, shards, sparkles, gate glows) and reused: none is made or destroyed in play. A piece is skipped while all are flying. At least what one exit, one joker clear and one gate's or block's shards need at once; at most 512.")]
+        [Tooltip("Sprite renderers made once for the debris (cubes, shards, sparkles, gate glows, a joker's own pieces) and reused: none is made or destroyed in play. A piece is skipped while all are flying. At least what one exit, one joker and one gate's or block's shards need at once; at most 512.")]
         [SerializeField] private int debrisPoolSize = 112;
 
         [Header("Finished elevator (Module 47)")]
@@ -1229,6 +1350,12 @@ namespace GateRush.Runtime
         [Tooltip("Cubes and ice shards, above everything else on the board.")]
         [SerializeField] private int effectOrder = DefaultEffectOrder;
 
+        [Tooltip("A Rocket's flame, puffs and ring, and a Broom's light band: above Effect Order.")]
+        [SerializeField] private int jokerTrailOrder = DefaultJokerTrailOrder;
+
+        [Tooltip("The flying Rocket and its flash, and the sweeping Broom: above Joker Trail Order.")]
+        [SerializeField] private int jokerOrder = DefaultJokerOrder;
+
         [Tooltip("The glow of a gate pulling a dragged block: below Block Contour Order, so it lights the gate's mouth and never a block, and at least Gate Mark Order. Equal to Gate Mark Order is fine: the glow lies inside the grid, the marks outside it.")]
         [SerializeField] private int pullGlowOrder = DefaultPullGlowOrder;
 
@@ -1496,6 +1623,117 @@ namespace GateRush.Runtime
 
         /// <summary>A white four-point star: the sparkles around an introduction card's picture, tinted the gold tag's colour (<see cref="ThemeConfig.GoldTop"/>).</summary>
         public Sprite SparkleSprite => sparkleSprite;
+
+        /// <summary>A Rocket's impact ring: a bright line with dark edges, tinted <see cref="RocketRingColor"/>.</summary>
+        public Sprite ImpactRingSprite => impactRingSprite;
+
+        /// <summary>A Rocket's flame, its head up: a bright core with a dark edge, tinted <see cref="RocketFlameColor"/>.</summary>
+        public Sprite FlameSprite => flameSprite;
+
+        /// <summary>A round smoke puff with a darker edge; enlarged and added, also a Rocket's flash.</summary>
+        public Sprite PuffSprite => puffSprite;
+
+        /// <summary>A Broom's light band: soft at its left and right, even from bottom to top.</summary>
+        public Sprite SweepBandSprite => sweepBandSprite;
+
+        /// <summary>Seconds a Rocket flies.</summary>
+        public float RocketFlightSeconds => rocketFlightSeconds;
+
+        /// <summary>How a Rocket covers its path.</summary>
+        public Ease RocketFlightEase => rocketFlightEase;
+
+        /// <summary>Where the painted Rocket's nose points, in degrees counter-clockwise from the right.</summary>
+        public float RocketIconAngleDegrees => rocketIconAngleDegrees;
+
+        /// <summary>How far a Rocket's path bends at its middle, as a share of its length.</summary>
+        public float RocketCurveHeight => rocketCurveHeight;
+
+        /// <summary>The Rocket's longer side in cells.</summary>
+        public float RocketSizeCells => rocketSizeCells;
+
+        /// <summary>The Rocket's scale as it leaves its button.</summary>
+        public float RocketStartScale => rocketStartScale;
+
+        /// <summary>Seconds the Rocket takes to grow to full size.</summary>
+        public float RocketGrowSeconds => rocketGrowSeconds;
+
+        /// <summary>The flame's length in cells.</summary>
+        public float RocketFlameCells => rocketFlameCells;
+
+        /// <summary>How far behind the Rocket's centre the flame's is, in cells.</summary>
+        public float RocketFlameOffsetCells => rocketFlameOffsetCells;
+
+        /// <summary>The flame's colour.</summary>
+        public Color RocketFlameColor => rocketFlameColor;
+
+        /// <summary>Puffs along a Rocket's path.</summary>
+        public int RocketPuffCount => rocketPuffCount;
+
+        /// <summary>Seconds one puff shows.</summary>
+        public float RocketPuffSeconds => rocketPuffSeconds;
+
+        /// <summary>A puff's size in cells: x at its birth, y once it has faded.</summary>
+        public Vector2 RocketPuffCells => rocketPuffCells;
+
+        /// <summary>The puffs' colour, its alpha a new puff's opacity.</summary>
+        public Color RocketPuffColor => rocketPuffColor;
+
+        /// <summary>Seconds from a Rocket's arrival to the clear.</summary>
+        public float RocketClearLeadSeconds => rocketClearLeadSeconds;
+
+        /// <summary>The flash's size in cells.</summary>
+        public float RocketFlashCells => rocketFlashCells;
+
+        /// <summary>Seconds the flash takes to fade.</summary>
+        public float RocketFlashSeconds => rocketFlashSeconds;
+
+        /// <summary>The flash's colour.</summary>
+        public Color RocketFlashColor => rocketFlashColor;
+
+        /// <summary>The ring's size in cells: x as it starts, y once it has faded.</summary>
+        public Vector2 RocketRingCells => rocketRingCells;
+
+        /// <summary>Seconds the ring takes to open and fade.</summary>
+        public float RocketRingSeconds => rocketRingSeconds;
+
+        /// <summary>How the ring opens.</summary>
+        public Ease RocketRingEase => rocketRingEase;
+
+        /// <summary>The ring's colour.</summary>
+        public Color RocketRingColor => rocketRingColor;
+
+        /// <summary>How far a Rocket's impact swings the board's drawing, in cells.</summary>
+        public float RocketShakeCells => rocketShakeCells;
+
+        /// <summary>Seconds the shake takes to die away.</summary>
+        public float RocketShakeSeconds => rocketShakeSeconds;
+
+        /// <summary>Swings in one shake.</summary>
+        public int RocketShakeSwings => rocketShakeSwings;
+
+        /// <summary>Seconds a Broom's whole crossing takes.</summary>
+        public float BroomSweepSeconds => broomSweepSeconds;
+
+        /// <summary>How far outside the board a Broom starts and ends, in cells.</summary>
+        public float BroomMarginCells => broomMarginCells;
+
+        /// <summary>The Broom's longer side in cells.</summary>
+        public float BroomSizeCells => broomSizeCells;
+
+        /// <summary>Brushing strokes over a crossing.</summary>
+        public int BroomStrokes => broomStrokes;
+
+        /// <summary>How high a stroke lifts the Broom, in cells.</summary>
+        public float BroomStrokeHeightCells => broomStrokeHeightCells;
+
+        /// <summary>How far a stroke leans the Broom either way, in degrees.</summary>
+        public float BroomTiltDegrees => broomTiltDegrees;
+
+        /// <summary>The light band's width in cells.</summary>
+        public float BroomBandCells => broomBandCells;
+
+        /// <summary>The light band's colour, its alpha its opacity.</summary>
+        public Color BroomBandColor => broomBandColor;
 
         /// <summary>World units per cell.</summary>
         public float CellSize => cellSize;
@@ -2240,6 +2478,12 @@ namespace GateRush.Runtime
         /// <summary>Sorting order of cubes and ice shards.</summary>
         public int EffectOrder => effectOrder;
 
+        /// <summary>Sorting order of a Rocket's flame, puffs and ring, and of a Broom's light band.</summary>
+        public int JokerTrailOrder => jokerTrailOrder;
+
+        /// <summary>Sorting order of the flying Rocket and its flash, and of the sweeping Broom.</summary>
+        public int JokerOrder => jokerOrder;
+
         /// <summary>Sorting order of a pulling gate's glow, below every block (Module 22).</summary>
         public int PullGlowOrder => pullGlowOrder;
 
@@ -2552,6 +2796,17 @@ namespace GateRush.Runtime
                 breakCubeSpreadDegrees, cubeSpinDegrees, breakCubeMaxDelaySeconds);
 
         /// <summary>
+        /// The layout of the cubes a block a Rocket destroyed breaks into
+        /// (Module 51): more and farther than <see cref="CreateBreakCubeBurst"/>'s,
+        /// whose spread, delay, size and spin it keeps.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">A value is out of range; see <see cref="Problems"/>.</exception>
+        public BurstSettings CreateRocketCubeBurst() =>
+            new BurstSettings(
+                rocketCubeCountPerCell, rocketCubeCap, cubeSizeCells.x, cubeSizeCells.y, rocketCubeTravelCells.x, rocketCubeTravelCells.y,
+                breakCubeSpreadDegrees, cubeSpinDegrees, breakCubeMaxDelaySeconds);
+
+        /// <summary>
         /// The layout of the sparkles over a block a joker destroyed: one per
         /// cell before the caps, which <see cref="BreakSparkleCount"/> and
         /// <see cref="BreakSparkleMoveCap"/> set, unspun.
@@ -2699,6 +2954,10 @@ namespace GateRush.Runtime
             AddIfUnassigned(problems, shard3Sprite, "Shard 3 Sprite");
             AddIfUnassigned(problems, gateGlowSprite, "Gate Glow Sprite");
             AddIfUnassigned(problems, sparkleSprite, "Sparkle Sprite");
+            AddIfUnassigned(problems, impactRingSprite, "Impact Ring Sprite");
+            AddIfUnassigned(problems, flameSprite, "Flame Sprite");
+            AddIfUnassigned(problems, puffSprite, "Puff Sprite");
+            AddIfUnassigned(problems, sweepBandSprite, "Sweep Band Sprite");
             AddMechanicSpriteProblems(problems);
 
             if (!(cellSize > 0f))
@@ -2802,6 +3061,8 @@ namespace GateRush.Runtime
             AddBoardLookProblems(problems);
 
             AddJokerBreakProblems(problems);
+            AddRocketProblems(problems);
+            AddBroomProblems(problems);
             AddMarkProblems(problems);
             AddIntroductionProblems(problems);
             AddNewJokerProblems(problems);
@@ -3630,7 +3891,7 @@ namespace GateRush.Runtime
             var needed = DebrisPoolNeed;
             if (!(debrisPoolSize >= needed && debrisPoolSize <= MaxDebrisPoolSize))
             {
-                problems.Add($"{name}: Debris Pool Size must be at least {needed} — one exit's cubes, one joker clear's cubes and sparkles, one burst of shards and a gate glow at once — and at most {MaxDebrisPoolSize}.");
+                problems.Add($"{name}: Debris Pool Size must be at least {needed} — one exit's cubes, one joker's own pieces, cubes and sparkles, one burst of shards and a gate glow at once — and at most {MaxDebrisPoolSize}.");
             }
 
             if (!(elevatorSinkSeconds > 0f && elevatorSinkSeconds <= MaxEffectSeconds))
@@ -3645,12 +3906,156 @@ namespace GateRush.Runtime
         }
 
         /// <summary>
-        /// The fewest pooled renderers the debris needs: one exit's cubes, one
-        /// joker clear's cubes and sparkles, one burst of shards and one gate
-        /// glow at once, a cube taking two while its highlight is drawn.
+        /// The constraints on the Rocket (Module 51), each message naming its
+        /// field: its flight, trail, impact and break, and the sorting orders
+        /// a joker's pieces are drawn at.
         /// </summary>
-        public int DebrisPoolNeed =>
-            (cubeCap + breakCubeMoveCap) * (drawCubeHighlights ? 2 : 1) + breakSparkleMoveCap + shardCap + 1;
+        private void AddRocketProblems(List<string> problems)
+        {
+            AddIfNotAnEffectTime(problems, rocketFlightSeconds, "Rocket Flight Seconds");
+            if (float.IsNaN(rocketIconAngleDegrees) || float.IsInfinity(rocketIconAngleDegrees))
+            {
+                problems.Add($"{name}: Rocket Icon Angle Degrees must be finite.");
+            }
+
+            if (!(rocketCurveHeight >= 0f && rocketCurveHeight <= MaxCurveHeight))
+            {
+                problems.Add($"{name}: Rocket Curve Height must be from 0 to {MaxCurveHeight}.");
+            }
+
+            AddIfNotPositive(problems, rocketSizeCells, "Rocket Size Cells");
+            if (!(rocketStartScale > 0f && rocketStartScale <= 1f))
+            {
+                problems.Add($"{name}: Rocket Start Scale must be above 0 and at most 1.");
+            }
+
+            if (!(rocketGrowSeconds > 0f && rocketGrowSeconds <= rocketFlightSeconds))
+            {
+                problems.Add($"{name}: Rocket Grow Seconds must be above 0 and at most Rocket Flight Seconds ({rocketFlightSeconds}).");
+            }
+
+            AddIfNotPositive(problems, rocketFlameCells, "Rocket Flame Cells");
+            if (!(rocketFlameOffsetCells >= 0f) || float.IsInfinity(rocketFlameOffsetCells))
+            {
+                problems.Add($"{name}: Rocket Flame Offset Cells must be at least 0 and finite.");
+            }
+
+            if (!(rocketPuffCount >= 0 && rocketPuffCount <= MaxRocketPuffCount))
+            {
+                problems.Add($"{name}: Rocket Puff Count must be from 0 to {MaxRocketPuffCount}.");
+            }
+
+            AddIfNotAnEffectTime(problems, rocketPuffSeconds, "Rocket Puff Seconds");
+            AddIfNotGrowing(problems, rocketPuffCells, "Rocket Puff Cells");
+
+            if (!(rocketClearLeadSeconds >= 0f && rocketClearLeadSeconds < rocketFlashSeconds))
+            {
+                problems.Add($"{name}: Rocket Clear Lead Seconds must be at least 0 and below Rocket Flash Seconds ({rocketFlashSeconds}).");
+            }
+
+            AddIfNotPositive(problems, rocketFlashCells, "Rocket Flash Cells");
+            AddIfNotAnEffectTime(problems, rocketFlashSeconds, "Rocket Flash Seconds");
+            AddIfNotGrowing(problems, rocketRingCells, "Rocket Ring Cells");
+            AddIfNotAnEffectTime(problems, rocketRingSeconds, "Rocket Ring Seconds");
+            if (!(rocketShakeCells >= 0f && rocketShakeCells <= MaxShakeCells))
+            {
+                problems.Add($"{name}: Rocket Shake Cells must be from 0 to {MaxShakeCells}.");
+            }
+
+            AddIfNotAnEffectTime(problems, rocketShakeSeconds, "Rocket Shake Seconds");
+            if (!(rocketShakeSwings >= 1 && rocketShakeSwings <= MaxSwings))
+            {
+                problems.Add($"{name}: Rocket Shake Swings must be from 1 to {MaxSwings}.");
+            }
+
+            if (!(rocketCubeCountPerCell >= 1 && rocketCubeCountPerCell <= MaxRocketCubeCountPerCell))
+            {
+                problems.Add($"{name}: Rocket Cube Count Per Cell must be from 1 to {MaxRocketCubeCountPerCell}.");
+            }
+
+            if (!(rocketCubeCap >= 1 && rocketCubeCap <= breakCubeMoveCap))
+            {
+                problems.Add($"{name}: Rocket Cube Cap must be at least 1 and at most Break Cube Move Cap ({breakCubeMoveCap}).");
+            }
+
+            AddIfNotGrowing(problems, rocketCubeTravelCells, "Rocket Cube Travel Cells");
+
+            if (!(effectOrder < jokerTrailOrder && jokerTrailOrder < jokerOrder))
+            {
+                problems.Add($"{name}: Joker Trail Order must be above Effect Order, and Joker Order above Joker Trail Order, so a joker is drawn over the board and its debris.");
+            }
+        }
+
+        /// <summary>The constraints on the Broom's sweep (Module 51), each message naming its field.</summary>
+        private void AddBroomProblems(List<string> problems)
+        {
+            AddIfNotAnEffectTime(problems, broomSweepSeconds, "Broom Sweep Seconds");
+            AddIfNotPositive(problems, broomMarginCells, "Broom Margin Cells");
+            AddIfNotPositive(problems, broomSizeCells, "Broom Size Cells");
+            if (!(broomStrokes >= 0 && broomStrokes <= MaxSwings))
+            {
+                problems.Add($"{name}: Broom Strokes must be from 0 to {MaxSwings}.");
+            }
+
+            if (!(broomStrokeHeightCells >= 0f) || float.IsInfinity(broomStrokeHeightCells))
+            {
+                problems.Add($"{name}: Broom Stroke Height Cells must be at least 0 and finite.");
+            }
+
+            if (!(broomTiltDegrees >= 0f && broomTiltDegrees < MaxTiltDegreesExclusive))
+            {
+                problems.Add($"{name}: Broom Tilt Degrees must be at least 0 and below {MaxTiltDegreesExclusive}.");
+            }
+
+            AddIfNotPositive(problems, broomBandCells, "Broom Band Cells");
+        }
+
+        private void AddIfNotAnEffectTime(List<string> problems, float seconds, string field)
+        {
+            if (!(seconds > 0f && seconds <= MaxEffectSeconds))
+            {
+                problems.Add($"{name}: {field} must be above 0 and at most {MaxEffectSeconds}.");
+            }
+        }
+
+        private void AddIfNotGrowing(List<string> problems, Vector2 range, string field)
+        {
+            if (!(range.x > 0f && range.y >= range.x) || float.IsInfinity(range.y))
+            {
+                problems.Add($"{name}: {field} must have a positive x no larger than its y.");
+            }
+        }
+
+        /// <summary>
+        /// The fewest pooled renderers the debris needs: one exit's cubes, one
+        /// joker (<see cref="JokerPoolNeed"/>), one burst of shards and one
+        /// gate glow at once, a cube taking two while its highlight is drawn.
+        /// </summary>
+        public int DebrisPoolNeed => cubeCap * RenderersPerCube + JokerPoolNeed + shardCap + 1;
+
+        /// <summary>
+        /// The most renderers one joker uses at once (Module 51): its own
+        /// pieces with the cubes and sparkles of what it destroys, for the
+        /// Rocket or the Broom, whichever needs more.
+        /// </summary>
+        private int JokerPoolNeed => breakSparkleMoveCap + Math.Max(
+            RocketPiecesBesidePuffs + rocketPuffCount + rocketCubeCap * RenderersPerCube,
+            BroomPieces + breakCubeMoveCap * RenderersPerCube);
+
+        private int RenderersPerCube => drawCubeHighlights ? 2 : 1;
+
+        // What a joker is drawn with, besides a Rocket's puffs: the Rocket,
+        // its flame, flash and ring; the Broom and its light band.
+        private const int RocketPiecesBesidePuffs = 4;
+        private const int BroomPieces = 2;
+
+        // The bounds of Module 51's counts, bends and swings. Not tunables.
+        private const float MaxCurveHeight = 0.5f;
+        private const int MaxRocketPuffCount = 24;
+        private const int MaxRocketCubeCountPerCell = 16;
+        private const float MaxShakeCells = 0.2f;
+        private const int MaxSwings = 10;
+        private const float MaxTiltDegreesExclusive = 90f;
 
         // The bounds of Module 47's counts and durations: past them an
         // effect would drag on or crowd the board. Not tunables.
@@ -3722,6 +4127,8 @@ namespace GateRush.Runtime
             outlineOrder = DefaultOutlineOrder;
             liftedBlockOrder = DefaultLiftedBlockOrder;
             effectOrder = DefaultEffectOrder;
+            jokerTrailOrder = DefaultJokerTrailOrder;
+            jokerOrder = DefaultJokerOrder;
             pullGlowOrder = DefaultPullGlowOrder;
             generatorPreviewRimOrder = DefaultGeneratorPreviewRimOrder;
             generatorPreviewOrder = DefaultGeneratorPreviewOrder;

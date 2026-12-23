@@ -826,15 +826,109 @@ namespace GateRush.Tests
         }
 
         [Test]
-        public void DebrisPoolNeed_Default_IsOneExitOneJokerClearOneShardBurstAndAGlow()
+        public void DebrisPoolNeed_Default_IsOneExitOneJokerWithItsOwnPiecesOneShardBurstAndAGlow()
         {
+            // Module 51: the Rocket, its flame, flash and ring with its puffs
+            // and cubes, or the Broom and its band with its cubes, whichever
+            // needs more.
             var serialized = new SerializedObject(config);
             int Int(string field) => serialized.FindProperty(field).intValue;
 
             var need = config.DebrisPoolNeed;
 
-            Assert.AreEqual(Int("cubeCap") + Int("breakCubeMoveCap") + Int("breakSparkleMoveCap") + Int("shardCap") + 1, need);
+            var joker = Mathf.Max(4 + Int("rocketPuffCount") + Int("rocketCubeCap"), 2 + Int("breakCubeMoveCap"));
+            Assert.AreEqual(Int("cubeCap") + joker + Int("breakSparkleMoveCap") + Int("shardCap") + 1, need);
             Assert.That(config.DebrisPoolSize, Is.GreaterThanOrEqualTo(need), "the default pool holds them");
+        }
+
+        // ----- Module 51: the Rocket's and the Broom's effects -----
+
+        [TestCase("Rocket")]
+        [TestCase("Broom")]
+        [TestCase("Joker Order")]
+        [TestCase("Joker Trail Order")]
+        public void Problems_DefaultJokerEffectValues_ReportNothingAboutThem(string shownName)
+        {
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.None.Contains(shownName), string.Join(" | ", problems));
+        }
+
+        [TestCase("rocketFlightSeconds", 0f, "Rocket Flight Seconds")]
+        [TestCase("rocketFlightSeconds", 3f, "Rocket Flight Seconds")]
+        [TestCase("rocketFlightSeconds", float.NaN, "Rocket Flight Seconds")]
+        [TestCase("rocketIconAngleDegrees", float.NaN, "Rocket Icon Angle Degrees")]
+        [TestCase("rocketCurveHeight", -0.1f, "Rocket Curve Height")]
+        [TestCase("rocketSizeCells", 0f, "Rocket Size Cells")]
+        [TestCase("rocketStartScale", 0f, "Rocket Start Scale")]
+        [TestCase("rocketGrowSeconds", 1f, "Rocket Grow Seconds")]
+        [TestCase("rocketFlameCells", 0f, "Rocket Flame Cells")]
+        [TestCase("rocketFlameOffsetCells", -1f, "Rocket Flame Offset Cells")]
+        [TestCase("rocketPuffSeconds", 0f, "Rocket Puff Seconds")]
+        [TestCase("rocketClearLeadSeconds", -0.1f, "Rocket Clear Lead Seconds")]
+        [TestCase("rocketClearLeadSeconds", 1f, "Rocket Clear Lead Seconds")]
+        [TestCase("rocketFlashCells", 0f, "Rocket Flash Cells")]
+        [TestCase("rocketRingSeconds", 0f, "Rocket Ring Seconds")]
+        [TestCase("rocketShakeCells", -1f, "Rocket Shake Cells")]
+        [TestCase("rocketShakeSeconds", 0f, "Rocket Shake Seconds")]
+        [TestCase("broomSweepSeconds", 0f, "Broom Sweep Seconds")]
+        [TestCase("broomMarginCells", 0f, "Broom Margin Cells")]
+        [TestCase("broomSizeCells", 0f, "Broom Size Cells")]
+        [TestCase("broomBandCells", 0f, "Broom Band Cells")]
+        public void Problems_JokerEffectFloatOutOfRange_IsReportedByName(string field, float value, string shownName)
+        {
+            SetFloat(field, value);
+
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.Some.Contains(shownName), string.Join(" | ", problems));
+        }
+
+        [TestCase("rocketPuffCount", -1, "Rocket Puff Count")]
+        [TestCase("rocketShakeSwings", 0, "Rocket Shake Swings")]
+        [TestCase("rocketCubeCountPerCell", 0, "Rocket Cube Count Per Cell")]
+        [TestCase("rocketCubeCap", 49, "Rocket Cube Cap")]
+        [TestCase("broomStrokes", -1, "Broom Strokes")]
+        public void Problems_JokerEffectCountOutOfRange_IsReportedByName(string field, int value, string shownName)
+        {
+            SetInt(field, value);
+
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.Some.Contains(shownName), string.Join(" | ", problems));
+        }
+
+        [Test]
+        public void Problems_JokerOrdersNotAboveTheDebris_AreReportedByName()
+        {
+            SetOrderEqualTo("jokerTrailOrder", "effectOrder");
+
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.Some.Contains("Joker Trail Order"), string.Join(" | ", problems));
+        }
+
+        [TestCase("impactRingSprite", "Impact Ring Sprite")]
+        [TestCase("flameSprite", "Flame Sprite")]
+        [TestCase("puffSprite", "Puff Sprite")]
+        [TestCase("sweepBandSprite", "Sweep Band Sprite")]
+        public void Problems_JokerEffectSpriteUnassigned_IsReportedByName(string field, string shownName)
+        {
+            SetObject(field, null);
+
+            var problems = config.Problems();
+
+            Assert.That(problems, Has.Some.Contains(shownName), string.Join(" | ", problems));
+        }
+
+        [Test]
+        public void CreateRocketCubeBurst_Default_IsBiggerPerCellThanTheBreaksAndWithinItsMoveCap()
+        {
+            var rocket = config.CreateRocketCubeBurst();
+            var broom = config.CreateBreakCubeBurst();
+
+            Assert.Greater(rocket.CountPerArea, broom.CountPerArea);
+            Assert.LessOrEqual(rocket.Cap, new SerializedObject(config).FindProperty("breakCubeMoveCap").intValue);
         }
 
         [Test]

@@ -130,6 +130,14 @@ namespace GateRush.Runtime
         /// </summary>
         void PlaceBands(Rect topBand, Rect bottomBand);
 
+        /// <summary>
+        /// Where the centre of <paramref name="kind"/>'s button is on the
+        /// screen now, in pixels from its lower left (Module 51): with the
+        /// safe area, the bands and a raised, selected button all in it.
+        /// False when the button is not shown.
+        /// </summary>
+        bool TryGetJokerButtonCenter(JokerKind kind, out Vector2 screenPoint);
+
         /// <summary>Shows the timer with <paramref name="remainingSeconds"/>, rounded up. Cheap to call every frame.</summary>
         void ShowTime(float remainingSeconds);
 

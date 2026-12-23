@@ -119,6 +119,7 @@ namespace GateRush.Runtime
         private BurstSettings cubeBurst;
         private BurstSettings shardBurst;
         private BurstSettings breakCubeBurst;
+        private BurstSettings rocketCubeBurst;
         private BurstSettings breakSparkleBurst;
         // The recipes the introduction cards share (Module 28), drawing on
         // this view as their surface.
@@ -156,9 +157,10 @@ namespace GateRush.Runtime
         private Tween settleTween;
 
         /// <summary>
-        /// True while a released block is settling or a move is being
-        /// presented. Input must not start a drag while it holds. Debris still
-        /// in flight does not count.
+        /// True while a released block is settling or a move or a joker is
+        /// being presented, a joker's approach included (Module 51). Input
+        /// must not start a drag while it holds. Debris still in flight, and a
+        /// Broom leaving after the arrive stage, do not count.
         /// </summary>
         public bool IsBusy => settleTween != null || isPresenting;
 
@@ -187,6 +189,7 @@ namespace GateRush.Runtime
             cubeBurst = config.CreateCubeBurst();
             shardBurst = config.CreateShardBurst();
             breakCubeBurst = config.CreateBreakCubeBurst();
+            rocketCubeBurst = config.CreateRocketCubeBurst();
             breakSparkleBurst = config.CreateBreakSparkleBurst();
             recipes = new BoardRecipes<Transform, SpriteRenderer>(config, this);
             EnsurePool();
@@ -381,7 +384,10 @@ namespace GateRush.Runtime
             // The presentation, if any, is kept so OnEnable can finish it, and
             // so are presentations waiting on passes, for OnEnable to report.
             // Debris and temporary pieces go now; a disabled view shows no
-            // half-flown cube and no half-passed block.
+            // half-flown cube and no half-passed block. A joker's approach goes
+            // the same way: no hit, cue or hold on the countdown is left.
+            EndApproach();
+            presentingApproach = null;
             DOTween.Kill(this);
             DOTween.Kill(debrisId);
             settleTween = null;
@@ -402,10 +408,13 @@ namespace GateRush.Runtime
             DOTween.Kill(this);
             DOTween.Kill(debrisId);
             settleTween = null;
+            runningApproach = null;
+            presentingApproach = null;
         }
 
         private void StopAnimations()
         {
+            EndApproach();
             DOTween.Kill(this);
             DOTween.Kill(debrisId);
             settleTween = null;
@@ -453,7 +462,7 @@ namespace GateRush.Runtime
 
             if (isPresenting && !hasStagesStarted)
             {
-                PlayLeave();
+                StartStages();
             }
         }
 
@@ -1287,10 +1296,17 @@ namespace GateRush.Runtime
         }
 
         /// <summary>The centre of a footprint's bounding box relative to its block's root.</summary>
-        private Vector2 FootprintCenterInBlock(IReadOnlyList<Coord> cells)
+        private Vector2 FootprintCenterInBlock(IReadOnlyList<Coord> cells) => FootprintCenterCells(cells) * layout.CellSize;
+
+        /// <summary>
+        /// The centre of a footprint's bounding box, in the cells' own units:
+        /// where a break bursts from, and what a Broom has to pass to hit the
+        /// block (Module 51).
+        /// </summary>
+        private static Vector2 FootprintCenterCells(IReadOnlyList<Coord> cells)
         {
             MarkLayout.Bounds(cells, out var minX, out var maxX, out var minY, out var maxY);
-            return new Vector2(CellsToWorld((minX + maxX + 1) * 0.5f), CellsToWorld((minY + maxY + 1) * 0.5f));
+            return new Vector2((minX + maxX + 1) * 0.5f, (minY + maxY + 1) * 0.5f);
         }
 
         private float CellsToWorld(float cells) => cells * layout.CellSize;

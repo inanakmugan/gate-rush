@@ -68,10 +68,16 @@ namespace GateRush.Runtime
             DecideWin();
         }
 
-        /// <summary>Runs the countdown down by a frame's unscaled time. No effect once the level has ended.</summary>
-        public void Tick(float deltaSeconds)
+        /// <summary>
+        /// Runs the countdown down by a frame's unscaled time. No effect once
+        /// the level has ended, nor while <paramref name="isTimeHeld"/>: a
+        /// Rocket or a Broom has not hit its last block yet (Module 51). That
+        /// is asked again every frame and never remembered here, so nothing
+        /// has to give the time back.
+        /// </summary>
+        public void Tick(float deltaSeconds, bool isTimeHeld = false)
         {
-            if (Outcome == LevelOutcome.None)
+            if (Outcome == LevelOutcome.None && !isTimeHeld)
             {
                 Countdown?.Tick(deltaSeconds);
             }

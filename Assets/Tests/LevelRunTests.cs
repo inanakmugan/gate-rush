@@ -84,6 +84,36 @@ namespace GateRush.Tests
         }
 
         [Test]
+        public void Tick_WhileTheTimeIsHeld_TakesNothingAndRunsOnTheFirstFrameItIsNot()
+        {
+            // Module 51: a joker's effect holds the time until its last hit.
+            var run = new LevelRun(new LevelSession(OneBlockLevel()), new Countdown(Budget));
+            run.Start();
+
+            run.Tick(Budget * 2f, isTimeHeld: true);
+            Assert.AreEqual(Budget, run.Countdown.RemainingSeconds, 1e-5f);
+            Assert.AreEqual(LevelOutcome.None, run.Outcome);
+            run.Tick(Tick, isTimeHeld: false);
+
+            Assert.AreEqual(Budget - Tick, run.Countdown.RemainingSeconds, 1e-5f);
+        }
+
+        [Test]
+        public void Restart_AfterTimeWasHeld_RunsFromTheWholeBudget()
+        {
+            // Nothing about the hold is kept in the run, so an effect a
+            // restart cut short cannot leave the new attempt standing.
+            var run = new LevelRun(new LevelSession(OneBlockLevel()), new Countdown(Budget));
+            run.Start();
+            run.Tick(Tick, isTimeHeld: true);
+
+            run.Restart();
+            run.Tick(Tick);
+
+            Assert.AreEqual(Budget - Tick, run.Countdown.RemainingSeconds, 1e-5f);
+        }
+
+        [Test]
         public void Restart_AfterALoss_StartsOverWithTheWholeBudgetRunning()
         {
             var ctx = OneBlockLevel();

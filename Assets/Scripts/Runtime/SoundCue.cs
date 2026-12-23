@@ -4,7 +4,8 @@ namespace GateRush.Runtime
     /// A moment the game gives a sound (Module 25). Each has its clips and
     /// levels in <see cref="SoundConfig"/>; which moment plays which cue is
     /// decided by <see cref="MoveCues"/>, <see cref="TimerTicks"/> and the
-    /// bootstrap, never by a view.
+    /// bootstrap, never by a view. The values are saved in the sound config, so
+    /// a new cue is added at the end.
     /// </summary>
     public enum SoundCue
     {
@@ -48,6 +49,15 @@ namespace GateRush.Runtime
         Loss,
 
         /// <summary>A button of the menu, the HUD, the result panel or an introduction card is pressed.</summary>
-        UiTap
+        UiTap,
+
+        /// <summary>A Rocket leaves its button (Module 51).</summary>
+        RocketLaunch,
+
+        /// <summary>A Rocket hits, in place of <see cref="Exit"/> (Module 51).</summary>
+        RocketImpact,
+
+        /// <summary>A Broom starts across the board (Module 51).</summary>
+        BroomSweep
     }
 }
