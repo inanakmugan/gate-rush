@@ -267,6 +267,31 @@ namespace GateRush.Runtime
         }
 
         /// <summary>
+        /// Runs one stage of a move's presentation. The session has moved on
+        /// already, so a stage that throws may not leave the board busy, which
+        /// would refuse every later grab: the error is logged and the new
+        /// state shown at once, without what was left to play. A stage often
+        /// starts from a tween's callback, where DOTween would swallow the
+        /// exception. Nothing is redrawn when the presentation had ended
+        /// before the error, as then only its callback threw.
+        /// </summary>
+        private void PlayStage(Action stage)
+        {
+            try
+            {
+                stage();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+                if (isPresenting)
+                {
+                    DrawAfresh();
+                }
+            }
+        }
+
+        /// <summary>
         /// The leave stage, on the old drawing: every destroyed block is handed
         /// over to debris and starts passing through its gate
         /// (<see cref="PassThroughGate"/>), which never holds the stage; every
@@ -300,7 +325,7 @@ namespace GateRush.Runtime
                 return;
             }
 
-            leave.OnComplete(PlayArrive);
+            leave.OnComplete(() => PlayStage(PlayArrive));
         }
 
         /// <summary>

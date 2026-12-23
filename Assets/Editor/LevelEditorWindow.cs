@@ -1271,8 +1271,8 @@ namespace GateRush.Editor
         /// tinted <paramref name="tint"/> and turned
         /// <paramref name="rotationDegrees"/> counter-clockwise about the
         /// rect's centre, as a <c>SpriteRenderer</c> turns it on the board.
-        /// The game's sprites are whole textures, unpacked, so the sprite's
-        /// texture rect is all of it that is drawn.
+        /// The sprite's own part of its texture is drawn, so a sprite packed
+        /// in an atlas looks the same as an unpacked one.
         /// </summary>
         private static void DrawSprite(Sprite sprite, Rect rect, Color tint, float rotationDegrees)
         {

@@ -15,10 +15,13 @@ namespace GateRush.Tests
     /// another asset still refers to refuses the run, naming both; a listed
     /// file already gone is skipped; a path outside Assets and a folder are
     /// refused; an unreferenced file is deleted; a font's folder goes with
-    /// its last file, and no other folder does; and every path of the real
+    /// its last file, and a folder outside the fonts and TextMesh Pro's
+    /// resources does not; and every path of the real
     /// list is a file path under Assets, outside the board's art, none of
     /// the fonts still used — the logo's Fredoka, the interface's Baloo 2
     /// and its Nunito fallback — and with every file of Titan One's folder.
+    /// Nothing in the project outside the real list refers to a file on it
+    /// (Module 53).
     /// </summary>
     /// <remarks>
     /// The check and the deletion run over temporary assets in folders of
@@ -39,6 +42,7 @@ namespace GateRush.Tests
         private const string FontFilePath = FontFolder + "/retired.asset";
         private const string OtherFontFilePath = FontFolder + "/other.asset";
         private const string TitanOneFolder = FontsParent + "/TitanOne";
+        private const string SettingsFolder = "ProjectSettings";
         private const string MetaExtension = ".meta";
         private const int TextureSide = 4;
 
@@ -184,7 +188,7 @@ namespace GateRush.Tests
             Assert.IsEmpty(check.EmptiedFolders);
             CollectionAssert.AreEqual(new[] { TexturePath }, outcome.Files);
             Assert.IsEmpty(outcome.Folders);
-            Assert.IsTrue(Directory.Exists(Folder), "only a folder among the fonts goes with its last file");
+            Assert.IsTrue(Directory.Exists(Folder), "only a folder among the fonts or TextMesh Pro's resources goes with its last file");
         }
 
         [Test]
@@ -240,6 +244,36 @@ namespace GateRush.Tests
                 Assert.IsFalse(AssetDatabase.IsValidFolder(path), $"{path} is a file");
                 Assert.IsFalse(BoardFolders.Any(path.StartsWith), $"{path} is not the board's");
             }
+        }
+
+        // The command's own check, so a refusal shows here first. Once the
+        // files are gone nothing can refer to them, and both tests pass.
+        [Test]
+        public void Check_TheRealList_RefusesNothing()
+        {
+            var check = DevRetiredFiles.Check(DevRetiredFiles.Paths);
+
+            Assert.IsEmpty(check.Refusals, "Delete Retired Files would refuse and delete nothing");
+        }
+
+        // The command looks at Assets alone. A setting can hold a file too: a
+        // shader that is always included, for instance.
+        [Test]
+        public void Paths_Every_IsInNoProjectSetting()
+        {
+            var guids = DevRetiredFiles.Paths.Where(File.Exists).ToDictionary(path => path, AssetDatabase.AssetPathToGUID);
+            var settings = Directory.GetFiles(SettingsFolder, "*.asset");
+
+            var users = settings
+                .Select(setting => (Path: setting, Text: File.ReadAllText(setting)))
+                .SelectMany(setting => guids
+                    .Where(file => setting.Text.Contains(file.Value))
+                    .Select(file => $"{setting.Path} refers to {file.Key}"))
+                .ToList();
+
+            Assert.That(settings, Is.Not.Empty);
+            Assert.That(guids.Values, Has.None.Empty, "every file still there is imported");
+            Assert.IsEmpty(users);
         }
 
         [Test]

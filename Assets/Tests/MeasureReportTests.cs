@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using GateRush.Capture.Editor;
 using NUnit.Framework;
@@ -111,6 +112,38 @@ namespace GateRush.Tests
         }
 
         [Test]
+        public void AddBatcher_EarlierFileInTheOtherState_Warns()
+        {
+            // The line of a file made before the project's switch went off.
+            var earlier = new NumberReport();
+            earlier.AddFact(MeasureReport.BatcherFact, "on in the project; the sections that name it were measured the other way");
+
+            var text = SecondFile(earlier, false);
+
+            StringAssert.Contains("SRP Batcher: off in the project", text);
+            StringAssert.Contains("careful: the earlier file has another SRP Batcher (on in the project", text);
+        }
+
+        [Test]
+        public void AddBatcher_EarlierFileDoesNotSay_Warns()
+        {
+            StringAssert.Contains("another SRP Batcher (not available)", SecondFile(new NumberReport(), false));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AddBatcher_EarlierFileInTheSameState_DoesNotWarn(bool isOn)
+        {
+            var earlier = new NumberReport();
+            MeasureReport.AddBatcher(earlier, isOn);
+
+            var text = SecondFile(earlier, isOn);
+
+            StringAssert.Contains("compared with: the file of", text);
+            StringAssert.DoesNotContain("careful", text);
+        }
+
+        [Test]
         public void Choose_TwoLevelsWithTheMostParts_IsTheEarlierOne()
         {
             Assert.AreEqual(2, BusiestLevel.Choose(new[] { 5, 8, 8, 3 }));
@@ -148,6 +181,31 @@ namespace GateRush.Tests
             finally
             {
                 UnityEngine.Object.DestroyImmediate(settings);
+            }
+        }
+
+        // What is written for a run with the batcher in this state, after earlier.
+        private static string SecondFile(NumberReport earlier, bool isOn)
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "GateRushMeasureReport" + Guid.NewGuid().ToString("N"));
+            var now = new DateTime(2030, 1, 2, 3, 4, 5);
+            try
+            {
+                var report = new NumberReport();
+                MeasureReport.AddBatcher(report, isOn);
+                var isFirstWritten = NumberReport.TryWrite(earlier, folder, "run-", "latest.txt", now, out _, out _);
+                var isSecondWritten = NumberReport.TryWrite(report, folder, "run-", "latest.txt", now.AddMinutes(1), out var path, out _);
+
+                Assert.IsTrue(isFirstWritten);
+                Assert.IsTrue(isSecondWritten);
+                return File.ReadAllText(path);
+            }
+            finally
+            {
+                if (Directory.Exists(folder))
+                {
+                    Directory.Delete(folder, true);
+                }
             }
         }
 

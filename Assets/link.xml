@@ -1,0 +1,20 @@
+<!--
+  What the web build must keep although no code names it (Module 53): Medium
+  stripping removes every member it sees no use of.
+
+  Not the place for an engine component that only code adds, such as
+  SpriteMask. Naming the type in code already keeps it. What takes its native
+  class away is an engine module whose package the project lacks, and with it
+  every module that depends on that one, whatever this file says: SpriteMask
+  needs the Tilemap module, so Packages/manifest.json names
+  com.unity.modules.tilemap. EngineModulesTests checks it for every such type.
+-->
+<linker>
+  <!-- The level and save DTOs: JsonUtility fills their fields by name. -->
+  <assembly fullname="GateRush.Serialization" preserve="all" />
+  <!-- DOTween starts its modules through this type's name, from its own DLL. -->
+  <assembly fullname="DOTween.Modules">
+    <type fullname="DG.Tweening.DOTweenModuleUtils" preserve="all" />
+    <type fullname="DG.Tweening.DOTweenModuleUtils/Physics" preserve="all" />
+  </assembly>
+</linker>

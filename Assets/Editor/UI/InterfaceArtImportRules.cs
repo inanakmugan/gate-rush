@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 
 namespace GateRush.UI.Editor
@@ -8,14 +9,18 @@ namespace GateRush.UI.Editor
     /// How the interface art of Module 45 (D77) is imported, as data: the
     /// three folders — the sprites, the paintings and, since the Module 45
     /// follow-up, the avatars — their largest texture size, the pixels per
-    /// unit the builder's slice multipliers assume, and no 9-slice border:
-    /// the sliced shapes are baked by Build UI Art with their own borders.
+    /// unit the builder's slice multipliers assume, no 9-slice border, since
+    /// the sliced shapes are baked by Build UI Art with their own borders, and
+    /// whether they are compressed.
     /// <see cref="InterfaceArtImporter"/> applies it on import, so no one
     /// sets these by hand.
     /// </summary>
     /// <remarks>
     /// Only PNG files directly in one of the three folders have a rule; a
-    /// subfolder, another folder or another file type is left alone.
+    /// subfolder, another folder or another file type is left alone. The
+    /// sprites and the avatars are imported uncompressed because their atlas is
+    /// compressed (<see cref="ArtAtlases"/>, Module 53): compressed here too,
+    /// they would lose detail twice.
     /// </remarks>
     public static class InterfaceArtImportRules
     {
@@ -68,36 +73,38 @@ namespace GateRush.UI.Editor
             var folder = assetPath.Substring(0, slash);
             if (string.Equals(folder, SpriteFolder, StringComparison.Ordinal))
             {
-                rule = new ImportRule(SpriteMaxSize, Vector4.zero);
+                rule = new ImportRule(SpriteMaxSize, Vector4.zero, TextureImporterCompression.Uncompressed);
                 return true;
             }
 
             if (string.Equals(folder, BackgroundFolder, StringComparison.Ordinal))
             {
-                rule = new ImportRule(BackgroundMaxSize, Vector4.zero);
+                rule = new ImportRule(BackgroundMaxSize, Vector4.zero, TextureImporterCompression.Compressed);
                 return true;
             }
 
             if (string.Equals(folder, AvatarFolder, StringComparison.Ordinal))
             {
-                rule = new ImportRule(AvatarMaxSize, Vector4.zero);
+                rule = new ImportRule(AvatarMaxSize, Vector4.zero, TextureImporterCompression.Uncompressed);
                 return true;
             }
 
             return false;
         }
 
-        /// <summary>What one file is imported with: its largest size and its border (zero for none).</summary>
+        /// <summary>What one file is imported with: its largest size, its border (zero for none) and its compression.</summary>
         public readonly struct ImportRule
         {
-            public ImportRule(int maxSize, Vector4 border)
+            public ImportRule(int maxSize, Vector4 border, TextureImporterCompression compression)
             {
                 MaxSize = maxSize;
                 Border = border;
+                Compression = compression;
             }
 
             public int MaxSize { get; }
             public Vector4 Border { get; }
+            public TextureImporterCompression Compression { get; }
         }
     }
 }

@@ -20,9 +20,11 @@ namespace GateRush.Editor
     /// folder, when any asset outside the list refers to a listed file, in
     /// Play Mode, and while scripts compile.</para>
     /// <para>When the last file of a listed file's folder is gone, the folder
-    /// goes too, but only a folder under <see cref="FontsRoot"/>: a font's
-    /// folder is made for that font alone. A folder that still holds anything
-    /// stays. One left empty by an earlier run is deleted by the next.</para>
+    /// goes too, but only a folder under <see cref="FontsRoot"/>, where a
+    /// font's folder is made for that font alone, or under
+    /// <see cref="TextMeshProRoot"/>, whose folders came with the files in
+    /// them. A folder that still holds anything stays. One left empty by an
+    /// earlier run is deleted by the next.</para>
     /// <para>A sprite atlas refers to a file only when it names that file
     /// itself: an atlas that packs a whole folder holds the folder, so the
     /// files in it are free to go.</para>
@@ -41,8 +43,15 @@ namespace GateRush.Editor
         private const string FontAssetFolder = "Assets/Art/Fonts/";
         private const string MetaExtension = ".meta";
 
-        /// <summary>The one place where a folder the run leaves empty is deleted too: the third-party fonts, each in a folder of its own.</summary>
+        /// <summary>The third-party fonts, each in a folder of its own, which is deleted too when the run leaves it empty.</summary>
         public const string FontsRoot = "Assets/ThirdParty/Fonts/";
+
+        /// <summary>TextMesh Pro's own resources, whose emptied folders are deleted as well.</summary>
+        public const string TextMeshProRoot = AssetsRoot + "TextMesh Pro/";
+
+        private const string TmpFontMaterials = TextMeshProRoot + "Resources/Fonts & Materials/";
+        private const string TmpSprites = TextMeshProRoot + "Sprites/";
+        private const string TmpShaders = TextMeshProRoot + "Shaders/";
 
         private static readonly string[] AtlasExtensions = { ".spriteatlas", ".spriteatlasv2" };
 
@@ -50,7 +59,10 @@ namespace GateRush.Editor
         /// The retired files, the one list the command reads: Titan One's
         /// font asset and its outlined material, which Baloo 2's replaced
         /// (Module 50), and its font file with its licence, which nothing
-        /// else is made from.
+        /// else is made from; and TextMesh Pro's sample font and sprites, which
+        /// shipped only because they lie in a Resources folder, with its four
+        /// sample shader graphs, which no material uses and which show their
+        /// preview with that font (Module 53).
         /// </summary>
         public static IReadOnlyList<string> Paths { get; } = Array.AsReadOnly(new[]
         {
@@ -58,12 +70,26 @@ namespace GateRush.Editor
             FontAssetFolder + "TitanOne-Regular SDF - Outline Underlay.mat",
             TitanOneFolder + "TitanOne-Regular.ttf",
             TitanOneFolder + "OFL.txt",
+            TmpFontMaterials + "LiberationSans SDF.asset",
+            TmpFontMaterials + "LiberationSans SDF - Fallback.asset",
+            TmpFontMaterials + "LiberationSans SDF - Outline.mat",
+            TmpFontMaterials + "LiberationSans SDF - Drop Shadow.mat",
+            TextMeshProRoot + "Fonts/LiberationSans.ttf",
+            TextMeshProRoot + "Fonts/LiberationSans - OFL.txt",
+            TextMeshProRoot + "Resources/Sprite Assets/EmojiOne.asset",
+            TmpSprites + "EmojiOne.png",
+            TmpSprites + "EmojiOne.json",
+            TmpSprites + "EmojiOne Attribution.txt",
+            TmpShaders + "TMP_SDF-URP Unlit.shadergraph",
+            TmpShaders + "TMP_SDF-URP Lit.shadergraph",
+            TmpShaders + "TMP_SDF-HDRP UNLIT.shadergraph",
+            TmpShaders + "TMP_SDF-HDRP LIT.shadergraph",
         });
 
         /// <summary>
         /// What a run over <paramref name="paths"/> would do, deleting
         /// nothing: the files to delete, the paths already gone, the folders
-        /// that would be left empty under <see cref="FontsRoot"/>, and the
+        /// that would be left empty among those that may go, and the
         /// refusals — a path outside Assets, a folder, or an asset outside
         /// the list that refers to a listed file, each naming both. Any
         /// refusal stops the whole run.
@@ -107,7 +133,7 @@ namespace GateRush.Editor
             var emptied = present.Concat(missing)
                 .Select(FolderOf)
                 .Distinct(StringComparer.Ordinal)
-                .Where(folder => IsEmptyFontFolderWithout(folder, present))
+                .Where(folder => IsEmptyOwnFolderWithout(folder, present))
                 .ToList();
             return new RetiredFilesCheck(present, missing, emptied, refusals);
         }
@@ -134,7 +160,7 @@ namespace GateRush.Editor
 
             var failed = new List<string>();
             var files = DeleteAll(check.Present, failed);
-            var emptied = check.EmptiedFolders.Where(folder => IsEmptyFontFolderWithout(folder, Array.Empty<string>())).ToList();
+            var emptied = check.EmptiedFolders.Where(folder => IsEmptyOwnFolderWithout(folder, Array.Empty<string>())).ToList();
             var folders = DeleteAll(emptied, failed);
             return new RetiredFilesOutcome(files, folders, failed);
         }
@@ -158,12 +184,13 @@ namespace GateRush.Editor
 
         /// <summary>
         /// True when <paramref name="folder"/> is a folder under
-        /// <see cref="FontsRoot"/> that holds nothing but
-        /// <paramref name="going"/> and their .meta files.
+        /// <see cref="FontsRoot"/> or <see cref="TextMeshProRoot"/> that holds
+        /// nothing but <paramref name="going"/> and their .meta files.
         /// </summary>
-        private static bool IsEmptyFontFolderWithout(string folder, IReadOnlyList<string> going)
+        private static bool IsEmptyOwnFolderWithout(string folder, IReadOnlyList<string> going)
         {
-            if (!folder.StartsWith(FontsRoot, StringComparison.Ordinal) || !Directory.Exists(folder))
+            var isOwn = folder.StartsWith(FontsRoot, StringComparison.Ordinal) || folder.StartsWith(TextMeshProRoot, StringComparison.Ordinal);
+            if (!isOwn || !Directory.Exists(folder))
             {
                 return false;
             }
@@ -301,7 +328,7 @@ namespace GateRush.Editor
         /// <summary>The listed paths already gone, which a run skips.</summary>
         public IReadOnlyList<string> Missing { get; }
 
-        /// <summary>The listed files' folders under <see cref="DevRetiredFiles.FontsRoot"/> that hold nothing once those files are gone, which a run deletes after them.</summary>
+        /// <summary>The listed files' folders under <see cref="DevRetiredFiles.FontsRoot"/> or <see cref="DevRetiredFiles.TextMeshProRoot"/> that hold nothing once those files are gone, which a run deletes after them.</summary>
         public IReadOnlyList<string> EmptiedFolders { get; }
 
         /// <summary>Why a run would delete nothing; empty when it may go ahead.</summary>
