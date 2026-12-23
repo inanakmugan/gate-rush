@@ -86,6 +86,10 @@ MonoBehaviour:
   shard3Sprite: {fileID: 21300000, guid: 2122285028ed2d84b990346c902aad44, type: 3}
   gateGlowSprite: {fileID: 21300000, guid: 5c6de48fd20565048a09c934e317d494, type: 3}
   sparkleSprite: {fileID: 21300000, guid: 955b1f1454c91ff4685f474613823b93, type: 3}
+  impactRingSprite: {fileID: 21300000, guid: f2932be98a6fcea42a567b519d1256c6, type: 3}
+  flameSprite: {fileID: 21300000, guid: 57eb749efc708614ba26a3153b2f6136, type: 3}
+  puffSprite: {fileID: 21300000, guid: 2b5bbde8fb15ae94687343689c8373e4, type: 3}
+  sweepBandSprite: {fileID: 21300000, guid: fe9bf253d2271ac4a8782557695d53d5, type: 3}
   iceOuterTopLeftSprite: {fileID: 21300000, guid: 1ba5e6d163d699a4dae8c15ebe868939, type: 3}
   iceOuterTopRightSprite: {fileID: 21300000, guid: 6c5edbe163a6ac64f82241c7488e97bf, type: 3}
   iceOuterBottomLeftSprite: {fileID: 21300000, guid: 1aa3fd6773ad18f45a2c1a3516621f17, type: 3}
@@ -262,6 +266,42 @@ MonoBehaviour:
   breakSparkleTravelCells: {x: 0.1, y: 0.3}
   breakSparkleSeconds: 0.35
   breakSparkleEndScale: 0
+  rocketFlightSeconds: 0.5
+  rocketFlightEase: 5
+  rocketIconAngleDegrees: 45
+  rocketCurveHeight: 0.18
+  rocketSizeCells: 1.3
+  rocketStartScale: 0.7
+  rocketGrowSeconds: 0.15
+  rocketFlameCells: 0.7
+  rocketFlameOffsetCells: 0.55
+  rocketFlameColor: {r: 1, g: 0.62, b: 0.12, a: 1}
+  rocketPuffCount: 10
+  rocketPuffSeconds: 0.3
+  rocketPuffCells: {x: 0.35, y: 0.6}
+  rocketPuffColor: {r: 1, g: 1, b: 1, a: 0.72}
+  rocketClearLeadSeconds: 0.05
+  rocketFlashCells: 1.6
+  rocketFlashSeconds: 0.12
+  rocketFlashColor: {r: 1, g: 1, b: 1, a: 1}
+  rocketRingCells: {x: 0.4, y: 2.6}
+  rocketRingSeconds: 0.3
+  rocketRingEase: 6
+  rocketRingColor: {r: 1, g: 0.93, b: 0.72, a: 1}
+  rocketShakeCells: 0.04
+  rocketShakeSeconds: 0.18
+  rocketShakeSwings: 3
+  rocketCubeCountPerCell: 8
+  rocketCubeCap: 32
+  rocketCubeTravelCells: {x: 0.7, y: 1.9}
+  broomSweepSeconds: 0.8
+  broomMarginCells: 1
+  broomSizeCells: 2.4
+  broomStrokes: 3
+  broomStrokeHeightCells: 0.35
+  broomTiltDegrees: 14
+  broomBandCells: 1.6
+  broomBandColor: {r: 1, g: 0.97, b: 0.85, a: 0.35}
   debrisPoolSize: 112
   elevatorSinkSeconds: 0.35
   elevatorSinkEndScale: 0.2
@@ -486,6 +526,8 @@ MonoBehaviour:
   outlineOrder: 14
   liftedBlockOrder: 36
   effectOrder: 37
+  jokerTrailOrder: 38
+  jokerOrder: 39
   pullGlowOrder: 14
   generatorPreviewRimOrder: 5
   generatorPreviewOrder: 6

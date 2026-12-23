@@ -157,6 +157,87 @@ namespace GateRush.Editor
         [Tooltip("The bright core's radius, as a share of the sprite's half side. Above 0.")]
         [SerializeField] private float sparkleCoreRadius = 0.07f;
 
+        // ----- Joker effects: ring, flame, puff and light band -----
+
+        [Header("Joker effects (Module 51: tinted by Runtime Config)")]
+        [Tooltip("How far out from the middle the ring, the flame and the puff stay white, as a share of the way to their edge: at least 0 and below Joker Solid Share.")]
+        [SerializeField] private float jokerBrightShare = 0.5f;
+
+        [Tooltip("How far out they stay solid, darkened to the edge tone by then; past it they fade out. Above Joker Bright Share and below 1.")]
+        [SerializeField] private float jokerSolidShare = 0.75f;
+
+        [Tooltip("Their edge's tone, from 0 (black) to 1 (no darker than the middle): what shows them over ice and bright blocks.")]
+        [SerializeField, Range(0f, 1f)] private float jokerEdgeTone = 0.35f;
+
+        [Tooltip("Side of the impact ring sprite, in pixels. At least 8.")]
+        [SerializeField] private int impactRingPixels = 128;
+
+        [Tooltip("The ring's radius at the middle of its line, as a share of the sprite's half side.")]
+        [SerializeField] private float impactRingRadius = 0.78f;
+
+        [Tooltip("Half the ring's width, soft edge included, as a share of the half side. Above 0; with Impact Ring Radius at most 1.")]
+        [SerializeField] private float impactRingHalfWidth = 0.17f;
+
+        [Tooltip("Side of the flame sprite, in pixels. At least 8.")]
+        [SerializeField] private int flamePixels = 64;
+
+        [Tooltip("The radius of the flame's round head, as a share of the sprite's half side. Above 0.")]
+        [SerializeField] private float flameHeadRadius = 0.55f;
+
+        [Tooltip("How far above the sprite's centre the head's middle is, as a share of the half side. At least 0; with Flame Head Radius at most 1.")]
+        [SerializeField] private float flameHeadHeight = 0.4f;
+
+        [Tooltip("How the flame narrows toward its tip: the power of the share left. Above 0.")]
+        [SerializeField] private float flameTaper = 0.75f;
+
+        [Tooltip("Side of the smoke puff sprite, in pixels. At least 8.")]
+        [SerializeField] private int puffPixels = 64;
+
+        [Tooltip("The puff's radius, soft edge included, as a share of the sprite's half side. Above 0, at most 1.")]
+        [SerializeField] private float puffRadius = 0.95f;
+
+        [Tooltip("Side of the Broom's light band sprite, in pixels. At least 8.")]
+        [SerializeField] private int sweepBandPixels = 64;
+
+        /// <summary>How far out from the middle a joker's ring, flame and puff stay white.</summary>
+        public float JokerBrightShare => jokerBrightShare;
+
+        /// <summary>How far out they stay solid.</summary>
+        public float JokerSolidShare => jokerSolidShare;
+
+        /// <summary>Their edge's tone.</summary>
+        public float JokerEdgeTone => jokerEdgeTone;
+
+        /// <summary>Side of the impact ring sprite, in pixels.</summary>
+        public int ImpactRingPixels => impactRingPixels;
+
+        /// <summary>The ring's radius, as a share of the half side.</summary>
+        public float ImpactRingRadius => impactRingRadius;
+
+        /// <summary>Half the ring's width, as a share of the half side.</summary>
+        public float ImpactRingHalfWidth => impactRingHalfWidth;
+
+        /// <summary>Side of the flame sprite, in pixels.</summary>
+        public int FlamePixels => flamePixels;
+
+        /// <summary>The radius of the flame's head, as a share of the half side.</summary>
+        public float FlameHeadRadius => flameHeadRadius;
+
+        /// <summary>How far above the centre the head's middle is, as a share of the half side.</summary>
+        public float FlameHeadHeight => flameHeadHeight;
+
+        /// <summary>How the flame narrows toward its tip.</summary>
+        public float FlameTaper => flameTaper;
+
+        /// <summary>Side of the puff sprite, in pixels.</summary>
+        public int PuffPixels => puffPixels;
+
+        /// <summary>The puff's radius, as a share of the half side.</summary>
+        public float PuffRadius => puffRadius;
+
+        /// <summary>Side of the light band sprite, in pixels.</summary>
+        public int SweepBandPixels => sweepBandPixels;
+
         /// <summary>Side of the cube sprite, in pixels.</summary>
         public int CubePixels => cubePixels;
 
@@ -299,6 +380,43 @@ namespace GateRush.Editor
                   && sparkleHaloSigma > 0f && sparkleCoreRadius > 0f))
             {
                 problems.Add($"{name}: Sparkle Pixels must be at least 8, Sparkle Arm Width above 0 and at most 0.5, and Sparkle Arm Taper, Sparkle Halo Sigma and Sparkle Core Radius above 0.");
+            }
+
+            AddJokerSpriteProblems(problems);
+        }
+
+        /// <summary>The constraints on the joker effects' sprites (Module 51), each message naming its field.</summary>
+        private void AddJokerSpriteProblems(List<string> problems)
+        {
+            if (!(jokerBrightShare >= 0f && jokerBrightShare < jokerSolidShare && jokerSolidShare < 1f))
+            {
+                problems.Add($"{name}: Joker Bright Share must be at least 0 and below Joker Solid Share, and Joker Solid Share below 1.");
+            }
+
+            if (!(jokerEdgeTone >= 0f && jokerEdgeTone <= 1f))
+            {
+                problems.Add($"{name}: Joker Edge Tone must be from 0 to 1.");
+            }
+
+            if (!(impactRingPixels >= 8 && impactRingHalfWidth > 0f && impactRingRadius >= impactRingHalfWidth
+                  && impactRingRadius + impactRingHalfWidth <= 1f))
+            {
+                problems.Add($"{name}: Impact Ring Pixels must be at least 8, Impact Ring Half Width above 0 and at most Impact Ring Radius, and the two together at most 1.");
+            }
+
+            if (!(flamePixels >= 8 && flameHeadRadius > 0f && flameHeadHeight >= 0f && flameHeadRadius + flameHeadHeight <= 1f && flameTaper > 0f))
+            {
+                problems.Add($"{name}: Flame Pixels must be at least 8, Flame Head Radius and Flame Taper above 0, Flame Head Height at least 0, and the head's radius and height together at most 1.");
+            }
+
+            if (!(puffPixels >= 8 && puffRadius > 0f && puffRadius <= 1f))
+            {
+                problems.Add($"{name}: Puff Pixels must be at least 8 and Puff Radius above 0 and at most 1.");
+            }
+
+            if (sweepBandPixels < 8)
+            {
+                problems.Add($"{name}: Sweep Band Pixels must be at least 8.");
             }
         }
 

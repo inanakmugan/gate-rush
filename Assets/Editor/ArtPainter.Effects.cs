@@ -23,6 +23,9 @@ namespace GateRush.Editor
     /// never varies, so it is baked in, highlight and all, from
     /// <see cref="ArtPalette"/>'s shard colour, and drawn plain. The glow and
     /// the sparkle are white.</para>
+    /// <para><b>Joker effects.</b> Module 51's ring, flame, puff and light
+    /// band are not the script's: they are plain shapes painted at their own
+    /// size, tinted by the Runtime Config.</para>
     /// </remarks>
     public static partial class ArtPainter
     {
@@ -287,6 +290,94 @@ namespace GateRush.Editor
                 var glint = StableExp(-(r / core) * (r / core));
                 return (1.0, Clamp01(star + halo + glint));
             });
+        }
+
+        /// <summary>
+        /// The ring a Rocket's impact opens (Module 51): a bright line round
+        /// the sprite's centre with dark, soft edges on both sides.
+        /// </summary>
+        private static ArtImage PaintImpactRing(ArtRecipe recipe)
+        {
+            var half = recipe.ImpactRingPixels / 2.0;
+            double radius = recipe.ImpactRingRadius;
+            double halfWidth = recipe.ImpactRingHalfWidth;
+            return Paint(recipe.ImpactRingPixels, recipe.ImpactRingPixels, Vector4.zero, (x, y) =>
+                CoreAndEdge(recipe, Math.Abs(Length(x - half, y - half) / half - radius) / halfWidth));
+        }
+
+        /// <summary>
+        /// A Rocket's flame (Module 51): a drop with its round head up, toward
+        /// the Rocket, tapering to a tip at the foot. Measured in half sides
+        /// from the centre.
+        /// </summary>
+        private static ArtImage PaintFlame(ArtRecipe recipe)
+        {
+            var half = recipe.FlamePixels / 2.0;
+            double headRadius = recipe.FlameHeadRadius;
+            double headHeight = recipe.FlameHeadHeight;
+            double taper = recipe.FlameTaper;
+
+            // The tip sits as far from the foot as the head's top does from
+            // the sprite's.
+            var tip = headHeight + headRadius;
+            return Paint(recipe.FlamePixels, recipe.FlamePixels, Vector4.zero, (x, y) =>
+            {
+                var u = (x - half) / half;
+                var v = (y - half) / half;
+                if (v >= headHeight)
+                {
+                    return CoreAndEdge(recipe, Length(u, v - headHeight) / headRadius);
+                }
+
+                var upFromTip = Clamp01((v + tip) / (headHeight + tip));
+                if (!(upFromTip > 0.0))
+                {
+                    return CoreAndEdge(recipe, 1.0);
+                }
+
+                // Both the sides and the tip run out softly; at the head's
+                // middle this is the head's own distance.
+                var width = headRadius * StablePow(upFromTip, taper);
+                return CoreAndEdge(recipe, Length(u / width, 1.0 - upFromTip));
+            });
+        }
+
+        /// <summary>A puff of a Rocket's smoke (Module 51), round and soft; enlarged and added, also its white flash.</summary>
+        private static ArtImage PaintPuff(ArtRecipe recipe)
+        {
+            var half = recipe.PuffPixels / 2.0;
+            double radius = recipe.PuffRadius;
+            return Paint(recipe.PuffPixels, recipe.PuffPixels, Vector4.zero, (x, y) =>
+                CoreAndEdge(recipe, Length(x - half, y - half) / half / radius));
+        }
+
+        /// <summary>
+        /// The light band that crosses the board with a Broom (Module 51):
+        /// white, full along its middle, easing to nothing at its left and
+        /// right, the same from bottom to top.
+        /// </summary>
+        private static ArtImage PaintSweepBand(ArtRecipe recipe)
+        {
+            var half = recipe.SweepBandPixels / 2.0;
+            return Paint(recipe.SweepBandPixels, recipe.SweepBandPixels, Vector4.zero, (x, y) =>
+                (1.0, 1.0 - Smooth(Clamp01(Math.Abs(x - half) / half))));
+        }
+
+        /// <summary>
+        /// The one shading of the ring, the flame and the puff, for a point
+        /// <paramref name="outward"/> of the way from their middle, 0, to
+        /// their edge, 1: white in the middle, darkening to the edge tone
+        /// while still solid, then fading out at that tone. Whatever colour it
+        /// is tinted, the middle shows over a dark board and the edge over ice
+        /// and a bright block, where a single tone would be lost.
+        /// </summary>
+        private static (double tone, double alpha) CoreAndEdge(ArtRecipe recipe, double outward)
+        {
+            double bright = recipe.JokerBrightShare;
+            double solid = recipe.JokerSolidShare;
+            var darkened = Smooth(Clamp01((outward - bright) / (solid - bright)));
+            var faded = Smooth(Clamp01((outward - solid) / (1.0 - solid)));
+            return (Lerp(1.0, recipe.JokerEdgeTone, darkened), 1.0 - faded);
         }
 
         /// <summary>

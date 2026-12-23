@@ -110,7 +110,11 @@ namespace GateRush.Editor
         RoundGlow,
         CubeHighlight,
         Shard2,
-        Shard3
+        Shard3,
+        ImpactRing,
+        Flame,
+        Puff,
+        SweepBand
     }
 
     /// <summary>One painted sprite: its pixels, bottom row first, and its 9-slice border.</summary>
@@ -384,6 +388,14 @@ namespace GateRush.Editor
                     return PaintElevatorHandle(recipe, palette);
                 case ArtSprite.RoundGlow:
                     return PaintRoundGlow(recipe);
+                case ArtSprite.ImpactRing:
+                    return PaintImpactRing(recipe);
+                case ArtSprite.Flame:
+                    return PaintFlame(recipe);
+                case ArtSprite.Puff:
+                    return PaintPuff(recipe);
+                case ArtSprite.SweepBand:
+                    return PaintSweepBand(recipe);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(sprite), sprite, "Not a generated sprite.");
             }
