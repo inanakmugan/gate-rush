@@ -51,6 +51,13 @@ is 9.0 MB and the data 9.7 MB.
 - The build command can also make the smallest build, which takes far longer. The
   quick one is the default; the smallest is for an upload.
 
+### Addition: gzip (D89)
+
+- The build is compressed with gzip instead of Brotli, without Decompression
+  Fallback. *Apply Web Build Settings* sets both, and the test of its settings
+  covers them.
+- The download is measured on the live page after the upload.
+
 ### What must not change
 
 - Every capture looks the same as before. A difference is allowed only inside

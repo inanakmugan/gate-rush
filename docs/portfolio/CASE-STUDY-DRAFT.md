@@ -145,9 +145,10 @@ cooperative cancellation (D38).
   - The first itch.io upload showed a loading bar that filled and stopped.
     The cause was a badly packed ZIP: `index.html`, `Build` and
     `TemplateData` must sit at the ZIP root.
-- **Hosting decides compression (D51).** I chose Brotli without a
-  decompression fallback, which works because itch.io sends the right
-  `Content-Encoding` header. GitHub Pages does not send it, so I ruled it out.
+- **Hosting decides compression (D51, D89).** I first chose Brotli without a
+  decompression fallback, the smallest files on disk. Measuring the live page
+  showed that itch.io sends the Brotli data file uncompressed, so I moved to
+  gzip. GitHub Pages sends no `Content-Encoding` header, so I ruled it out.
 - **Audio differs on the web.** Short cues of about 10 ms were silent in the
   browser, though fine in the Editor. WebGL encodes clips as AAC, which needs
   at least 1,024 samples. The fix was 100 ms padded clips imported as PCM.

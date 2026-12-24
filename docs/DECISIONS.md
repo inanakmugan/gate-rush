@@ -1536,6 +1536,9 @@ one upload to the next.
 **Later (D87).** The build has its own page, which fills whatever frame it is
 given, so the viewport no longer has to match the canvas size.
 
+**Later (D89).** The build is gzip: itch.io does not send Brotli files on as
+they are.
+
 ---
 
 ## D52 — Sound comes before the meta game
@@ -2764,5 +2767,28 @@ call costs more than in the Editor.
 **Rejected.** High stripping: a few hundred kilobytes more for faults that only
 show in the web build. Compressing the whole interface atlas: the ramps would
 show bands.
+
+---
+
+## D89 — The web build is gzip
+
+**Decision.** The web build is compressed with gzip instead of Brotli, still
+without Decompression Fallback. *Apply Web Build Settings* sets both.
+
+**Why.** D51 took it that itch.io serves Brotli files as they are. Measured on
+the page on 24 December 2026, it does not: the data file, 5.3 MB in the build,
+arrives uncompressed at 12.5 MB, and the code arrives recompressed as gzip. A
+player downloads about 23 MB of a 12.6 MB build. The data file of a gzip build
+arrives compressed.
+
+**Consequences.**
+- The build folder grows, the download shrinks: the size on disk is not what a
+  player downloads. After an upload the transferred sizes are read on the live
+  page.
+- Browsers accept gzip over plain HTTP as well, so a build can be tried on a
+  phone on the same network.
+
+**Rejected.** Keeping Brotli: its files are the smallest on disk, not on the way
+to the player.
 
 ---

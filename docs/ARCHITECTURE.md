@@ -306,7 +306,7 @@ runtime. Therefore:
 | Mouse vs. touch | Unified pointer handling in `InputController` |
 | The page around the game | A template of the project's own (D87): fills the frame, shows a loading page until the game reports its first drawn screen through a `.jslib`, caps the drawing density at 2 |
 | The browser leaves and comes back | Being away and the time one frame may take are read each frame; nothing is stopped or started (Module 52) |
-| Large build size | Medium stripping with a `link.xml`, unused packages and modules removed (D88), Brotli without decompression fallback: itch.io sends the right `Content-Encoding` (D51) |
+| Large build size | Medium stripping with a `link.xml`, unused packages and modules removed (D88), gzip without decompression fallback: itch.io sends it on compressed, Brotli data it does not (D89) |
 | A stripped engine class | An engine component made only from code depends on its module's packages; `EngineModulesTests` and the size file of a build check them |
 
 Take the **first WebGL build early** — immediately after the first playable
