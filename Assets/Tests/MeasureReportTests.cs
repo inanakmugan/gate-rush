@@ -258,13 +258,13 @@ namespace GateRush.Tests
         {
             var report = new NumberReport();
 
-            BuildSizesReport.Add(report, new[] { Size("index.html", 10), Size("Build/Web.data.br", 90) }, 120, new[] { Size("a.png", 1) }, 1);
+            BuildSizesReport.Add(report, new[] { Size("index.html", 10), Size("Build/Web.data.gz", 90) }, 120, new[] { Size("a.png", 1) }, 1);
 
             report.TryGetNumber(BuildSizesReport.TotalsSection, "all output files, bytes", out var total);
             report.TryGetNumber(BuildSizesReport.TotalsSection, "the build report's own total, bytes", out var unitys);
             Assert.AreEqual(100, total);
             Assert.AreEqual(120, unitys);
-            Assert.IsTrue(report.TryGetNumber(BuildSizesReport.FilesSection, "Build/Web.data.br", out _));
+            Assert.IsTrue(report.TryGetNumber(BuildSizesReport.FilesSection, "Build/Web.data.gz", out _));
         }
 
         [Test]

@@ -16,7 +16,8 @@ namespace GateRush.UI.Editor
     /// lighter web build needs and only Unity can write. The sprite atlases of
     /// <see cref="ArtAtlases"/> with their import settings, the pictures
     /// imported by their rule, atlases in use in Play Mode, Medium stripping
-    /// for the web, and Unity's splash logo left out.
+    /// for the web, a gzip build without Decompression Fallback (D89), and
+    /// Unity's splash logo left out.
     /// </summary>
     /// <remarks>
     /// It compares first and changes only what differs, so a second run
@@ -30,6 +31,12 @@ namespace GateRush.UI.Editor
 
         /// <summary>The managed stripping of the web build (D88).</summary>
         public const ManagedStrippingLevel Stripping = ManagedStrippingLevel.Medium;
+
+        /// <summary>
+        /// The compression of the web build (D89): itch.io sends a gzip data
+        /// file on compressed, a Brotli one at its full size.
+        /// </summary>
+        public const WebGLCompressionFormat Compression = WebGLCompressionFormat.Gzip;
 
         /// <summary>The packer mode in which sprites come from their atlas in Play Mode as well as in a build.</summary>
         public const SpritePackerMode PackerMode = SpritePackerMode.SpriteAtlasV2;
@@ -66,6 +73,10 @@ namespace GateRush.UI.Editor
             settings.Add(new WantedSetting("Managed stripping for the web", Stripping.ToString(),
                 () => PlayerSettings.GetManagedStrippingLevel(NamedBuildTarget.WebGL).ToString(),
                 () => PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, Stripping)));
+            settings.Add(new WantedSetting("Web compression format", Compression.ToString(),
+                () => PlayerSettings.WebGL.compressionFormat.ToString(), () => PlayerSettings.WebGL.compressionFormat = Compression));
+            settings.Add(new WantedSetting("Decompression Fallback", false.ToString(),
+                () => PlayerSettings.WebGL.decompressionFallback.ToString(), () => PlayerSettings.WebGL.decompressionFallback = false));
             settings.Add(new WantedSetting("Unity's splash logo", false.ToString(),
                 () => PlayerSettings.SplashScreen.showUnityLogo.ToString(), () => PlayerSettings.SplashScreen.showUnityLogo = false));
             return settings;
