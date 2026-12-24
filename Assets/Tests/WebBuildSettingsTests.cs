@@ -15,11 +15,11 @@ using UnityEngine.Rendering;
 namespace GateRush.Tests
 {
     /// <summary>
-    /// Covers what makes the web build lighter (Module 53, D88) where it can
-    /// be read in the project: the settings the command applies, HDR,
-    /// post-processing and the SRP Batcher off, nothing of TextMesh Pro's
-    /// samples in use, the types kept from stripping, and the packages the
-    /// project names.
+    /// Covers what makes the web build lighter (Module 53, D88, D89) where it
+    /// can be read in the project: the settings the command applies, gzip
+    /// without Decompression Fallback among them, HDR, post-processing and the
+    /// SRP Batcher off, nothing of TextMesh Pro's samples in use, the types
+    /// kept from stripping, and the packages the project names.
     /// </summary>
     /// <remarks>
     /// <see cref="Settings_Project_HaveTheirValues"/> fails until
@@ -48,6 +48,15 @@ namespace GateRush.Tests
                 .ToList();
 
             Assert.IsEmpty(wrong, $"settings of the web build; run {WebBuildSettings.CommandName}");
+        }
+
+        [Test]
+        public void Settings_Compression_IsGzipWithoutFallback()
+        {
+            var wanted = WebBuildSettings.Settings().Select(setting => (setting.Name, setting.Wanted)).ToList();
+
+            CollectionAssert.Contains(wanted, ("Web compression format", WebGLCompressionFormat.Gzip.ToString()));
+            CollectionAssert.Contains(wanted, ("Decompression Fallback", false.ToString()));
         }
 
         [Test]
