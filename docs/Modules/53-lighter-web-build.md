@@ -83,3 +83,5 @@ formats per device, the heap size, and splitting large classes.
 - The web build is played on a desktop and a phone: a level with every
   mechanic, all three jokers, the store, the leaderboard, a name change, and a
   reload that keeps the save.
+- The gzip build is live on itch.io, every large file arrives compressed, and
+  the save made in the build before it is kept.

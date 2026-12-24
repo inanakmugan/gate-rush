@@ -152,7 +152,7 @@ rules of each mechanic are in [`docs/MECHANICS.md`](docs/MECHANICS.md).
 ## Tech stack
 
 Unity 6.3 LTS · C# · URP 2D Renderer · uGUI + TextMeshPro · Input System ·
-DOTween · NUnit · WebGL (Brotli, hosted on itch.io)
+DOTween · NUnit · WebGL (gzip, hosted on itch.io)
 
 ## How it was built
 

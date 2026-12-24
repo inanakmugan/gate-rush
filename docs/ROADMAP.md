@@ -480,9 +480,12 @@ Done:
   0.5 MB of garbage; a level needs about 830 draw calls, Home 26. The web
   build is 19 MB; the interface atlas is 21 MB of it before compression.
 
-- Module 53 (D88): a lighter web build. Level 29 needs 44 draw calls instead of
+- Module 53 (D88, D89): a lighter web build. Level 29 needs 44 draw calls instead of
   832, HDR is off, and the download went from 19 MB to 12.6 MB in the smallest
   build, 13.6 MB in a quick one. Played through on a desktop and a phone.
+  Those are sizes on disk: on itch.io the Brotli build arrived as about 23 MB.
+  The gzip build, live since 25 December 2026, is 15.8 MB on disk and arrives as
+  15.7 MB. Levels and gold were kept across the upload.
 
 Open, from the code review (`docs/portfolio/CODE-REVIEW.md`) and a
 static performance analysis:
